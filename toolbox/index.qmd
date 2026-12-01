@@ -50,6 +50,26 @@ css: index-cards.css
     </div>
   </a>
 
+  <a class="tb-card" href="weighted.html" target="_blank" rel="noopener">
+    <div class="tb-preview"><div class="tb-wm" aria-hidden="true"><span class="l">x̄<sub>p</sub> =</span><span class="tb-fr"><span>8·1 + 6·0.5 + 7·0.2</span><span>1 + 0.5 + 0.2</span></span><span class="r">≈ 7.29</span></div></div>
+    <div class="tb-body">
+      <div class="tb-title">Weighted mean <span class="tb-sub">· media ponderata</span></div>
+      <p>The term average in a few taps: type each grade and choose its weight (1, 0.5, 0.2 or another). Open “Show the calculation” to see the fraction with your own numbers.</p>
+      <div class="tb-meta">Grades and weights · term average · rounding · works on smartphone</div>
+      <div class="tb-open">Open the weighted mean →</div>
+    </div>
+  </a>
+
+  <a class="tb-card" href="classkit.html" target="_blank" rel="noopener">
+    <div class="tb-preview"><div class="tb-ck" aria-hidden="true"><span class="w"><i></i></span><span class="g"><b></b><b></b><b></b><b></b></span><span class="s"><b></b><b></b><b></b><b></b><b></b><b></b></span></div></div>
+    <div class="tb-body">
+      <div class="tb-title">Class Kit <span class="tb-sub">· gruppi, ruota, posti</span></div>
+      <p>One class list, three tools: random groups (by size or by number), a wheel that picks a student, and a seating plan with single or paired desks in any formation (3-2-3-2, 4-3-4-3…). Load the names from Excel, Google Sheets, Word or a CSV; mark who is absent; keep two students apart; lock a seat; print or show it full screen on the whiteboard.</p>
+      <div class="tb-meta">Groups · wheel of names · seating plan · names stay on your device · print · whiteboard</div>
+      <div class="tb-open">Open the class kit →</div>
+    </div>
+  </a>
+
 </div>
 ```
 

@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Class Kit · Toolbox</title>
+<link rel="stylesheet" href="toolbox.css">
+<link rel="stylesheet" href="classkit.css">
+<script src="toolbox.js"></script>
+</head>
+<body>
+  <div class="topbar">
+    <a href="index.html">← Toolbox</a>
+    <span class="status">Class Kit · groups, wheel, seats</span>
+    <div class="themebar" id="themebar"></div>
+  </div>
+
+  <main class="ck" id="ck">
+    <!-- the class: shared by the three tabs -->
+    <header class="cls">
+      <select id="clsSel" aria-label="Class"></select>
+      <button type="button" id="namesBtn">Names</button>
+      <button type="button" id="hereBtn" aria-expanded="false" aria-controls="herePanel">Here</button>
+    </header>
+    <div class="here" id="herePanel" hidden>
+      <p class="note">Tap a name to mark who is absent today. Absent students are left out of groups and wheel; in the seating plan they stay, greyed out.</p>
+      <div class="chips" id="hereChips"></div>
+      <button type="button" id="allHere">Everyone is here</button>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Tools">
+      <button type="button" role="tab" id="t-groups" aria-controls="p-groups" data-tab="groups">Groups</button>
+      <button type="button" role="tab" id="t-wheel" aria-controls="p-wheel" data-tab="wheel">Wheel</button>
+      <button type="button" role="tab" id="t-seats" aria-controls="p-seats" data-tab="seats">Seats</button>
+    </nav>
+
+    <div class="start" id="empty" hidden>
+      <p><b>Start with your class.</b> Paste the names, or load them from Excel, Google Sheets, Word, LibreOffice or a CSV file.</p>
+      <button type="button" class="primary" id="emptyBtn">Add the names</button>
+      <p class="note">Names are saved only in this browser, on this device. First names are enough.</p>
+    </div>
+
+    <!-- GROUPS -->
+    <section class="panel" id="p-groups" role="tabpanel" aria-labelledby="t-groups" hidden>
+      <div class="ctrl">
+        <div class="seg" role="group" aria-label="Make groups by">
+          <button type="button" data-gmode="size">Students per group</button>
+          <button type="button" data-gmode="count">Number of groups</button>
+        </div>
+        <div class="step" role="group" aria-label="How many">
+          <button type="button" id="gMinus" aria-label="Fewer">−</button>
+          <output id="gN">4</output>
+          <button type="button" id="gPlus" aria-label="More">+</button>
+        </div>
+        <button type="button" class="primary" id="gMake">Make groups</button>
+      </div>
+      <div class="ctrl small">
+        <span class="info" id="gInfo"></span>
+        <span class="grow"></span>
+        <button type="button" class="rulesBtn">Keep apart</button>
+        <button type="button" id="gCopy">Copy</button>
+        <button type="button" class="printBtn">Print</button>
+        <button type="button" class="fsBtn" hidden>⛶</button>
+      </div>
+      <p class="hint" id="gHint">Tap a name, then another name to swap them, or a group to move it there.</p>
+      <div class="out groups" id="groups"></div>
+    </section>
+
+    <!-- WHEEL -->
+    <section class="panel" id="p-wheel" role="tabpanel" aria-labelledby="t-wheel" hidden>
+      <div class="wheel-area">
+        <div class="wheel-wrap" id="wheelWrap">
+          <canvas id="wheel" aria-hidden="true"></canvas>
+          <div class="pointer" id="pointer" aria-hidden="true"></div>
+          <button type="button" class="hub" id="hub" aria-label="Spin the wheel">Spin</button>
+          <div class="pick" id="pick" hidden role="status" aria-live="assertive">
+            <div class="pick-name" id="pickName"></div>
+            <div class="pick-sub" id="pickSub"></div>
+          </div>
+        </div>
+      </div>
+      <div class="ctrl">
+        <button type="button" class="primary big" id="spin">Spin</button>
+        <button type="button" class="toggle" id="wRemove" aria-pressed="true">Remove who is picked</button>
+        <button type="button" class="toggle" id="wSound" aria-pressed="true">Sound</button>
+        <button type="button" class="fsBtn" hidden>⛶</button>
+      </div>
+      <div class="picked" id="picked"></div>
+    </section>
+
+    <!-- SEATS -->
+    <section class="panel" id="p-seats" role="tabpanel" aria-labelledby="t-seats" hidden>
+      <div class="ctrl">
+        <div class="form" role="group" aria-label="Formation">
+          <label class="lbl" for="sForm">Formation</label>
+          <input id="sForm" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="sFormHelp" title="Desks in each row, from the board to the back: 3-2-3-2">
+          <select id="sPreset" aria-label="Ready-made formations">
+            <option value="">Ready-made…</option>
+            <option>3-3-3-3-3</option><option>3-2-3-2-3</option><option>2-3-2-3-2</option>
+            <option>4-3-4-3</option><option>4-4-4-4</option><option>2-2-2-2-2-2</option>
+            <option>3-3-3-3-2</option><option>4-4-4-3</option>
+          </select>
+        </div>
+        <div class="seg" role="group" aria-label="Desk type">
+          <button type="button" data-pair="0">Single</button>
+          <button type="button" data-pair="1">Pairs</button>
+        </div>
+        <button type="button" class="primary" id="sShuffle">Shuffle</button>
+      </div>
+      <div class="ctrl small">
+        <div class="seg" role="group" aria-label="Tap a seat to">
+          <span class="lbl">Tap to</span>
+          <button type="button" data-tap="swap">Swap</button>
+          <button type="button" data-tap="lock">Lock</button>
+          <button type="button" data-tap="off">Seat on/off</button>
+        </div>
+        <button type="button" class="toggle" id="sFront" aria-pressed="true" title="When there are more seats than students, fill the front rows first">Front first</button>
+        <button type="button" class="toggle" id="sView" aria-pressed="false" title="Turn the plan round: as the teacher sees the class from the desk">Teacher's view</button>
+        <span class="grow"></span>
+        <button type="button" class="rulesBtn">Keep apart</button>
+        <button type="button" class="printBtn">Print</button>
+        <button type="button" class="fsBtn" hidden>⛶</button>
+      </div>
+      <p class="hint" id="sFormHelp">Formation = desks in each row, from the board to the back, like a football line-up: 3-2-3-2. Shorter rows are centred.</p>
+      <p class="hint" id="sHint"></p>
+      <div class="out seats" id="seats"></div>
+    </section>
+  </main>
+
+  <!-- names -->
+  <dialog id="namesDlg" aria-labelledby="namesTitle">
+    <form method="dialog" class="dlg" id="namesForm">
+      <h2 id="namesTitle">Names of the class</h2>
+      <label class="field">Class <input id="clsName" maxlength="40" autocomplete="off" placeholder="e.g. 3A physics"></label>
+      <div class="src">
+        <label class="file-btn"><input type="file" id="fileIn" accept=".xlsx,.xlsm,.ods,.docx,.csv,.tsv,.txt,text/plain,text/csv"><span>Load a file</span></label>
+        <span class="note">Excel .xlsx · Google Sheets / LibreOffice .ods · Word .docx · .csv · .txt</span>
+      </div>
+      <div class="src sheet">
+        <input id="sheetUrl" type="url" placeholder="Google Sheets link (shared: anyone with the link)" autocomplete="off">
+        <button type="button" id="sheetBtn">Load</button>
+      </div>
+      <div class="imp" id="imp" hidden>
+        <div class="imp-row">
+          <label>Column <select id="impCol"></select></label>
+          <label><input type="checkbox" id="impHead"> first row is a header</label>
+          <label>Keep <select id="impKeep">
+            <option value="all">the whole text</option>
+            <option value="first">the first word</option>
+            <option value="last">the last word</option>
+          </select></label>
+        </div>
+        <p class="note" id="impPrev"></p>
+        <div class="imp-row">
+          <button type="button" class="primary" id="impUse">Use these names</button>
+          <button type="button" id="impAdd">Add to the list</button>
+          <button type="button" id="impNo">Cancel</button>
+        </div>
+      </div>
+      <label class="field">One name per line (or paste a column)
+        <textarea id="namesTxt" rows="10" spellcheck="false" placeholder="Anna&#10;Luca&#10;Marco B.&#10;Marco R.&#10;…"></textarea>
+      </label>
+      <p class="note" id="namesInfo"></p>
+      <p class="note">🔒 Saved only in this browser, on this device: nothing is sent to a server. First names are enough; for two equal names add an initial (Marco B.).</p>
+      <div class="dlg-actions">
+        <button type="button" id="delCls" class="danger">Delete class</button>
+        <span class="grow"></span>
+        <button type="button" id="namesCancel">Cancel</button>
+        <button type="submit" class="primary" id="namesSave">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- keep apart -->
+  <dialog id="rulesDlg" aria-labelledby="rulesTitle">
+    <form method="dialog" class="dlg">
+      <h2 id="rulesTitle">Keep apart</h2>
+      <p class="note">These pairs are never put in the same group, and never sit next to each other (same desk, side by side, or one behind the other).</p>
+      <ul class="rules" id="rulesList"></ul>
+      <div class="imp-row">
+        <select id="ruleA" aria-label="First student"></select>
+        <span>and</span>
+        <select id="ruleB" aria-label="Second student"></select>
+        <button type="button" id="ruleAdd">Add</button>
+      </div>
+      <div class="dlg-actions"><span class="grow"></span><button type="submit" class="primary">Done</button></div>
+    </form>
+  </dialog>
+
+  <!-- print options -->
+  <dialog id="printDlg" aria-labelledby="printTitle">
+    <form method="dialog" class="dlg" id="printForm">
+      <h2 id="printTitle">Print</h2>
+      <div class="popt">
+        <label class="chk"><input type="checkbox" id="pHead"> Title</label>
+        <input id="pHeadTxt" autocomplete="off" aria-label="Title text">
+      </div>
+      <div class="popt seat-only">
+        <label class="chk"><input type="checkbox" id="pBoard"> Board</label>
+        <label class="chk"><input type="checkbox" id="pEmpty"> Empty seats</label>
+      </div>
+      <div class="popt seat-only">
+        <span class="lbl">Desk colour</span>
+        <div class="seg" role="group" aria-label="Desk colour">
+          <button type="button" data-pc="none">None</button>
+          <button type="button" data-pc="one">One colour</button>
+          <button type="button" data-pc="row">By row</button>
+        </div>
+        <div class="swatches" id="pSwatches" role="group" aria-label="Colour"></div>
+      </div>
+      <div class="popt">
+        <span class="lbl">Paper</span>
+        <div class="seg" role="group" aria-label="Paper">
+          <button type="button" data-pl="0">A4 portrait</button>
+          <button type="button" data-pl="1">A4 landscape</button>
+        </div>
+      </div>
+      <div class="popt">
+        <span class="lbl">Names</span>
+        <div class="seg" role="group" aria-label="Name size">
+          <button type="button" data-ps="S">Small</button>
+          <button type="button" data-ps="M">Medium</button>
+          <button type="button" data-ps="L">Large</button>
+        </div>
+      </div>
+      <div class="dlg-actions"><span class="grow"></span><button type="button" id="pCancel">Cancel</button><button type="submit" class="primary" id="pGo">Print</button></div>
+    </form>
+  </dialog>
+  <style id="pageCss"></style>
+
+  <div class="toast" id="toast" hidden role="status"></div>
+  <div class="print-head" id="printHead"></div>
+
+<script type="module" src="classkit.js"></script>
+</body>
+</html>
