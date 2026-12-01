@@ -305,3 +305,25 @@
 @keyframes ak-flip  { 0%, 8% { transform: rotateY(0); } 15%, 85% { transform: rotateY(180deg); } 92%, 100% { transform: rotateY(0); } }
 @keyframes ak-flip2 { 0%, 18% { transform: rotateY(0); } 25%, 85% { transform: rotateY(180deg); } 92%, 100% { transform: rotateY(0); } }
 @keyframes ak-flip3 { 0%, 28% { transform: rotateY(0); } 35%, 85% { transform: rotateY(180deg); } 92%, 100% { transform: rotateY(0); } }
+
+/* ---------- Weighted mean (01/12/2026) ---------- */
+.tb-wm { display: flex; align-items: center; gap: .45rem; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.tb-wm .l { font-style: italic; }
+.tb-wm .tb-fr { font-size: 1rem; }
+.tb-wm .r { color: var(--pv-accent); font-weight: 600; font-size: 1.25rem; animation: tbWm 3.2s ease-in-out infinite; }
+@keyframes tbWm { 0%, 30% { opacity: 0; transform: translateX(-4px); } 45%, 100% { opacity: 1; transform: none; } }
+
+/* ---------- Class Kit (01/12/2026): a small wheel, four groups, a row of desks ---------- */
+.tb-ck { display: flex; align-items: center; gap: 1.1rem; }
+.tb-ck .w { position: relative; width: 5.2rem; height: 5.2rem; }
+.tb-ck .w::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--pv-fg);
+  background: conic-gradient(var(--pv-accent) 0 60deg, var(--pv-bg) 0 120deg, var(--pv-line) 0 180deg, var(--pv-accent) 0 240deg, var(--pv-bg) 0 300deg, var(--pv-line) 0 360deg);
+  animation: tbCkSpin 4.5s cubic-bezier(.15, .7, .25, 1) infinite; }
+.tb-ck .w i { position: absolute; left: 50%; top: -6px; transform: translateX(-50%); border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 13px solid var(--pv-fg); }
+.tb-ck .g { display: grid; grid-template-columns: repeat(2, 1.6rem); gap: .3rem; }
+.tb-ck .g b { height: 1.6rem; border-radius: .35rem; border: 2px solid var(--pv-accent); }
+.tb-ck .s { display: grid; grid-template-columns: repeat(3, 1.4rem); gap: .3rem .5rem; }
+.tb-ck .s b { height: .9rem; border-radius: .2rem; background: var(--pv-line); }
+.tb-ck .s b:nth-child(2), .tb-ck .s b:nth-child(6) { background: var(--pv-accent); }
+@keyframes tbCkSpin { 0% { transform: rotate(0); } 70%, 100% { transform: rotate(1080deg); } }
+@media (prefers-reduced-motion: reduce) { .tb-wm .r, .tb-ck .w::before { animation: none; } .tb-wm .r { opacity: 1; } }
