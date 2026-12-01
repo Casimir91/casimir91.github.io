@@ -1,0 +1,25 @@
+---
+title: "Dalla scarica alla corrente"
+subtitle: "Scendi dall'auto e tocchi la portiera: migliaia di volt, e stai benissimo. La presa è a 230 V e può ucciderti. Che cosa fa la differenza?"
+date: 2026-12-01
+tipo: "Lecture"
+categories: [Fisica]
+---
+
+::: {.callout-note appearance="simple" icon=false}
+Prima di Ørsted serve una corrente che duri. Si parte da una carica nel campo uniforme, si costruisce la differenza di potenziale come energia per unità di carica, si vede cosa succede nella macchina di Wimshurst e nel fulmine, e si arriva alla corrente, alle leggi di Ohm e alla potenza. Alla fine si risponde alla domanda della portiera.
+
+**Percorso:** carica nel campo uniforme e lavoro · potenziale ed equipotenziali · macchina di Wimshurst · rigidità dielettrica dell'aria · il fulmine · la pila di Volta e il circuito come seggiovia · corrente · leggi di Ohm · potenza · esercizi · portiera e presa.
+:::
+
+## Slide della lezione
+
+::: {style="position: relative; padding-top: 56.25%;"}
+<iframe src="slides.html" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" allowfullscreen></iframe>
+:::
+
+[Apri le slide a schermo intero ↗](slides.html){target="_blank" .btn .btn-primary}
+
+## Materiali e indicazioni per lo studio
+
+[Esercizi con soluzioni: dalla lezione e di allenamento (PDF) ↗](esercizi.pdf){target="_blank" .btn .btn-outline-primary}
