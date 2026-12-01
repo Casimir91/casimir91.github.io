@@ -1,0 +1,13 @@
+---
+title: "Past Paper Practice: Thermal Physics and the Electromagnetic Spectrum"
+subtitle: "Domande a scelta multipla stile Paper 2: modello particellare, evaporazione, conduzione, convezione, irraggiamento, spettro elettromagnetico e v = fλ"
+date: 2026-12-01
+tipo: "Practice"
+categories: [Fisica]
+---
+
+## Domande
+
+Ventuno domande a scelta multipla stile Paper 2 (IGCSE Combined Science 0653). Le domande W1–W9 riguardano le onde e lo spettro elettromagnetico, le domande T1–T12 la fisica termica. Rispondi a ciascuna prima di discuterla, e per i calcoli scrivi i passaggi.
+
+[Domande (PDF) ↗](terza_2026-12-01_past-paper-thermal-em.pdf){target="_blank" .btn .btn-outline-primary}
