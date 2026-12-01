@@ -1,0 +1,14 @@
+---
+title: "Examination week · Test 1"
+subtitle: "Speed, energy and power: versions A and B, make-up test for absent students, and solutions"
+date: 2026-11-18
+tipo: "Test"
+categories: [Fisica]
+---
+
+## Materiali e indicazioni per lo studio
+
+[Test Version A (PDF) ↗](test-A.pdf){target="_blank" .btn .btn-outline-primary}
+[Test Version B (PDF) ↗](test-B.pdf){target="_blank" .btn .btn-outline-primary}
+[Make-up test, absent students (PDF) ↗](test-assenti.pdf){target="_blank" .btn .btn-outline-primary}
+[Solutions: A, B and make-up (PDF) ↗](soluzioni.pdf){target="_blank" .btn .btn-outline-primary}
