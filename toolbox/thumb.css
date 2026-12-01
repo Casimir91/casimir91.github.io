@@ -128,13 +128,13 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 
 .pad {
   height: var(--padh); flex: 0 1 auto; min-height: 0;   /* the keypad gives way first when space is short (PWA: status bar + home indicator) */
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.3fr); grid-template-rows: repeat(6, minmax(0, 1fr)); gap: .4rem;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.3fr); grid-template-rows: repeat(6, minmax(0, 1fr)); gap: .65rem .6rem;   /* 01/12: more room between keys */
   -webkit-user-select: none; user-select: none; touch-action: manipulation;
 }
 .key {
   min-height: 0; padding: 0; border-radius: .95rem;
   font-size: 1.45rem; line-height: 1; font-weight: 400;
-  background: var(--key); color: var(--fg); border: 1px solid var(--key-border); box-shadow: var(--key-shadow);
+  background: var(--key); color: var(--fg); border: 2px solid var(--key-border); box-shadow: var(--key-shadow);   /* 01/12: thicker border */
   display: flex; align-items: center; justify-content: center;
   transition: transform .06s ease-out, background-color .15s, border-color .15s;
   -webkit-tap-highlight-color: transparent;
@@ -142,12 +142,12 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 .key:active { transform: translateY(1px) scale(.95); box-shadow: none; }
 .key sup { font-size: .6em; margin-left: .05em; position: relative; top: -.3em; }
 .key svg { display: block; }
-.key.fn   { background: var(--fn); color: var(--fn-fg); border-color: transparent; font-size: 1.25rem; }
-.key.op   { background: var(--lime); color: var(--lime-fg); border-color: transparent; font-size: 1.8rem; font-weight: 500; }
+.key.fn   { background: var(--fn); color: var(--fn-fg); border-color: color-mix(in srgb, var(--fn) 72%, var(--fn-fg)); font-size: 1.25rem; }
+.key.op   { background: var(--lime); color: var(--lime-fg); border-color: color-mix(in srgb, var(--lime) 70%, var(--lime-fg)); font-size: 1.8rem; font-weight: 500; }
 .key.op:hover { border-color: var(--lime-fg); }
 .key.hero { background: var(--hero); color: var(--hero-fg); border-color: var(--hero-border); }
 .key.eq   { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-size: 2rem; font-weight: 500; }
-.key.ctl  { background: var(--fn); color: var(--fn-fg); border-color: transparent; font-size: 1.2rem; }
+.key.ctl  { background: var(--fn); color: var(--fn-fg); border-color: color-mix(in srgb, var(--fn) 72%, var(--fn-fg)); font-size: 1.2rem; }
 .key.mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace; font-size: 1.12rem; }
 .key .n { font-size: .6em; position: relative; top: -.35em; margin-right: .02em; }
 .key:hover { border-color: var(--primary); }
@@ -172,6 +172,7 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
   .res-main { font-size: 2em; } .result { min-height: 3.6rem; padding-top: .3rem; }
   .formats { min-height: 0; padding-top: .3rem; } .chip { min-height: 1.9rem; padding: .15rem .65rem; font-size: .85rem; }
   .key { font-size: 1.25rem; }
+  .pad { gap: .5rem .5rem; }
 }
 
 /* on a computer: show it as a phone, usable with the mouse */

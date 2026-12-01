@@ -48,6 +48,7 @@ $("entry").appendChild(mf);
 
 /* ---------- the expression shrinks to stay in view; below the minimum size it scrolls to the caret ---------- */
 let fitQueued = false, fitForce = false, baseSize = 0, lastSig = "";
+let fitKey = "", fitHits = [], fitLock = { latex: null, size: 0 };
 function readBase() {                                           // the size CSS asks for (it changes with the screen height)
   const had = mf.style.fontSize;
   if (had) mf.style.fontSize = "";
@@ -77,6 +78,14 @@ function fitEntry(force) {
   const extra = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderBottomWidth || 0)
     + (pcs ? parseFloat(pcs.paddingTop) + parseFloat(pcs.paddingBottom) : 0);
   const availH = room - extra - 4;
+  // anti-tremolio (01/12): the same expression in the same room is measured once; growing back needs a clear margin
+  // (hysteresis); if the size still flips back and forth, it is frozen at the smallest size until the expression changes
+  const latex = mf.getValue("latex");
+  const key = latex + "|" + Math.round(avail) + "|" + Math.round(availH) + "|" + baseSize.toFixed(1);
+  if (fitLock.latex === latex) { setSize(fitLock.size); return; }
+  if (fitLock.latex !== null) fitLock.latex = null;
+  if (!force && key === fitKey) return;
+  fitKey = key;
   for (let i = 0; i < 3; i++) {
     const r = root.getBoundingClientRect();
     const naturalW = r.width * baseSize / size;                  // size at the full font (layout is linear in the font size)
@@ -85,8 +94,18 @@ function fitEntry(force) {
     if (naturalW > avail) want = Math.min(want, baseSize * avail / naturalW * 0.985);
     if (availH > 20 && naturalH > availH) want = Math.min(want, baseSize * availH / naturalH * 0.985);
     want = Math.max(min, want);
+    if (want > size && want < baseSize - 0.3 && want - size < 1.5) break;   // tiny growth: stay put
     if (Math.abs(want - size) < 0.4) break;
     setSize(want);
+    const now = performance.now();
+    fitHits = fitHits.filter((h) => now - h.t < 1000 && h.latex === latex);
+    fitHits.push({ t: now, latex, size: want });
+    if (fitHits.length > 6) {                                   // still flipping: freeze
+      fitLock = { latex, size: Math.min(...fitHits.map((h) => h.size)) };
+      fitHits = [];
+      setSize(fitLock.size);
+      break;
+    }
   }
   const sig = size.toFixed(1) + "|" + Math.round(root.getBoundingClientRect().width);
   if (force || sig !== lastSig) { lastSig = sig; try { mf.executeCommand("scrollIntoView"); } catch (e) {} }
@@ -102,7 +121,12 @@ function watchFit() {
   mf.addEventListener("input", () => queueFit(true));
   const res = document.getElementById("result");
   if (res) new MutationObserver(() => queueFit()).observe(res, { childList: true, subtree: true, characterData: true });
-  addEventListener("resize", () => { baseSize = 0; queueFit(true); });
+  let lastW = innerWidth, lastH = innerHeight;
+  addEventListener("resize", () => {                             // ignore the tiny height jumps of the browser bars
+    const big = Math.abs(innerWidth - lastW) > 2 || Math.abs(innerHeight - lastH) > 40;
+    if (!big) return;
+    lastW = innerWidth; lastH = innerHeight; baseSize = 0; queueFit(true);
+  });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { baseSize = 0; queueFit(); });
 }
 
