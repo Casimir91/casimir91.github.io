@@ -5,6 +5,7 @@ project:
   resources:
     - CNAME
     - manifest.webmanifest
+    - favicon.ico
     - img/*
     - toolbox/*.html
     - toolbox/*.css
@@ -23,7 +24,8 @@ website:
   favicon: img/favicon-round.png
   image: /img/icon-512.png
   open-graph: true
-  twitter-card: true
+  twitter-card:
+    card-style: summary
   navbar:
     left:
       - href: index.qmd

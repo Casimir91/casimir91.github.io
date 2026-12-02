@@ -2,6 +2,7 @@
 title: "Stories"
 subtitle: "Domande semplici, simulazioni e riflessioni sul mondo e sulla natura"
 toc: false
+image: ../img/icon-512.png
 listing:
   contents: "*.qmd"
   type: grid
