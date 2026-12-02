@@ -14,7 +14,7 @@ Per ogni tool (clock, calculator, weighted, classkit, stats, snake, graph, wordl
 Per Colours (usa i nomi gia' presenti nel sito):
   colors-192.png, colors-512.png, colors-maskable-512.png, colors-apple-180.png, colors-og.png (256)
 
-Thumb, Groovebox e Mosaicus hanno icone proprie (PWA) e non sono generate qui.
+Thumb, Groovebox: set PWA (192, 512, maskable, apple, og). Mosaicus: og + mosaicus-app-192/512.png (da copiare in mosaicus/app/icons/icon-192/512.png; icon.svg si ricolora a mano).
 Il Timer e' una scheda di Clock: usa le immagini di Clock.
 
 Ruoli di colore: bg sfondo, acc accento, sec secondario, dim tessere spente, mid linee e tessere medie.
@@ -34,7 +34,8 @@ G = {"bg": "#071D19", "acc": "#C6F432", "sec": "#1A8E7B"}   # Acid notte
 AMB = "#F2B84B"
 OG_PX = 256        # anteprima social: sotto i 300 px WhatsApp mostra la scheda compatta (miniatura a sinistra)
 OWN_BG = {"alba": "#003945"}   # Alba: petrolio di Electro dreams, come la pagina (oro sul petrolio)
-IDS = ["clock", "calculator", "weighted", "classkit", "stats", "snake", "graph", "wordle", "arkana", "alba", "colors"]
+IDS = ["clock", "calculator", "weighted", "classkit", "stats", "snake", "graph", "wordle", "arkana", "alba", "colors", "thumb", "groovebox", "mosaicus"]
+PWA = ("colors", "thumb", "groovebox")   # icone con set PWA: 192, 512, maskable, apple, og
 
 PAL = json.load(open(args.palette)) if args.palette else {}
 if PAL.get("globale") and not PAL.get("icone"):
@@ -120,6 +121,16 @@ def glyph(i, c):
                     f'<rect x="106" y="{cy}" width="300" height="40" fill="{sd}"/>'
                     f'<ellipse cx="256" cy="{cy}" rx="150" ry="46" fill="{k}"/>')
         return disc(336, sec) + disc(236, mid) + disc(136, acc)
+    if i == "thumb":    # due pollici sopra, due tessere ai lati, tasto largo sotto
+        return (f'<circle cx="206" cy="208" r="42" fill="{acc}"/><circle cx="306" cy="208" r="42" fill="{mid}"/>'
+                f'<circle cx="126" cy="272" r="42" fill="{dim}"/><circle cx="386" cy="272" r="42" fill="{dim}"/>{R(178,338,156,98,acc,30)}')
+    if i == "groovebox":  # pad 3x3: diagonale in accento, un pad medio, il resto spento
+        return "".join(R(116 + (k % 3) * 100, 116 + (k // 3) * 100, 80, 80, acc if k in (0, 4, 8) else (mid if k == 2 else dim), 18) for k in range(9))
+    if i == "mosaicus":   # sette esagoni a nido d'ape
+        def hexa(cx, cy, r, f):
+            pts = " ".join(f"{cx + r * math.cos(math.radians(-90 + 60 * k)):.1f},{cy + r * math.sin(math.radians(-90 + 60 * k)):.1f}" for k in range(6))
+            return f'<polygon points="{pts}" fill="{f}" stroke="{f}" stroke-width="10" stroke-linejoin="round"/>'
+        return "".join(hexa(256 + dx, 256 + dy, 46, acc) for dx, dy in [(0, 0), (100, 0), (-100, 0), (50, 86.6), (-50, 86.6), (50, -86.6), (-50, -86.6)])
     raise KeyError(i)
 
 
@@ -140,12 +151,17 @@ for i in IDS:
     c = resolve(i)
     body = glyph(i, c)
     P = lambda name: os.path.join(OUT, name)
-    if i == "colors":
-        render(svg(c["bg"], body, True), P("colors-192.png"), 192)
-        render(svg(c["bg"], body, True), P("colors-512.png"), 512)
-        render(svg(c["bg"], body, False, .72), P("colors-maskable-512.png"), 512)
-        render(svg(c["bg"], body, False), P("colors-apple-180.png"), 180)
-        render(svg(c["bg"], body, False), P("colors-og.png"), OG_PX)
+    if i in PWA:
+        sc = .72 if i == "colors" else .75
+        render(svg(c["bg"], body, True), P(f"{i}-192.png"), 192)
+        render(svg(c["bg"], body, True), P(f"{i}-512.png"), 512)
+        render(svg(c["bg"], body, False, sc), P(f"{i}-maskable-512.png"), 512)
+        render(svg(c["bg"], body, False), P(f"{i}-apple-180.png"), 180)
+        render(svg(c["bg"], body, False), P(f"{i}-og.png"), OG_PX)
+    elif i == "mosaicus":
+        render(svg(c["bg"], body, False), P("mosaicus-og.png"), OG_PX)
+        render(svg(c["bg"], body, True), P("mosaicus-app-192.png"), 192)
+        render(svg(c["bg"], body, True), P("mosaicus-app-512.png"), 512)
     else:
         open(P(f"{i}.svg"), "w").write(svg(c["bg"], body, True))
         render(svg(c["bg"], body, True), P(f"{i}-32.png"), 32)
