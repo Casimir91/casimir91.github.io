@@ -10,6 +10,7 @@ project:
     - toolbox/*.css
     - toolbox/*.js
     - toolbox/*.webmanifest
+    - toolbox/snake.py
     - toolbox/vendor/**
     - mosaicus/app/**
     - mosaicus/mosaicus_firmware.ino

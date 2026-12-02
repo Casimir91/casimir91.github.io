@@ -338,7 +338,7 @@ Power ∝ 1/f. White: slope 0. Brown: slope −2.
 
 ```{=html}
 <p>Now take a real measurement. <b>Snake Lab</b> reads your data and runs these steps for you: noise, memory, fit, residuals.</p>
-<p><a class="btn btn-primary" href="../../toolbox/python.html">Open Snake Lab →</a></p>
+<p><a class="btn btn-primary" href="../../toolbox/snake.html">Open Snake Lab →</a></p>
 ```
 
 ::: {.callout-note collapse="true"}
