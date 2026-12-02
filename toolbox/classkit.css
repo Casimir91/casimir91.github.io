@@ -16,6 +16,8 @@ button.danger { color: var(--danger); }
 /* ---------- class bar ---------- */
 .cls { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
 .cls select { flex: 1 1 10rem; max-width: 22rem; font-weight: 500; }
+.cls .clsdel { flex: 0 0 auto; }
+.cls .clsdel[hidden] { display: none; }
 .here { border: 1px solid var(--border); border-radius: var(--leaf); padding: .7rem; display: flex; flex-direction: column; gap: .6rem; align-items: flex-start; }
 .chips { display: flex; flex-wrap: wrap; gap: .4rem; }
 .chip { min-height: 2.4rem; padding: .3rem .8rem; border-radius: var(--leaf-s); background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }

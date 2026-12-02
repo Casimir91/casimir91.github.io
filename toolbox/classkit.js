@@ -58,12 +58,29 @@ function renderClassBar() {
   $("namesBtn").textContent = n ? `Names (${n})` : "Names";
   $("hereBtn").textContent = n ? `Here ${h}/${n}` : "Here";
   $("hereBtn").disabled = !n;
+  $("clsDel").hidden = !C(); disarmClsDel();
   $("hereChips").innerHTML = students().map((s) => `<button type="button" class="chip${s.absent ? " off" : ""}" data-id="${s.id}" aria-pressed="${!s.absent}">${esc(s.name)}</button>`).join("");
 }
 $("clsSel").addEventListener("change", (e) => {
   if (e.target.value === "__new") { const c = newClass(`Class ${Object.keys(db.classes).length + 1}`); renderAll(); openNames(true); return; }
   db.current = e.target.value; clearSel(); persist(); renderAll();
 });
+/* delete the class chosen in the bar: first tap arms the button, second tap deletes */
+let clsDelT;
+function disarmClsDel() { clearTimeout(clsDelT); const b = $("clsDel"); b.dataset.armed = ""; b.textContent = "🗑"; b.setAttribute("aria-label", "Delete this class"); }
+$("clsDel").onclick = () => {
+  const c = C(); if (!c) return;
+  const b = $("clsDel");
+  if (!b.dataset.armed) {
+    b.dataset.armed = "1"; b.textContent = "Tap again to delete"; b.setAttribute("aria-label", `Tap again to delete ${c.name}`);
+    clearTimeout(clsDelT); clsDelT = setTimeout(disarmClsDel, 4000);
+    return;
+  }
+  const name = c.name;
+  delete db.classes[db.current];
+  db.current = Object.keys(db.classes)[0] || null;
+  persist(); clearSel(); renderAll(); toast(`Class “${name}” deleted`);
+};
 $("namesBtn").onclick = () => { if (!C()) newClass("My class"); openNames(!students().length); };
 $("emptyBtn").onclick = () => { if (!C()) newClass("My class"); openNames(true); };
 $("hereBtn").onclick = () => {
