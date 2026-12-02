@@ -7,7 +7,7 @@
   "start_url": "colors.html?source=pwa",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#071d19",
+  "background_color": "#293133",
   "theme_color": "#071d19",
   "icons": [
     { "src": "../img/colors-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
