@@ -2,7 +2,7 @@
 title: "Mosaicus"
 subtitle: "Micro-laboratorio di fisica: Arduino, sensori del telefono, suono. Funziona anche senza rete."
 toc: false
-image: app/icons/icon-512.png
+image: ../img/mosaicus-og.png
 ---
 
 ```{=html}
