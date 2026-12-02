@@ -293,7 +293,7 @@
 .ak-pv { display: flex; gap: .7rem; perspective: 600px; }
 .ak-c { position: relative; width: 3.7rem; height: 5.9rem; transform-style: preserve-3d; transform: rotateY(180deg); }
 .ak-c i { position: absolute; top: 0; left: 0; width: 100%; height: 100%; box-sizing: border-box; border-radius: 6px; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 3px 8px rgba(0,0,0,.25); }
-.ak-b { border: 3px solid #f1e7d4; background: radial-gradient(circle at 50% 50%, #f3d48c 0 2px, transparent 3px), radial-gradient(circle at 50% 50%, transparent 0 22%, rgba(217,180,106,.9) 22% 25%, transparent 25% 38%, rgba(217,180,106,.5) 38% 40%, transparent 40%), linear-gradient(160deg, #30205f, #140f30); }
+.ak-b { border: 3px solid #f1e7d4; background: #003945 url("../img/arkana-back.svg") center / cover no-repeat; }
 .ak-f { transform: rotateY(180deg); border: 3px solid #f1e7d4; border-bottom-width: 9px; }
 .ak-1 .ak-f { background: radial-gradient(circle at 35% 62%, #ffd9a0 0 2px, rgba(255,217,160,.35) 3px 7px, transparent 8px), radial-gradient(circle at 65% 62%, #bfe3ff 0 2px, rgba(191,227,255,.35) 3px 7px, transparent 8px), linear-gradient(#0b0f2a 0 32%, #1a2550 32%, #060a1c); }
 .ak-2 .ak-f { background: radial-gradient(circle at 50% 66%, #ffe6a8 0 5px, rgba(255,214,122,.35) 6px 13px, transparent 14px), repeating-linear-gradient(90deg, transparent 0 5px, rgba(143,182,255,.35) 5px 6px), linear-gradient(#07061a, #1c1440); }
@@ -312,6 +312,11 @@
 .tb-wm .tb-fr { font-size: 1rem; }
 .tb-wm .r { color: var(--pv-accent); font-weight: 600; font-size: 1.25rem; animation: tbWm 3.2s ease-in-out infinite; }
 @keyframes tbWm { 0%, 30% { opacity: 0; transform: translateX(-4px); } 45%, 100% { opacity: 1; transform: none; } }
+/* the result as a teacher would write it on the paper: red pen, a quarter-grade (7.29 → 7+), "written" left to right */
+.tb-wm .r { display: inline-flex; align-items: baseline; gap: .25rem; }
+.tb-wm .pen { --pen: #d12f2a; color: var(--pen); display: inline-block; transform: rotate(-7deg); font-family: "Bradley Hand", "Segoe Print", "Chalkboard SE", "Noteworthy", "Comic Sans MS", cursive; font-size: 2rem; font-weight: 700; line-height: 1; letter-spacing: .02em; animation: tbPen 3.2s ease-in-out infinite; }
+.quarto-dark .tb-wm .pen { --pen: #ff7468; }
+@keyframes tbPen { 0%, 40% { clip-path: inset(-20% 100% -20% -10%); } 70%, 100% { clip-path: inset(-20% -15% -20% -10%); } }
 
 /* ---------- Class Kit (01/12/2026): a small wheel, four groups, a row of desks ---------- */
 .tb-ck { display: flex; align-items: center; gap: 1.1rem; }
@@ -326,4 +331,11 @@
 .tb-ck .s b { height: .9rem; border-radius: .2rem; background: var(--pv-line); }
 .tb-ck .s b:nth-child(2), .tb-ck .s b:nth-child(6) { background: var(--pv-accent); }
 @keyframes tbCkSpin { 0% { transform: rotate(0); } 70%, 100% { transform: rotate(1080deg); } }
-@media (prefers-reduced-motion: reduce) { .tb-wm .r, .tb-ck .w::before { animation: none; } .tb-wm .r { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .tb-wm .r, .tb-wm .pen, .tb-ck .w::before { animation: none; } .tb-wm .r { opacity: 1; } .tb-wm .pen { clip-path: none; } }
+
+/* ---------- Grade statistics (02/12/2026): a histogram that grows ---------- */
+.tb-gs { display: flex; align-items: flex-end; gap: .3rem; height: 4.6rem; }
+.tb-gs b { width: 1.15rem; height: var(--h); border-radius: .25rem .06rem; background: var(--pv-line); border: 1.5px solid var(--pv-accent); transform-origin: bottom; animation: tbGs 4.2s ease-in-out infinite; animation-delay: calc(var(--i) * .1s); }
+.tb-gs b.p { background: var(--pv-accent); }
+@keyframes tbGs { 0%, 8% { transform: scaleY(0); } 35%, 85% { transform: scaleY(1); } 100% { transform: scaleY(0); } }
+@media (prefers-reduced-motion: reduce) { .tb-gs b { animation: none; } }
