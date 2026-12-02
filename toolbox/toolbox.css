@@ -1,85 +1,56 @@
 /* Toolbox shared styles.
-   Two independent choices: palette (data-palette) and mode (data-mode = light | dark).
-   Clock and Timer (body[data-palettes]) show five palettes: Light, Zen, Ocean, Amber, Lime.
-   The other tools (Groovebox, Calculator, Graphs, Wordle) keep two themes only: the ☀ / ☾ button
-   maps light -> Zen green and dark -> Lime (toolbox.js sets data-palette accordingly).
-   To change a colour, edit the variable in the matching block below. */
+   Two independent choices, the same in every tool (toolbox.js):
+   theme (data-theme = acid | electro) and mode (data-mode = light "day" | dark "night").
+   Each theme is ten colours (--t-*), chosen by the teacher on 01/12/2026 with the theme lab;
+   every tool reads the names derived from them below, so a colour is changed in one place only.
+   Corners are "leaves": two opposite corners round, two almost sharp (--leaf-*). */
 
 :root {
   --font: Roboto, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
   --danger: #d9534f;
+  --leaf-xs: .45rem .12rem; --leaf-s: .75rem .2rem; --leaf: 1.1rem .28rem; --leaf-l: 1.6rem .4rem;
 }
 
-/* Default (before toolbox.js runs): Zen light. */
+/* ---------- ACID: day (dark slate green on light) and night (lime on deep green) ---------- */
+:root, :root[data-theme="acid"][data-mode="light"] {
+  --t-bg: #F4F6F1; --t-card: #F3F5F3; --t-pv: #BAEA8B; --t-line: #46685A; --t-fn: #70EC5F;
+  --t-fg: #1F2322; --t-mu: #444B48; --t-acc: #009B28; --t-on: #FFFFFF; --t-op: #009B28;
+}
+:root[data-theme="acid"][data-mode="dark"] {
+  --t-bg: #071D19; --t-card: #0C2823; --t-pv: #0F3A33; --t-line: #3A524D; --t-fn: #1A8E7B;
+  --t-fg: #FFFFFF; --t-mu: #B7C4C0; --t-acc: #C6F432; --t-on: #00302A; --t-op: #C6F432;
+}
+/* ---------- ELECTRO DREAMS: day (mint, cream and pink) and night (petrol and gold) ---------- */
+:root[data-theme="electro"][data-mode="light"] {
+  --t-bg: #DDF3E3; --t-card: #FDF2D3; --t-pv: #E7E6F4; --t-line: #416771; --t-fn: #FFB3DB;
+  --t-fg: #000000; --t-mu: #384043; --t-acc: #3D6670; --t-on: #FFFFFF; --t-op: #3D6670;
+}
+:root[data-theme="electro"][data-mode="dark"] {
+  --t-bg: #003945; --t-card: #023E4B; --t-pv: #055666; --t-line: #285E69; --t-fn: #1697B1;
+  --t-fg: #F3EEE0; --t-mu: #AFBDC0; --t-acc: #EBC04A; --t-on: #00262E; --t-op: #EBC04A;
+}
+
+/* ---------- names the tools use, all derived from the ten theme colours ---------- */
 :root {
-  --bg: #f3efe6; --fg: #4a5a4e; --muted: #7d8a7f;
-  --surface: #e9e4d6; --border: #d3ccb8;
-  --primary: #5f7a63; --primary-fg: #ffffff; --accent: #b0803a;
+  --bg: var(--t-bg); --fg: var(--t-fg); --muted: var(--t-mu);
+  --surface: var(--t-card); --border: var(--t-line);
+  --primary: var(--t-acc); --primary-fg: var(--t-on); --accent: var(--t-acc);
+  --card: var(--t-card); --card-border: var(--t-line); --hint: var(--t-mu);
+  --pv: var(--t-pv); --screen: var(--t-pv); --screen-fg: var(--t-fg);        /* result areas */
+  --key: var(--t-card); --key-border: var(--t-line); --key-shadow: none;
+  --fn: var(--t-fn); --fn-fg: var(--t-fg);                                       /* function keys */
+  --op: var(--t-card); --op-fg: var(--t-fg); --op-line: var(--t-op);           /* operators: outlined */
+  --hero: color-mix(in srgb, var(--t-acc) 16%, var(--t-card)); --hero-fg: var(--t-fg); --hero-border: var(--t-acc);
+  --lime: var(--t-acc); --lime-fg: var(--t-on);                                  /* old name of the accent */
+  --chip-on: var(--t-acc); --chip-on-fg: var(--t-on);
+  --plot-bg: var(--t-card); --asym: var(--t-acc);
+  --grid: color-mix(in srgb, var(--t-fg) 8%, transparent);
+  --grid2: color-mix(in srgb, var(--t-fg) 18%, transparent);
+  --axis: color-mix(in srgb, var(--t-fg) 65%, transparent);
+  --sel-bg: color-mix(in srgb, var(--t-acc) 28%, transparent);
 }
-
-/* ---------- LIGHT palette: black on white / white on black ---------- */
-:root[data-palette="light"][data-mode="light"] {
-  --bg: #ffffff; --fg: #000000; --muted: #666666;
-  --surface: #f2f2f2; --border: #cfcfcf;
-  --primary: #325d88; --primary-fg: #ffffff; --accent: #f47c3c;
-}
-:root[data-palette="light"][data-mode="dark"] {
-  --bg: #000000; --fg: #ffffff; --muted: #aaaaaa;
-  --surface: #1a1a1a; --border: #444444;
-  --primary: #8fb8e0; --primary-fg: #000000; --accent: #f47c3c;
-}
-
-/* ---------- ZEN palette: paper and ink-green (light = the light theme of every tool) ---------- */
-:root[data-palette="zen"][data-mode="light"] {
-  --bg: #f3efe6; --fg: #4a5a4e; --muted: #7d8a7f;
-  --surface: #e9e4d6; --border: #d3ccb8;
-  --primary: #5f7a63; --primary-fg: #ffffff; --accent: #b0803a;
-}
-:root[data-palette="zen"][data-mode="dark"] {
-  --bg: #1f2a24; --fg: #cfe3cf; --muted: #93a899;
-  --surface: #28362e; --border: #3b4c41;
-  --primary: #9fc5a3; --primary-fg: #14201a; --accent: #d9b36a;
-}
-
-/* ---------- OCEAN palette ---------- */
-:root[data-palette="ocean"][data-mode="light"] {
-  --bg: #eaf4fb; --fg: #0b3d66; --muted: #4f7595;
-  --surface: #d9eaf6; --border: #b7d3e8;
-  --primary: #1b6aa5; --primary-fg: #ffffff; --accent: #e07b39;
-}
-:root[data-palette="ocean"][data-mode="dark"] {
-  --bg: #0a1b2e; --fg: #cfeaff; --muted: #86a9c6;
-  --surface: #112a44; --border: #1f4468;
-  --primary: #6bb6ee; --primary-fg: #06182a; --accent: #f0a05a;
-}
-
-/* ---------- AMBER palette ---------- */
-:root[data-palette="amber"][data-mode="light"] {
-  --bg: #fbf3e2; --fg: #6b3a00; --muted: #9a7a45;
-  --surface: #f3e6c8; --border: #e0cfa6;
-  --primary: #b45f06; --primary-fg: #ffffff; --accent: #3a6ea5;
-}
-:root[data-palette="amber"][data-mode="dark"] {
-  --bg: #000000; --fg: #ffb000; --muted: #b08a2e;
-  --surface: #1a1200; --border: #4a3500;
-  --primary: #ffb000; --primary-fg: #000000; --accent: #ffd27a;
-}
-
-/* ---------- LIME palette: dark green and lime (the Mosaicus colours; dark = the dark theme of every tool) ---------- */
-/* Dark follows Mosaicus' dark theme: one green (the page background), lime and white;
-   surfaces share the background and are told apart by thin translucent white borders. */
-:root[data-palette="lime"][data-mode="light"] {
-  --bg: #f2f8d8; --fg: #00302a; --muted: #4d6b63;
-  --surface: #e6f0bc; --border: #c9d98a;
-  --primary: #004d43; --primary-fg: #c6f432; --accent: #6b9400;
-}
-:root[data-palette="lime"][data-mode="dark"] {
-  --bg: #071d19; --fg: #ffffff; --muted: #b7c4c0;
-  --surface: #071d19; --border: rgba(255,255,255,.22);
-  --primary: #c6f432; --primary-fg: #00302a; --accent: #c6f432;
-}
-/* In Lime dark the digits are lime (the timer alarm sets --primary to white, so it stays readable). */
-:root[data-palette="lime"][data-mode="dark"] .digits { color: var(--primary); }
+/* At night the big digits (clock, timer) take the theme's accent. */
+:root[data-mode="dark"] .digits { color: var(--primary); }
 
 /* ---------- base ---------- */
 * { box-sizing: border-box; }
@@ -114,7 +85,6 @@ body {
   white-space: nowrap;
   text-align: center;
 }
-:root[data-palette="zen"] .digits { font-weight: 300; }
 
 .controls {
   display: flex; flex-wrap: wrap; gap: .5rem;
@@ -124,7 +94,7 @@ body {
 button, input { font: inherit; color: inherit; }
 button {
   background: var(--surface); border: 1px solid var(--border);
-  border-radius: .5rem; padding: .6rem 1rem; cursor: pointer;
+  border-radius: var(--leaf-s); padding: .6rem 1rem; cursor: pointer;
   min-height: 2.75rem; min-width: 2.75rem;
 }
 button:hover { border-color: var(--primary); }
@@ -134,25 +104,18 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
 
 .status { color: var(--muted); font-size: .9rem; text-align: center; min-height: 1.4rem; }
 
-/* ---------- theme bar (built by toolbox.js) ---------- */
+/* ---------- theme bar (built by toolbox.js): two theme dots, day/night, Motion ---------- */
 .themebar { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
 .themebar .dot {
-  width: 2.25rem; height: 2.25rem; min-width: 0; min-height: 0; padding: 0; border-radius: 50%;
+  width: 2.25rem; height: 2.25rem; min-width: 0; min-height: 0; padding: 0; border-radius: var(--leaf-s);
   border: 2px solid var(--border);
   background: linear-gradient(135deg, var(--d1) 50%, var(--d2) 50%);
 }
 .themebar .dot[aria-pressed="true"] { outline: 3px solid var(--primary); outline-offset: 2px; }
-.dot[data-p="light"] { --d1: #ffffff; --d2: #000000; }
-.dot[data-p="zen"]   { --d1: #f3efe6; --d2: #5f7a63; }
-.dot[data-p="ocean"] { --d1: #eaf4fb; --d2: #1b6aa5; }
-.dot[data-p="amber"] { --d1: #fbf3e2; --d2: #ffb000; }
-.dot[data-p="lime"]  { --d1: #c6f432; --d2: #071d19; }
+.dot[data-t="acid"]    { --d1: #C6F432; --d2: #071D19; }
+.dot[data-t="electro"] { --d1: #EBC04A; --d2: #003945; }
 .themebar .mode { font-size: 1.2rem; line-height: 1; padding: .4rem .7rem; min-height: 2.25rem; }
 .themebar .toggle { padding: .35rem .8rem; min-height: 2.25rem; font-size: .9rem; }
-
-/* ---------- Zen (Clock and Timer only): controls fade away when idle, leaving only the digits ---------- */
-.topbar, .controls, .setup { transition: opacity .8s ease; }
-body.idle .topbar, body.idle .controls, body.idle .setup { opacity: 0; pointer-events: none; }
 
 /* ---------- optional slow animations (off by default, CSS only) ---------- */
 /* Diagonal wave: soft bands of colour travelling from top-left to bottom-right.

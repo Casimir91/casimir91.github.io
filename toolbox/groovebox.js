@@ -1398,8 +1398,8 @@ function renderLabPanel() {
 // ---------------------------------------------------------------- app (PWA): installable and offline
 {
   const btn = $('#pwaInstall'), meta = document.querySelector('meta[name="theme-color"]'), root = document.documentElement;
-  const paintTheme = () => meta?.setAttribute('content', root.dataset.mode === 'light' ? '#f3efe6' : '#071d19');
-  paintTheme(); new MutationObserver(paintTheme).observe(root, { attributes: true, attributeFilter: ['data-mode'] });
+  const paintTheme = () => meta?.setAttribute('content', getComputedStyle(document.body).backgroundColor);
+  paintTheme(); new MutationObserver(paintTheme).observe(root, { attributes: true, attributeFilter: ['data-mode', 'data-theme'] });
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => navigator.serviceWorker.register('groovebox-sw.js').catch(() => {}));
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone, ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   let ask = null;

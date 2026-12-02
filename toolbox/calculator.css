@@ -1,22 +1,4 @@
-/* Calculator page. Colours come from toolbox.css (light = Zen green, dark = Lime). */
-
-:root, :root[data-mode="light"] {
-  --key: #fbf9f3;           --key-border: #ddd6c3;   --key-shadow: 0 1.5px 0 #d3ccb8;
-  --fn: #ece7d9;            --fn-fg: var(--fg);
-  --op: #dde7da;            --op-fg: #3f5a45;
-  --hero: #f3e3c3;          --hero-fg: #7a5518;      --hero-border: #dcc08a;
-  --card: #faf8f1;          --card-border: #ddd6c3;
-  --hint: #9aa79c;
-  --chip-on: var(--primary); --chip-on-fg: var(--primary-fg);
-}
-:root[data-mode="dark"] {
-  --key: rgba(255,255,255,.04); --key-border: rgba(255,255,255,.22); --key-shadow: none;
-  --fn: rgba(255,255,255,.09);  --fn-fg: #fff;
-  --op: rgba(198,244,50,.12);   --op-fg: #c6f432;
-  --hero: rgba(198,244,50,.16); --hero-fg: #c6f432;  --hero-border: rgba(198,244,50,.6);
-  --card: #071d19;              --card-border: rgba(255,255,255,.22);
-  --hint: #86968f;
-}
+/* Calculator page. Colours come from toolbox.css (themes Acid / Electro dreams, day and night). */
 
 /* ---------- layout ---------- */
 .calc {
@@ -33,7 +15,7 @@
 /* ---------- screen ---------- */
 .screen {
   flex: 1; min-height: 0; display: flex; flex-direction: column;
-  background: var(--card); border: 1px solid var(--card-border); border-radius: 1.25rem;
+  background: var(--screen); color: var(--screen-fg); border: 1px solid var(--card-border); border-radius: var(--leaf-l);
   padding: .5rem 1rem .85rem; overflow: hidden;
   font-size: calc(var(--zoom, 1) * 1rem);
 }
@@ -52,7 +34,7 @@
 .history li:last-child { border-bottom: 0; }
 .history button {
   min-height: 0; min-width: 0; padding: .1rem .35rem; border: 0; background: transparent;
-  border-radius: .5rem; color: inherit; cursor: pointer; text-align: right;
+  border-radius: var(--leaf-xs); color: inherit; cursor: pointer; text-align: right;
 }
 .history button:hover { background: var(--fn); }
 .h-expr { font-size: 1.1em; color: var(--muted); }
@@ -76,11 +58,11 @@ math-field {
 }
 math-field:focus-within { border-bottom-color: var(--primary); outline: none; }
 math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { display: none; }
-:root[data-mode="dark"] math-field { --selection-background-color: rgba(198,244,50,.28); --contains-highlight-background-color: rgba(198,244,50,.10); }
+:root[data-mode="dark"] math-field { --selection-background-color: color-mix(in srgb, var(--primary) 28%, transparent); --contains-highlight-background-color: color-mix(in srgb, var(--primary) 10%, transparent); }
 
 .result { min-height: 5.2rem; padding-top: .6rem; text-align: right; }
 .res-main {
-  font-size: 2.6em; line-height: 1.15; color: var(--primary);
+  font-size: 2.6em; line-height: 1.15; color: var(--screen-fg);
   min-height: 1.3em; overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
 }
 .res-main::-webkit-scrollbar { display: none; }
@@ -94,7 +76,7 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 
 .formats { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: flex-end; padding-top: .5rem; min-height: 2.4rem; }
 .chip {
-  min-height: 2.25rem; min-width: 0; padding: .3rem .8rem; border-radius: 999px;
+  min-height: 2.25rem; min-width: 0; padding: .3rem .8rem; border-radius: var(--leaf-s);
   font-size: .95rem; background: transparent; border: 1px solid var(--border); color: var(--fg);
 }
 .chip[aria-pressed="true"] { background: var(--chip-on); color: var(--chip-on-fg); border-color: var(--chip-on); font-weight: 500; }
@@ -108,7 +90,7 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 }
 .key {
   --h: clamp(46px, 7dvh, 62px);
-  min-height: var(--h); padding: 0; border-radius: .9rem;
+  min-height: var(--h); padding: 0; border-radius: var(--leaf);
   font-size: 1.3rem; line-height: 1; font-weight: 400;
   background: var(--key); color: var(--fg); border: 1px solid var(--key-border); box-shadow: var(--key-shadow);
   display: flex; align-items: center; justify-content: center;
@@ -119,7 +101,7 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 .key sup { font-size: .6em; margin-left: .05em; position: relative; top: -.3em; }
 .key svg { display: block; }
 .key.fn   { background: var(--fn); color: var(--fn-fg); font-size: 1.1rem; border-color: transparent; }
-.key.op   { background: var(--op); color: var(--op-fg); border-color: transparent; font-size: 1.5rem; }
+.key.op   { background: var(--op); color: var(--op-fg); border-color: var(--op-line); border-width: 2px; font-size: 1.5rem; }
 .key.hero { background: var(--hero); color: var(--hero-fg); border-color: var(--hero-border); }
 .key.eq   { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-size: 1.9rem; font-weight: 500; grid-row: span 2; min-height: 0; }
 .key.ctl  { background: var(--fn); color: var(--fn-fg); border-color: transparent; font-size: 1.05rem; }
@@ -160,7 +142,7 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 /* ---------- function row (2nd, sin, cos, tan, log, ln) ---------- */
 .keys { display: flex; flex-direction: column; gap: .45rem; }
 .fnrow { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .35rem; }
-.fnrow .key { --h: clamp(36px, 5.4dvh, 44px); font-size: 1.02rem; border-radius: .75rem; }
+.fnrow .key { --h: clamp(36px, 5.4dvh, 44px); font-size: 1.02rem; border-radius: var(--leaf-s); }
 .fnrow .key.second { font-size: .92rem; letter-spacing: .02em; }
 .key.second[aria-pressed="true"] { background: var(--hero); color: var(--hero-fg); border-color: var(--hero-border); }
 .key.alt { color: var(--hero-fg); }                               /* labels that changed with 2nd */
@@ -175,9 +157,9 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 .angle {
   position: static; flex: 0 0 auto; align-self: flex-start; margin: .1rem 0 .15rem;   /* in the flow: never covers the entry */
   display: inline-flex; min-height: 0; min-width: 0; padding: .15rem; gap: .1rem;
-  border-radius: 999px; background: transparent; border: 1px solid var(--border); font-size: .72rem; line-height: 1;
+  border-radius: var(--leaf-s); background: transparent; border: 1px solid var(--border); font-size: .72rem; line-height: 1;
 }
-.angle span { padding: .28rem .55rem; border-radius: 999px; color: var(--muted); letter-spacing: .03em; transition: background-color .15s, color .15s; }
+.angle span { padding: .28rem .55rem; border-radius: var(--leaf-s); color: var(--muted); letter-spacing: .03em; transition: background-color .15s, color .15s; }
 .angle span.on { background: var(--primary); color: var(--primary-fg); }
 
 /* "ln" must not read as "In": the function row uses a monospace face where l has a foot */

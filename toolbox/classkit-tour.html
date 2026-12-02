@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Class Kit · first steps</title>
+<style>
+/* Class Kit tutorial: a faithful, simplified copy of the app played by a mouse pointer, no captions.
+   Always in the Electro dreams day theme. Chapters: classes, here, groups, wheel, seats, print. */
+:root{
+  --bg:#DDF3E3;--card:#FDF2D3;--pv:#E7E6F4;--line:#416771;--fn:#FFB3DB;--fg:#000;--mu:#384043;--acc:#3D6670;--on:#fff;
+  --ls:.75rem .2rem;--lx:.45rem .12rem;--lm:1.1rem .28rem;--ll:1.6rem .4rem;
+  font-family:Roboto,system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);overflow:hidden}
+.wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px}
+.fit{position:relative;flex:1;width:100%;min-height:0}
+.stage{position:absolute;left:50%;top:50%;width:1000px;height:640px;transform-origin:0 0;background:#fff;border-radius:14px 4px;box-shadow:0 18px 50px rgba(0,50,60,.25);overflow:hidden;font-size:14px}
+/* fake browser */
+.chrome{height:34px;background:#eef2f1;border-bottom:1px solid #d5dedb;display:flex;align-items:center;gap:7px;padding:0 10px}
+.chrome .d{width:11px;height:11px;border-radius:50%;background:#e4e8e6;border:1px solid #cfd8d5}
+.chrome .reload{width:26px;height:24px;border:0;background:transparent;border-radius:6px;display:flex;align-items:center;justify-content:center;margin-left:8px}
+.chrome .reload.spin svg{animation:rot .6s linear}
+.addr{flex:1;height:22px;border-radius:11px;background:#fff;border:1px solid #d5dedb;font-size:11.5px;color:#55625d;display:flex;align-items:center;padding:0 10px;max-width:420px}
+@keyframes rot{to{transform:rotate(360deg)}}
+/* app */
+.app{position:absolute;top:34px;left:0;right:0;bottom:0;background:var(--bg);padding:0 22px;transition:opacity .35s}
+.app.blank{opacity:0}
+.top{display:flex;align-items:center;justify-content:space-between;height:44px}
+.top .back{color:var(--acc);font-weight:500}
+.top .st{color:var(--mu);font-size:12.5px}
+.tb{display:flex;gap:7px}.tb i{width:26px;height:26px;border-radius:var(--ls);border:2px solid var(--line);display:block}
+.tb i.a{background:linear-gradient(135deg,#C6F432 50%,#071D19 50%)}.tb i.e{background:linear-gradient(135deg,#EBC04A 50%,#003945 50%);outline:2.5px solid var(--acc);outline-offset:2px}
+.tb i.m{background:var(--card);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:14px}
+button.b{font:inherit;color:var(--fg);background:var(--card);border:1.5px solid var(--line);border-radius:var(--ls);padding:6px 12px;min-height:32px;cursor:default;white-space:nowrap}
+button.b.p{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:500}
+button.b.on{box-shadow:inset 0 0 0 1.5px var(--acc)}
+.press{transform:scale(.94)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:nowrap}
+.cls{position:relative}
+.sel{min-width:210px;justify-content:space-between;display:flex;align-items:center;font-weight:500}
+.dd{position:absolute;top:38px;left:0;z-index:20;background:var(--card);border:1.5px solid var(--line);border-radius:var(--lm);padding:4px;min-width:210px;box-shadow:0 10px 24px rgba(0,0,0,.15)}
+.dd div{padding:7px 10px;border-radius:var(--ls)}.dd div.now{background:color-mix(in srgb,var(--acc) 16%,var(--card))}
+.here{border:1.5px solid var(--line);border-radius:var(--lm);padding:10px;margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:4px 11px;border-radius:var(--ls);background:var(--acc);color:var(--on);font-size:13px;transition:all .25s}
+.chip.off{background:transparent;color:var(--mu);border:1.5px dashed var(--line);text-decoration:line-through}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:10px 0 10px}
+.tabs span{padding:7px 14px;color:var(--mu);font-weight:500;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabs span.on{color:var(--fg);border-bottom-color:var(--acc)}
+.empty{border:2px dashed var(--line);border-radius:var(--ll);padding:20px;width:420px;display:flex;flex-direction:column;gap:10px;align-items:flex-start;color:var(--mu)}
+.empty b{color:var(--fg)}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:var(--ls);padding:2px;gap:2px;align-items:center}
+.seg span{padding:5px 9px;border-radius:var(--lx);color:var(--mu);font-size:13px;white-space:nowrap}.seg span.on{background:var(--acc);color:var(--on)}
+.seg .l{color:var(--mu);font-size:12px;padding:0 4px 0 6px}
+.step{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:var(--ls);padding:2px;gap:2px}
+.step .l{color:var(--mu);font-size:12px;padding:0 3px 0 6px}.step span.k{width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:17px;border-radius:var(--lx)}
+.step output{min-width:20px;text-align:center;font-weight:500}
+/* groups */
+.groups{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.gc{border:2px solid var(--line);border-radius:var(--ll);background:var(--card);padding:8px 10px}
+.groups.anim .gc{animation:rise .4s both;animation-delay:calc(var(--i)*90ms)}
+.gc h4{margin:0 0 6px;font-size:13px;color:var(--acc)}.gc div{background:var(--bg);border:1px solid var(--line);border-radius:var(--ls);padding:5px 9px;margin-top:4px;font-size:15px}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+/* wheel */
+.wheelbox{display:flex;align-items:center;gap:40px;justify-content:center;margin-top:6px}
+.ww{position:relative;width:360px;height:360px}
+.ww canvas{width:360px;height:360px}
+.ptr{position:absolute;left:50%;top:-6px;transform:translateX(-50%);border-left:14px solid transparent;border-right:14px solid transparent;border-top:26px solid var(--fg)}
+.hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;background:var(--bg);border:3px solid var(--fg);display:flex;align-items:center;justify-content:center;font-weight:600}
+.pick{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:86%;padding:22px 10px;background:var(--pv);border:3px solid var(--acc);border-radius:var(--ll);text-align:center;font-size:44px;font-weight:600;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.pick.anim{animation:pop .4s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pop{from{opacity:0;transform:translate(-50%,-50%) scale(.6)}}
+.picked{display:flex;flex-direction:column;gap:6px;min-width:120px}
+.picked span{border:1px solid var(--line);border-radius:var(--ls);padding:3px 10px;font-size:13px}
+.picked span.anim{animation:rise .3s both}
+/* seats */
+.front{display:grid;grid-template-columns:1fr 360px 1fr;align-items:center;gap:12px;margin:12px 0 30px}
+.board{background:var(--fg);color:var(--bg);text-align:center;padding:6px;border-radius:var(--lx);font-size:11px;letter-spacing:.08em}
+.td{width:96px;padding:6px;text-align:center;background:var(--fn);border:2px solid var(--line);border-radius:var(--ls);font-size:12px;transition:all .3s}
+.front .td.L{justify-self:end}.front .td.R{justify-self:start}
+.room{display:grid;gap:14px 34px;margin:0 auto;align-items:end}
+.desk{display:flex;gap:3px;padding:3px;border-radius:var(--lm);background:color-mix(in srgb,var(--fg) 9%,transparent);margin:0 auto}
+.cell{display:flex;flex-direction:column;align-items:center;gap:3px}
+.seat{position:relative;width:var(--sw,86px);height:42px;overflow:hidden;white-space:nowrap;display:flex;align-items:center;justify-content:center;background:var(--bg);border:2px solid var(--line);border-radius:var(--ls);font-size:inherit;transition:background .3s}
+.seat.empty{border-style:dashed}
+.seat.absent{opacity:.45;text-decoration:line-through}
+.seat.flash{animation:fl .45s both}
+@keyframes fl{from{opacity:0;transform:scale(.85)}}
+.seat.locked{border-color:var(--acc);border-width:2.5px}
+.seat svg.lk{position:absolute;top:2px;right:3px;width:11px;height:11px;color:var(--acc)}
+.seat.pair{background:var(--fn);box-shadow:0 0 0 3px var(--fn)}
+.gctl{display:inline-flex;align-items:center;border:1.5px solid var(--acc);border-radius:999px;padding:1px}
+.gctl span{width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.gctl output{min-width:14px;text-align:center;font-weight:600;font-size:13px}
+/* dialogs */
+.veil{position:absolute;inset:0;background:rgba(0,30,35,.35);display:flex;align-items:center;justify-content:center;z-index:30}
+.veil.anim{animation:fade .25s both}
+@keyframes fade{from{opacity:0}}
+.dlg{background:var(--bg);border:1.5px solid var(--line);border-radius:var(--ll);padding:16px;width:520px;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.dlg h3{margin:0;font-size:17px}
+.fld{display:flex;flex-direction:column;gap:4px;color:var(--mu);font-size:12px}
+.inp{background:var(--card);border:1.5px solid var(--line);border-radius:var(--ls);padding:7px 10px;color:var(--fg);font-size:14px;min-height:34px;white-space:pre}
+.inp.focus{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 30%,transparent)}
+.ta{height:170px;overflow:hidden;line-height:1.45;white-space:pre-wrap}
+.caret{display:inline-block;width:1.5px;height:1.1em;background:var(--fg);vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.imp{border:1.5px solid var(--acc);border-radius:var(--lm);padding:10px;display:flex;flex-direction:column;gap:8px}
+.imp.anim{animation:rise .3s both}
+.drop{position:relative}
+.dlist{position:absolute;top:36px;left:0;right:0;z-index:5;background:var(--card);border:1.5px solid var(--line);border-radius:var(--lm);padding:3px;max-height:180px;overflow:hidden;box-shadow:0 10px 24px rgba(0,0,0,.15)}
+.dlist div{padding:5px 9px;border-radius:var(--ls)}
+.dlist div.hi{background:var(--fn)}
+.pairs{display:flex;flex-direction:column;gap:5px}
+.pairs div{border:1.5px solid var(--line);border-radius:var(--ls);padding:6px 10px;background:var(--card)}
+.pairs div.anim{animation:rise .3s both}
+.chk{display:inline-flex;align-items:center;gap:6px}.chk i{width:16px;height:16px;border-radius:4px;background:var(--acc);display:inline-block;position:relative}
+.chk i::after{content:"";position:absolute;left:5px;top:2px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.sw{display:inline-flex;gap:5px}.sw i{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line)}
+/* file picker */
+.fpick{position:absolute;z-index:40;background:#fff;border:1px solid #cfd8d5;border-radius:12px 3px;box-shadow:0 16px 40px rgba(0,0,0,.25);padding:10px;width:250px;display:flex;flex-direction:column;gap:4px;animation:pop2 .3s both}
+@keyframes pop2{from{opacity:0;transform:scale(.9)}}
+.fpick div{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:8px 2px;font-size:13px;color:#222}
+.fpick div.hi{background:#e8f3ee}
+.xl{width:26px;height:30px;border-radius:3px;background:#1d7044;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.dc{width:26px;height:30px;border-radius:3px;background:#2b5797;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+/* paper */
+.paper{position:absolute;z-index:50;left:50%;top:50%;background:#fff;box-shadow:0 24px 60px rgba(0,0,0,.35);border-radius:3px;padding:22px;transform:translate(-50%,-50%);animation:slide .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes slide{from{opacity:0;transform:translate(-50%,10%) rotate(-3deg)}}
+.paper .pb{background:#fff;border:2px solid #000;color:#000;text-align:center;font-size:8px;letter-spacing:.1em;padding:3px;width:50%;margin:0 auto 18px}
+.paper .pr{display:grid;gap:26px 18px;justify-content:center;margin-top:30px}
+.paper .pd{display:flex;gap:0}.paper .ps{width:52px;height:30px;border:1.2px solid #444;font-size:9px;display:flex;align-items:center;justify-content:center;color:#000;border-radius:6px 2px}
+/* cursor */
+.cur{position:absolute;z-index:100;left:0;top:0;width:26px;height:26px;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));transition:transform .12s}
+.cur.down{transform:scale(.85)}
+.rip{position:absolute;z-index:99;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid var(--acc);pointer-events:none;animation:rip .55s ease-out forwards}
+@keyframes rip{from{transform:scale(.3);opacity:1}to{transform:scale(1.3);opacity:0}}
+.line{position:absolute;inset:0;pointer-events:none;z-index:25}
+/* player controls: icons only */
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+.ctl button{width:42px;height:38px;border:1.5px solid var(--line);background:var(--card);border-radius:var(--ls);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;color:var(--fg)}
+.ctl button.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.ctl .sep{width:1px;height:26px;background:var(--line);margin:0 4px}
+.ctl svg{width:20px;height:20px}
+.bar{height:4px;width:min(1000px,96vw);background:color-mix(in srgb,var(--line) 25%,transparent);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="fit" id="fit"><div class="stage" id="stage">
+    <div class="chrome"><i class="d"></i><i class="d"></i><i class="d"></i>
+      <button class="reload" data-r="reload" aria-label="Reload"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#55625d" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
+      <div class="addr">ermesfrosi.it/toolbox/classkit.html</div></div>
+    <div class="app" id="app"></div>
+    <svg class="line" id="line"></svg>
+    <svg class="cur" id="cur" viewBox="0 0 26 26"><path d="M4 2 L4 21 L9 16.5 L12.5 24 L15.8 22.5 L12.3 15.2 L19 15 Z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </div></div>
+  <div class="bar"><i id="prog"></i></div>
+  <div class="ctl" id="ctl"></div>
+</div>
+<script>
+{
+/* ---------------- data ---------------- */
+const A3=["Anna","Luca","Sofia","Marco","Giulia","Pietro","Elena","Davide","Sara","Tommaso","Chiara","Matteo"];
+const B4=["Alessandro","Beatrice","Carlo","Diana","Emma","Filippo","Greta","Irene","Leo","Marta","Nico","Olivia","Paolo","Rita"];
+const COLORS=["#d9f99d","#bfe3d0","#ffe0a3","#ffc4b8","#c9d3ff"];
+const clone=o=>JSON.parse(JSON.stringify(o));
+const BASE={classes:[],cur:-1,tab:"groups",dd:false,here:false,dialog:null,dlg:{},groups:null,
+  wheel:{angle:0,picked:[],card:null},
+  seats:{rows:3,cols:3,sizes:[[2,2,2],[2,2,2],[2,2,2]],map:{},locked:[],desk:"right",tap:"swap",pairs:[],hl:[],flash:[]},
+  ctl:{}};
+let st=clone(BASE),fx={};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const C=()=>st.classes[st.cur];
+const present=()=>C()?C().students.filter(n=>!C().absent.includes(n)):[];
+const LOCK='<svg class="lk" viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7.5" rx="1.5" fill="currentColor"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+
+/* ---------------- render the fake app ---------------- */
+function lanes(){const s=st.seats;return [...Array(s.cols).keys()].map(c=>Math.max(...s.sizes.map(r=>r[c]||1)))}
+let prev={};                                  // what the last render showed: entrance animations play only once
+function render(){
+  const c=C(),n=c?c.students.length:0,h=present().length;
+  const gk=JSON.stringify(st.groups);
+  fx={veil:!!st.dialog&&st.dialog!==prev.dialog,imp:!!st.dlg.imp&&!prev.imp,groups:!!st.groups&&gk!==prev.groups,
+      pick:!!st.wheel.card&&st.wheel.card!==prev.card,picked:st.wheel.picked.length>(prev.picked||0),pairs:st.seats.pairs.length>(prev.pairs||0)};
+  prev={dialog:st.dialog,imp:!!st.dlg.imp,groups:gk,card:st.wheel.card,picked:st.wheel.picked.length,pairs:st.seats.pairs.length};
+  let x=`<div class="top"><span class="back">← Toolbox</span><span class="st">Class Kit · groups, wheel, seats</span><div class="tb"><i class="a"></i><i class="e"></i><i class="m">☀</i></div></div>`;
+  x+=`<div class="row cls"><button class="b sel" data-r="cls"><span>${c?esc(c.name):"＋ New class…"}</span><span>▾</span></button>
+     <button class="b" data-r="names">Names${n?` (${n})`:""}</button><button class="b" data-r="here">${n?`Here ${h}/${n}`:"Here"}</button>
+     <button class="b" style="margin-left:auto">▶ First steps</button>`;
+  if(st.dd)x+=`<div class="dd">${st.classes.map((k,i)=>`<div data-r="opt${i}" class="${i===st.cur?"now":""}">${esc(k.name)}</div>`).join("")}<div data-r="optnew">＋ New class…</div></div>`;
+  x+=`</div>`;
+  if(st.here&&c)x+=`<div class="here">${c.students.map(s=>`<span class="chip${c.absent.includes(s)?" off":""}" data-r="chip-${s}">${s}</span>`).join("")}</div>`;
+  x+=`<div class="tabs">${["groups","wheel","seats"].map(t=>`<span class="${st.tab===t?"on":""}" data-r="tab-${t}">${t[0].toUpperCase()+t.slice(1)}</span>`).join("")}</div>`;
+  if(!n)x+=`<div class="empty"><div><b>Start with your class.</b> Paste the names, or load them from Excel, Google Sheets, Word or a CSV file.</div><button class="b p" data-r="add">Add the names</button></div>`;
+  else if(st.tab==="groups")x+=groupsHTML();
+  else if(st.tab==="wheel")x+=wheelHTML();
+  else x+=seatsHTML();
+  if(st.dialog==="names")x+=namesDlg();
+  if(st.dialog==="pairs")x+=pairsDlg();
+  if(st.dialog==="print")x+=printDlg();
+  $("app").innerHTML=x;
+  if(st.tab==="wheel"&&n)drawWheel();
+  drawPairLine();
+  st.seats.flash=[];                         // seats appear once, not at every later click
+}
+function groupsHTML(){
+  let x=`<div class="row"><div class="seg"><span class="on">Students per group</span><span>Number of groups</span></div><div class="step"><span class="k">−</span><output>3</output><span class="k">+</span></div><button class="b p" data-r="make">Make groups</button></div>`;
+  if(st.groups)x+=`<div class="groups${fx.groups?" anim":""}">${st.groups.map((g,i)=>`<div class="gc" style="--i:${i}"><h4>Group ${i+1}</h4>${g.map(s=>`<div>${s}</div>`).join("")}</div>`).join("")}</div>`;
+  return x;
+}
+function wheelHTML(){
+  const w=st.wheel;
+  return `<div class="wheelbox"><div class="ww"><canvas id="cv" width="720" height="720"></canvas><div class="ptr"></div><div class="hub" data-r="hub">Spin</div>${w.card?`<div class="pick${fx.pick?" anim":""}" data-r="card">${w.card}</div>`:""}</div>
+   <div class="picked">${w.picked.map((p,i)=>`<span class="${fx.picked&&i===w.picked.length-1?"anim":""}">${p}</span>`).join("")}</div></div>
+   <div class="row" style="justify-content:center;margin-top:14px"><button class="b p" data-r="spin" style="padding:8px 30px;font-size:16px">Spin</button><button class="b on">Remove who is picked</button><button class="b on">Sound</button></div>`;
+}
+function seatsHTML(){
+  const s=st.seats,L=lanes(),tot=L.reduce((a,b)=>a+b,0);
+  let x=`<div class="row"><div class="step"><span class="l">Rows</span><span class="k" data-r="rows-">−</span><output>${s.rows}</output><span class="k" data-r="rows+">+</span></div>
+   <div class="step"><span class="l">Columns</span><span class="k" data-r="cols-">−</span><output>${s.cols}</output><span class="k" data-r="cols+">+</span></div>
+   <button class="b p" data-r="shuffle">Shuffle</button></div>
+   <div class="row" style="margin-top:8px"><div class="seg"><span class="l">Tap to</span><span class="${s.tap==="desks"?"on":""}" data-r="tap-desks">Desks ±</span><span class="${s.tap==="swap"?"on":""}">Swap</span><span class="${s.tap==="lock"?"on":""}" data-r="tap-lock">Lock</span><span>Seat on/off</span></div>
+   <div class="seg"><span class="l">Teacher's desk</span>${["left","none","right"].map(d=>`<span class="${s.desk===d?"on":""}" data-r="td-${d}">${d[0].toUpperCase()+d.slice(1)}</span>`).join("")}</div>
+   <button class="b" data-r="pairs" style="margin-left:auto">Separate pairs${s.pairs.length?` (${s.pairs.length})`:""}</button><button class="b" data-r="print">Print</button></div>`;
+  const td=`<div class="td ${s.desk==="left"?"L":"R"}">Teacher</div>`;
+  x+=`<div class="front">${s.desk==="left"?td:"<span></span>"}<div class="board">BOARD · LIM</div>${s.desk==="right"?td:"<span></span>"}</div>`;
+  const sw=Math.min(86,Math.floor((930-(s.cols-1)*34)/tot)-8);
+  x+=`<div class="room" style="--sw:${sw}px;font-size:${sw<70?12:13.5}px;grid-template-columns:${L.map(w=>`${w*(sw+3)+6}px`).join(" ")}">`;
+  for(let r=0;r<s.rows;r++)for(let c=0;c<s.cols;c++){
+    const k=s.sizes[r][c];
+    x+=`<div class="cell">${s.tap==="desks"?`<div class="gctl"><span data-r="g-${r}.${c}-">−</span><output>${k}</output><span data-r="g-${r}.${c}+">+</span></div>`:""}<div class="desk">`;
+    for(let i=0;i<k;i++){const key=`${r}.${c}.${i}`,nm=s.map[key],lk=s.locked.includes(key),ab=nm&&C().absent.includes(nm),pr=nm&&s.hl.includes(nm);
+      x+=`<div class="seat${nm?"":" empty"}${lk?" locked":""}${ab?" absent":""}${pr?" pair":""}${s.flash.includes(key)?" flash":""}" data-r="seat-${key}" data-n="${nm||""}">${nm||""}${lk?LOCK:""}</div>`}
+    x+=`</div></div>`;
+  }
+  return x+`</div>`;
+}
+function namesDlg(){
+  const d=st.dlg;
+  return `<div class="veil${fx.veil?" anim":""}"><div class="dlg"><h3>Names of the class</h3>
+   <div class="fld">Class<div class="inp${d.focus==="name"?" focus":""}" data-r="cname">${esc(d.cname||"")}${d.focus==="name"?'<span class="caret"></span>':""}</div></div>
+   <div class="row"><button class="b p" data-r="load">Load a file</button><span style="color:var(--mu);font-size:12px">Excel · Google Sheets · Word · CSV</span></div>
+   ${d.imp?`<div class="imp${fx.imp?" anim":""}"><div class="row"><span style="font-size:13px">Column</span><div class="inp" style="flex:1">B · Nome — Alessandro, Beatrice…</div></div><div class="row"><button class="b p" data-r="use">Use these names</button><button class="b">Add to the list</button></div></div>`:""}
+   <div class="fld">One name per line<div class="inp ta${d.focus==="ta"?" focus":""}" data-r="ta">${esc(d.text||"")}${d.focus==="ta"?'<span class="caret"></span>':""}</div></div>
+   <div class="row" style="justify-content:flex-end"><button class="b">Cancel</button><button class="b p" data-r="save">Save</button></div></div></div>`;
+}
+function pairsDlg(){
+  const d=st.dlg,s=st.seats;
+  const sel=(k,v)=>`<div class="drop"><div class="inp" data-r="p${k}" style="min-width:150px">${v||"…"} ▾</div>${d.open===k?`<div class="dlist">${C().students.slice(0,8).map(n=>`<div data-r="po-${n}" class="${d.hi===n?"hi":""}">${n}</div>`).join("")}</div>`:""}</div>`;
+  return `<div class="veil${fx.veil?" anim":""}"><div class="dlg"><h3>Separate pairs</h3>
+   <div class="pairs">${s.pairs.map((p,i)=>`<div class="${fx.pairs&&i===s.pairs.length-1?"anim":""}">${p[0]} ⟷ ${p[1]}</div>`).join("")}</div>
+   <div class="row">${sel("a",d.a)}<span>and</span>${sel("b",d.b)}<button class="b" data-r="padd">Add</button></div>
+   <div class="row" style="justify-content:flex-end"><button class="b p" data-r="pdone">Done</button></div></div></div>`;
+}
+function printDlg(){
+  const d=st.dlg;
+  return `<div class="veil${fx.veil?" anim":""}"><div class="dlg"><h3>Print</h3>
+   <div class="row"><span class="chk"><i></i>Title</span><div class="inp" style="flex:1">${esc(C().name)} · Seating plan</div></div>
+   <div class="row"><span class="chk"><i></i>Board</span><span class="chk"><i></i>Empty seats</span></div>
+   <div class="row"><span style="color:var(--mu);font-size:12px">Desk colour</span><div class="seg">${["none","one","row"].map(k=>`<span class="${d.color===k?"on":""}" data-r="pc-${k}">${{none:"None",one:"One colour",row:"By row"}[k]}</span>`).join("")}</div>${d.color==="row"?`<span class="sw">${COLORS.slice(0,3).map(c=>`<i style="background:${c}"></i>`).join("")}</span>`:""}</div>
+   <div class="row"><span style="color:var(--mu);font-size:12px">Paper</span><div class="seg"><span class="${!d.land?"on":""}">A4 portrait</span><span class="${d.land?"on":""}" data-r="pl-1">A4 landscape</span></div></div>
+   <div class="row"><span style="color:var(--mu);font-size:12px">Names</span><div class="seg"><span>Small</span><span class="on">Medium</span><span>Large</span></div></div>
+   <div class="row" style="justify-content:flex-end"><button class="b">Cancel</button><button class="b p" data-r="pgo">Print</button></div></div></div>`;
+}
+function drawWheel(){
+  const cv=$("cv");if(!cv)return;const g=cv.getContext("2d"),S=720,R=S/2-8,cx=S/2,cy=S/2;
+  const pool=wheelPool(),n=pool.length,span=Math.PI*2/n;
+  const seg=[["#3D6670","#fff"],["#E7E6F4","#000"],["#FFB3DB","#000"]];
+  g.clearRect(0,0,S,S);
+  for(let i=0;i<n;i++){let ci=i%3;if(n>1&&i===n-1&&ci===0)ci=1;
+    const a0=st.wheel.angle+i*span;g.beginPath();g.moveTo(cx,cy);g.arc(cx,cy,R,a0,a0+span);g.closePath();g.fillStyle=seg[ci][0];g.fill();g.strokeStyle="#DDF3E3";g.lineWidth=2;g.stroke();
+    g.save();g.translate(cx,cy);g.rotate(a0+span/2);g.font="600 34px Roboto,system-ui,sans-serif";g.fillStyle=seg[ci][1];g.textAlign="right";g.textBaseline="middle";g.fillText(pool[i],R*.92,0);g.restore()}
+  g.beginPath();g.arc(cx,cy,R,0,Math.PI*2);g.lineWidth=8;g.strokeStyle="#000";g.stroke();
+}
+const wheelPool=()=>present().filter(n=>!st.wheel.picked.includes(n));
+function drawPairLine(){
+  const svg=$("line");svg.innerHTML="";const s=st.seats;
+  if(st.tab!=="seats"||s.hl.length!==2||!s.line||st.dialog)return;
+  const a=document.querySelector(`.seat[data-n="${s.hl[0]}"]`),b=document.querySelector(`.seat[data-n="${s.hl[1]}"]`);if(!a||!b)return;
+  const p=center(a),q=center(b);
+  svg.setAttribute("viewBox","0 0 1000 640");
+  svg.innerHTML=`<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" stroke="#d6338a" stroke-width="3" stroke-dasharray="7 7" stroke-linecap="round"><animate attributeName="stroke-dashoffset" from="0" to="-28" dur="1s" repeatCount="indefinite"/></line>
+   <circle cx="${(p.x+q.x)/2}" cy="${(p.y+q.y)/2}" r="16" fill="#FFB3DB" stroke="#d6338a" stroke-width="2.5"/><text x="${(p.x+q.x)/2}" y="${(p.y+q.y)/2+7}" text-anchor="middle" font-size="20" font-weight="700" fill="#000">≠</text>`;
+}
+
+/* ---------------- player: time, pointer, clicks ---------------- */
+const STOP={};let tok=0,paused=false,scale=1;
+const SPEED=Math.max(.25,+(new URLSearchParams(location.search).get("speed"))||1);   // ?speed=3 to check it quickly
+const frame=()=>new Promise(r=>requestAnimationFrame(r));
+async function wait(ms){ms/=SPEED;let t=0,last=performance.now();const my=tok;while(t<ms){await frame();if(my!==tok)throw STOP;const now=performance.now();if(!paused)t+=now-last;last=now}}
+const cur={x:820,y:560};
+function placeCursor(){$("cur").style.left=cur.x+"px";$("cur").style.top=cur.y+"px"}
+function center(el){const s=$("stage").getBoundingClientRect(),r=el.getBoundingClientRect();return{x:(r.left-s.left+r.width/2)/scale,y:(r.top-s.top+r.height/2)/scale}}
+const ref=r=>document.querySelector(`[data-r="${r}"]`);
+async function move(r,dur){
+  const el=typeof r==="string"?ref(r):r;if(!el){console.warn("no target",r);return}
+  const to=center(el);to.y+=2;const from={...cur},d=Math.hypot(to.x-from.x,to.y-from.y);dur=(dur||Math.min(1500,500+d*1.6))/SPEED;
+  let t=0,last=performance.now();const my=tok;
+  while(t<dur){await frame();if(my!==tok)throw STOP;const now=performance.now();if(!paused)t+=now-last;last=now;
+    const k=Math.min(1,t/dur),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;cur.x=from.x+(to.x-from.x)*e;cur.y=from.y+(to.y-from.y)*e-Math.sin(Math.PI*k)*18;placeCursor()}
+}
+async function click(r,after){
+  await move(r);await wait(260);
+  const el=typeof r==="string"?ref(r):r;$("cur").classList.add("down");if(el)el.classList.add("press");
+  const rp=document.createElement("div");rp.className="rip";rp.style.left=cur.x+"px";rp.style.top=cur.y+"px";$("stage").appendChild(rp);setTimeout(()=>rp.remove(),600);
+  await wait(170);$("cur").classList.remove("down");if(el)el.classList.remove("press");
+  if(after){after();render()}
+  await wait(420);
+}
+async function type(field,text,speed=95){for(const ch of text){st.dlg[field]=(st.dlg[field]||"")+ch;render();await wait(ch==="\n"?260:speed)}}
+
+/* random helpers for the demo (deterministic enough to always look right) */
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function seatKeys(){const s=st.seats,o=[];for(let r=0;r<s.rows;r++)for(let c=0;c<s.cols;c++)for(let i=0;i<s.sizes[r][c];i++)o.push(`${r}.${c}.${i}`);return o}
+function pos(key){const[r,c,i]=key.split(".").map(Number),L=lanes();let x0=0;for(let j=0;j<c;j++)x0+=L[j];return{x:x0+(L[c]-st.seats.sizes[r][c])/2+i,y:r}}
+const near=(a,b)=>{const p=pos(a),q=pos(b);return(p.y===q.y&&Math.abs(p.x-q.x)<=1)||(Math.abs(p.y-q.y)===1&&Math.abs(p.x-q.x)<1)};
+function seatShuffle(){
+  const s=st.seats,keys=seatKeys(),locked=s.locked.filter(k=>s.map[k]),lockedN=locked.map(k=>s.map[k]);
+  const names=C().students.filter(n=>!lockedN.includes(n)),free=keys.filter(k=>!locked.includes(k)).slice(0,names.length);
+  let best=null;
+  for(let t=0;t<500;t++){const o=shuffle(names),m={};locked.forEach(k=>m[k]=s.map[k]);free.forEach((k,i)=>m[k]=o[i]);
+    const w={};for(const[k,n]of Object.entries(m))w[n]=k;
+    if(s.pairs.every(([a,b])=>!(w[a]&&w[b]&&near(w[a],w[b])))){best=m;break}best=best||m}
+  s.flash=keys.filter(k=>!locked.includes(k)&&best[k]!==s.map[k]);s.map=best;
+}
+function fitStage(){const f=$("fit").getBoundingClientRect();scale=Math.min(f.width/1000,f.height/640);const st_=$("stage");st_.style.transform=`scale(${scale}) translate(-50%,-50%)`;st_.style.transformOrigin="0 0";st_.style.left=f.width/2+"px";st_.style.top=f.height/2+"px";st_.style.transform=`translate(-50%,-50%) scale(${scale})`;st_.style.transformOrigin="50% 50%"}
+addEventListener("resize",()=>{fitStage();drawPairLine()});
+
+/* ---------------- chapters ---------------- */
+function stateAfter(ch){                       // the app as it is at the start of each chapter (to jump straight there)
+  const s=clone(BASE);
+  if(ch>=1){s.classes=[{name:"3A",students:[...A3],absent:[]},{name:"4B",students:[...B4],absent:[]}];s.cur=0}
+  if(ch>=2)s.classes[0].absent=["Pietro","Chiara"];
+  if(ch>=3){s.tab="wheel"}
+  if(ch>=4){s.tab="seats"}
+  if(ch>=5){s.seats={rows:3,cols:4,sizes:[[2,3,2,2],[2,2,2,2],[2,2,3,2]],map:{},locked:[],desk:"right",tap:"swap",pairs:[["Sofia","Marco"]],hl:[],flash:[]}}
+  return s;
+}
+const CH=[
+ async function classes(){                     // 1 · two classes: typed and from a file; they stay after a reload
+  await wait(700);
+  await click("add",()=>{st.dialog="names";st.dlg={cname:"",text:"",focus:"name"}});
+  await move("cname");await type("cname","3A",160);
+  await click("ta",()=>{st.dlg.focus="ta"});
+  await type("text",A3.slice(0,6).join("\n"),85);
+  st.dlg.text=A3.join("\n");render();await wait(700);
+  await click("save",()=>{st.classes.push({name:"3A",students:[...A3],absent:[]});st.cur=0;st.dialog=null});
+  await wait(900);
+  await click("cls",()=>{st.dd=true});
+  await click("optnew",()=>{st.dd=false;st.dialog="names";st.dlg={cname:"",text:"",focus:"name"}});
+  await move("cname");await type("cname","4B",160);
+  await click("load",()=>{});
+  const fp=document.createElement("div");fp.className="fpick";const lb=center(ref("load"));fp.style.left=(lb.x+40)+"px";fp.style.top=(lb.y-10)+"px";
+  fp.innerHTML=`<div id="f1"><span class="xl">X</span>4B.xlsx</div><div><span class="dc">W</span>3A.docx</div><div><span class="xl">X</span>grades.xlsx</div>`;$("stage").appendChild(fp);
+  await wait(500);await move(fp.querySelector("#f1"));fp.querySelector("#f1").classList.add("hi");await wait(300);
+  await click(fp.querySelector("#f1"),()=>{fp.remove();st.dlg.imp=true});
+  await wait(600);
+  await click("use",()=>{st.dlg.imp=false;st.dlg.text=B4.join("\n")});
+  await wait(500);
+  await click("save",()=>{st.classes.push({name:"4B",students:[...B4],absent:[]});st.cur=1;st.dialog=null});
+  await wait(800);
+  await click("cls",()=>{st.dd=true});await wait(500);
+  await click("opt0",()=>{st.dd=false;st.cur=0});await wait(700);
+  await click("reload",()=>{});ref("reload").classList.add("spin");$("app").classList.add("blank");await wait(800);$("app").classList.remove("blank");ref("reload").classList.remove("spin");
+  await wait(600);
+  await click("cls",()=>{st.dd=true});await wait(1200);
+  await click("opt0",()=>{st.dd=false});await wait(600);
+ },
+ async function here(){                        // 2 · who is here today
+  await wait(500);
+  await click("here",()=>{st.here=true});await wait(400);
+  await click("chip-Pietro",()=>{C().absent.push("Pietro")});
+  await click("chip-Chiara",()=>{C().absent.push("Chiara")});
+  await wait(600);
+  await click("here",()=>{st.here=false});await wait(500);
+  await click("tab-groups",()=>{st.tab="groups"});
+  await click("make",()=>{const p=shuffle(present());st.groups=[p.slice(0,4),p.slice(4,7),p.slice(7)]});
+  await wait(1800);
+  await click("make",()=>{const p=shuffle(present());st.groups=[p.slice(0,4),p.slice(4,7),p.slice(7)]});
+  await wait(1500);
+ },
+ async function wheel(){                       // 3 · the wheel
+  if(st.tab!=="wheel"){await click("tab-wheel",()=>{st.tab="wheel"})}
+  for(let round=0;round<2;round++){
+   await move("spin");await wait(250);
+   await click("spin",()=>{st.wheel.card=null});
+   const pool=wheelPool(),n=pool.length,span=Math.PI*2/n,t=Math.floor(Math.random()*n),u=.3+Math.random()*.4;
+   const from=st.wheel.angle,A0=-Math.PI/2-(t+u)*span,k=Math.ceil((from+Math.PI*2*5-A0)/(Math.PI*2)),to=A0+Math.PI*2*k,dur=4200/SPEED;
+   let tt=0,last=performance.now();const my=tok;
+   while(tt<dur){await frame();if(my!==tok)throw STOP;const now=performance.now();if(!paused)tt+=now-last;last=now;const x=Math.min(1,tt/dur);st.wheel.angle=from+(to-from)*(1-Math.pow(1-x,4));drawWheel()}
+   st.wheel.angle%=Math.PI*2;st.wheel.card=pool[t];render();await wait(1900);
+   await click("card",()=>{st.wheel.picked.push(st.wheel.card);st.wheel.card=null});await wait(500);
+  }
+ },
+ async function seats(){                        // 4 · seating plan: shuffle, columns, rows, desks, teacher's desk, lock
+  if(st.tab!=="seats"){await click("tab-seats",()=>{st.tab="seats"})}
+  await click("shuffle",seatShuffle);await wait(900);
+  await click("cols+",()=>{const s=st.seats;s.cols++;s.sizes.forEach(r=>r.push(2))});
+  await click("shuffle",seatShuffle);await wait(700);
+  await click("rows-",()=>{const s=st.seats;s.rows--;s.sizes.pop()});
+  await click("rows+",()=>{const s=st.seats;s.rows++;s.sizes.push([2,2,2,2])});
+  await click("tap-desks",()=>{st.seats.tap="desks"});await wait(400);
+  await click("g-0.1+",()=>{st.seats.sizes[0][1]=3});
+  await click("g-2.2+",()=>{st.seats.sizes[2][2]=3});
+  await click("g-1.3-",()=>{st.seats.sizes[1][3]=1});
+  await click("g-1.3+",()=>{st.seats.sizes[1][3]=2});
+  await click("shuffle",()=>{st.seats.tap="swap";seatShuffle()});await wait(800);
+  await click("td-left",()=>{st.seats.desk="left"});await wait(600);
+  await click("td-none",()=>{st.seats.desk="none"});await wait(600);
+  await click("td-right",()=>{st.seats.desk="right"});await wait(600);
+  await click("tap-lock",()=>{st.seats.tap="lock"});
+  const ks=seatKeys().filter(k=>st.seats.map[k]);const k1=ks[0],k2=ks[5];
+  await click("seat-"+k1,()=>{st.seats.locked.push(k1)});
+  await click("seat-"+k2,()=>{st.seats.locked.push(k2)});
+  await wait(400);
+  await click("shuffle",seatShuffle);await wait(1100);
+  await click("shuffle",seatShuffle);await wait(1200);
+  st.seats.tap="swap";st.seats.locked=[];render();
+ },
+ async function pairs(){                        // 5 · separate pairs: two students never side by side
+  const s=st.seats;s.pairs=[];s.hl=[];render();
+  // make the two sit together first, so the effect is visible
+  const keys=seatKeys(),ka=keys.find(k=>k.endsWith(".0")&&keys.includes(k.slice(0,-1)+"1")),kb=ka.slice(0,-1)+"1";
+  const others=shuffle(C().students.filter(n=>n!=="Sofia"&&n!=="Marco")),free=keys.filter(k=>k!==ka&&k!==kb);
+  s.map={};s.map[ka]="Sofia";s.map[kb]="Marco";free.slice(0,others.length).forEach((k,i)=>s.map[k]=others[i]);
+  s.hl=["Sofia","Marco"];s.flash=[];render();
+  await wait(1400);
+  await click("pairs",()=>{st.dialog="pairs";st.dlg={a:"",b:""}});
+  await click("pa",()=>{st.dlg.open="a"});await move("po-Sofia");st.dlg.hi="Sofia";render();await wait(250);
+  await click("po-Sofia",()=>{st.dlg.a="Sofia";st.dlg.open=null;st.dlg.hi=null});
+  await click("pb",()=>{st.dlg.open="b"});await move("po-Marco");st.dlg.hi="Marco";render();await wait(250);
+  await click("po-Marco",()=>{st.dlg.b="Marco";st.dlg.open=null;st.dlg.hi=null});
+  await click("padd",()=>{s.pairs.push(["Sofia","Marco"])});await wait(700);
+  await click("pdone",()=>{st.dialog=null;s.line=true});
+  await click("shuffle",seatShuffle);await wait(1600);
+  await click("shuffle",seatShuffle);await wait(1600);
+  await click("shuffle",seatShuffle);await wait(1800);
+  s.hl=[];s.line=false;render();
+ },
+ async function print(){                         // 6 · print: landscape, colours
+  await click("print",()=>{st.dialog="print";st.dlg={color:"none",land:false}});await wait(500);
+  await click("pl-1",()=>{st.dlg.land=true});
+  await click("pc-row",()=>{st.dlg.color="row"});await wait(600);
+  await click("pgo",()=>{st.dialog=null});
+  const s=st.seats,L=lanes(),p=document.createElement("div");p.className="paper";
+  const W=st.dlg.land?560:400,H=st.dlg.land?396:566;p.style.width=W+"px";p.style.height=H+"px";
+  const tot=L.reduce((a,b)=>a+b,0),pw=Math.min(52,Math.floor((W-44-(s.cols-1)*18)/tot));
+  let g=`<div style="font-size:11px;font-weight:600;margin-bottom:8px">${C().name} · Seating plan</div><div class="pb">BOARD · LIM</div><div class="pr" style="grid-template-columns:${L.map(w=>w*pw+"px").join(" ")}">`;
+  for(let r=0;r<s.rows;r++)for(let c=0;c<s.cols;c++){g+=`<div class="pd" style="justify-content:center">`;for(let i=0;i<s.sizes[r][c];i++){const nm=s.map[`${r}.${c}.${i}`]||"";g+=`<div class="ps" style="width:${pw}px;background:${COLORS[r%COLORS.length]}">${nm}</div>`}g+=`</div>`}
+  p.innerHTML=g+"</div>";$("stage").appendChild(p);
+  await move({getBoundingClientRect:()=>{const r=p.getBoundingClientRect();return{left:r.right-40,top:r.bottom-30,width:0,height:0}}},900);
+  await wait(4200);p.remove();await wait(300);
+ }
+];
+const ICONS=[
+ '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.3c2.3.1 4 1.6 4.8 4.4"/></svg>',
+ '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg>',
+ '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17M6 6l12 12M18 6 6 18"/></svg>',
+ '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="7" height="5" rx="1.5"/><rect x="14" y="5" width="7" height="5" rx="1.5"/><rect x="3" y="14" width="7" height="5" rx="1.5"/><rect x="14" y="14" width="7" height="5" rx="1.5"/></svg>',
+ '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="12" r="3"/><path d="M10 12h4"/><path d="M11 9.5l2 5"/></svg>',
+ '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>'
+];
+const PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z"/></svg>',PAUSE='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></svg>',
+ RESTART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg>';
+let chapter=0;
+$("ctl").innerHTML=`<button id="pp" aria-label="Pause">${PAUSE}</button><button id="rs" aria-label="Start again">${RESTART}</button><span class="sep"></span>`+ICONS.map((ic,i)=>`<button data-ch="${i}" aria-label="Chapter ${i+1}">${ic}</button>`).join("");
+const markCh=()=>document.querySelectorAll("[data-ch]").forEach(b=>b.classList.toggle("on",+b.dataset.ch===chapter));
+async function play(from){
+  tok++;const my=tok;paused=false;$("pp").innerHTML=PAUSE;
+  document.querySelectorAll(".fpick,.paper,.rip").forEach(e=>e.remove());
+  st=stateAfter(from);
+  if(from===3){st.classes[0].absent=["Pietro","Chiara"];st.tab="seats"}
+  if(from===4){st.tab="seats";st.seats=stateAfter(5).seats;st.seats.pairs=[];seatShuffle();st.seats.flash=[]}
+  if(from===5){st.tab="seats";seatShuffle();st.seats.flash=[]}
+  render();
+  try{for(let i=from;i<CH.length;i++){chapter=i;markCh();$("prog").style.width=(i/CH.length*100)+"%";await CH[i]();if(my!==tok)return;$("prog").style.width=((i+1)/CH.length*100)+"%";await wait(700)}
+    paused=true;$("pp").innerHTML=PLAY;$("pp").dataset.end="1";}catch(e){if(e!==STOP)console.error(e)}
+}
+$("pp").onclick=()=>{if($("pp").dataset.end){delete $("pp").dataset.end;play(0);return}paused=!paused;$("pp").innerHTML=paused?PLAY:PAUSE;$("pp").setAttribute("aria-label",paused?"Play":"Pause")};
+$("rs").onclick=()=>{delete $("pp").dataset.end;play(0)};
+document.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>{delete $("pp").dataset.end;play(+b.dataset.ch)});
+addEventListener("keydown",e=>{if(e.code==="Space"){e.preventDefault();$("pp").click()}});
+fitStage();placeCursor();
+(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>setTimeout(()=>play(0),400));
+}
+</script>
+</body>
+</html>

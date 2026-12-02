@@ -184,7 +184,7 @@ function renderRules() {
   const opts = students().map((s) => `<option value="${s.id}">${esc(s.name)}</option>`).join("");
   $("ruleA").innerHTML = opts; $("ruleB").innerHTML = opts;
   if (students()[1]) $("ruleB").value = students()[1].id;
-  $$(".rulesBtn").forEach((b) => (b.textContent = c.apart.length ? `Keep apart (${c.apart.length})` : "Keep apart"));
+  $$(".rulesBtn").forEach((b) => (b.textContent = c.apart.length ? `Separate pairs (${c.apart.length})` : "Separate pairs"));
 }
 $("rulesList").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-i]"); if (!b) return;
@@ -304,11 +304,9 @@ let angle = 0, spinning = false, pool = [], audio = null;
 const TAU = Math.PI * 2;
 const mod = (a, m) => ((a % m) + m) % m;
 function wheelPool() { const w = W(); return present().filter((s) => !(w.remove && w.picked.includes(s.id))); }
-function colors() {
-  const dark = document.documentElement.dataset.mode === "dark";
-  return dark
-    ? { seg: [["#c6f432", "#00302a"], ["#0f3a33", "#ffffff"], ["#2b6a5c", "#ffffff"]], rim: "rgba(255,255,255,.55)", line: "#071d19" }
-    : { seg: [["#5f7a63", "#ffffff"], ["#e9e4d6", "#3d4b40"], ["#b0803a", "#ffffff"]], rim: "#4a5a4e", line: "#f3efe6" };
+function colors() {                                     // the wheel follows the theme (toolbox.css --t-*)
+  const cs = getComputedStyle(document.documentElement), v = (n) => cs.getPropertyValue(n).trim();
+  return { seg: [[v("--t-acc"), v("--t-on")], [v("--t-pv"), v("--t-fg")], [v("--t-fn"), v("--t-fg")]], rim: v("--t-fg"), line: v("--t-bg") };
 }
 function sizeWheel() {
   const wrap = $("wheelWrap"), r = wrap.getBoundingClientRect();
@@ -412,39 +410,47 @@ document.addEventListener("keydown", (e) => {
   if (e.code === "Space" || e.key === "Enter") { e.preventDefault(); if (!$("pick").hidden && !spinning) { $("pick").hidden = true; renderWheel(); } else spin(); }
 });
 new ResizeObserver(() => { if (db.tab === "wheel") sizeWheel(); }).observe($("wheelWrap"));
-new MutationObserver(() => drawWheel()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-mode"] });
+new MutationObserver(() => drawWheel()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-mode", "data-theme"] });
 
 /* =====================================================================
-   SEATS: a "formation" = desks in each row, from the board to the back (3-2-3-2)
+   SEATS: rows x columns of desk groups; each group has 1-4 desks (one student per desk)
    ===================================================================== */
+const MAXG = 4;
 const S = () => {
   const s = C().seats;
-  if (!Array.isArray(s.layout)) s.layout = Array(s.rows || 5).fill(s.cols || 3);   // older plans: rows x cols
+  if (!Array.isArray(s.sizes)) {                       // older plans: rows x cols (or a "formation") with single/pair desks
+    const per = s.pair === false ? 1 : 2;
+    const layout = Array.isArray(s.layout) ? s.layout : Array(s.rows || 5).fill(s.cols || 3);
+    s.rows = layout.length; s.cols = Math.max(1, ...layout);
+    s.sizes = layout.map(() => Array(s.cols).fill(per));
+    delete s.layout; delete s.pair;
+  }
+  if (!s.desk) s.desk = "right";                         // teacher's desk beside the board, as seen from the class
   if (!s.print) s.print = { head: true, headTxt: "", board: true, empty: true, color: "none", swatch: 0, land: false, size: "M" };
   return s;
 };
-const per = () => (S().pair ? 2 : 1);
-const skey = (r, c, k) => `${r}.${c}.${k}`;
-const maxDesks = () => Math.max(1, ...S().layout);
-const fmtLayout = (l) => l.join("-");
-function parseLayout(t) {
-  const parts = String(t).trim().split(/[\s\-–,.;/]+/).filter(Boolean);
-  if (!parts.length || parts.length > 12 || parts.some((x) => !/^\d+$/.test(x) || +x < 1 || +x > 8)) return null;
-  return parts.map(Number);
+function fitSizes() {                                   // keep sizes[][] as big as rows x cols
+  const s = S();
+  const last = s.sizes.length ? s.sizes[s.sizes.length - 1] : [];
+  while (s.sizes.length < s.rows) s.sizes.push(Array.from({ length: s.cols }, (_, c) => last[c] || last[last.length - 1] || 2));
+  s.sizes.length = s.rows;
+  s.sizes = s.sizes.map((row) => { const r = row.slice(0, s.cols); while (r.length < s.cols) r.push(r[r.length - 1] || 2); return r; });
 }
+const skey = (r, c, k) => `${r}.${c}.${k}`;
+const lanes = () => { const s = S(); return [...Array(s.cols).keys()].map((c) => Math.max(1, ...s.sizes.map((row) => row[c] || 1))); };
 function seatKeys() {                                   // reading order: front row first, left to right
   const s = S(), out = [];
-  s.layout.forEach((n, r) => { for (let c = 0; c < n; c++) for (let k = 0; k < per(); k++) out.push(skey(r, c, k)); });
+  for (let r = 0; r < s.rows; r++) for (let c = 0; c < s.cols; c++) for (let k = 0; k < s.sizes[r][c]; k++) out.push(skey(r, c, k));
   return out;
 }
-const pos = (key) => {                                   // x in seat widths, shorter rows centred
+const pos = (key) => {                                   // x in desk widths: each column is a lane, a shorter group sits in its middle
   const [r, c, k] = key.split(".").map(Number);
-  const n = S().layout[r] || 0;
-  return { x: (c + (maxDesks() - n) / 2) * per() + k, y: r };
+  const L = lanes(); let x0 = 0; for (let i = 0; i < c; i++) x0 += L[i];
+  return { x: x0 + (L[c] - S().sizes[r][c]) / 2 + k, y: r, c };
 };
 function near(a, b) {
   const p = pos(a), q = pos(b);
-  return (p.y === q.y && Math.abs(p.x - q.x) === 1) || (Math.abs(p.y - q.y) === 1 && Math.abs(p.x - q.x) < 1);
+  return (p.y === q.y && Math.abs(p.x - q.x) <= 1) || (Math.abs(p.y - q.y) === 1 && Math.abs(p.x - q.x) < 1);
 }
 function seatBad(map, ap) {
   if (!ap.size) return 0;
@@ -479,45 +485,60 @@ function shuffleSeats() {
   }
   s.map = best; persist(); clearSel(); renderSeats(true);
   const left = ids.length - target.length;
-  if (left > 0) toast(`${left} student${left === 1 ? "" : "s"} without a seat: add a desk to the formation`, 4000);
+  if (left > 0) toast(`${left} student${left === 1 ? "" : "s"} without a seat: add a row, a column or a desk (Desks ±)`, 4000);
   else if (bestBad) toast(`Couldn't keep every pair apart (${bestBad} still next to each other)`, 4000);
 }
 const LOCK = '<svg class="lock" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7.5" rx="1.5" fill="currentColor"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
 function renderSeats(anim = false) {
-  const s = S(); tidySeats();
-  if (document.activeElement !== $("sForm")) { $("sForm").value = fmtLayout(s.layout); $("sForm").classList.remove("bad"); }
-  $$("[data-pair]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.pair === (s.pair ? 1 : 0))));
+  const s = S(); fitSizes(); tidySeats();
+  $("sRows").textContent = s.rows; $("sCols").textContent = s.cols;
   $$("[data-tap]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tap === s.tap)));
   $("sFront").setAttribute("aria-pressed", String(s.front));
   $("sView").setAttribute("aria-pressed", String(s.teacher));
+  $$("[data-td]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.td === s.desk)));
   const seated = new Set(Object.values(s.map));
   const loose = students().filter((x) => !seated.has(x.id));
   const nSeats = seatKeys().filter((k) => !s.off.includes(k)).length;
   $("sHint").textContent = {
     swap: "Tap a student, then another seat to swap or move. ",
+    desks: "Use − and + on each group to choose how many desks it has (1 to 4). ",
     lock: "Tap a seat to lock it: Shuffle won't move who sits there. ",
     off: "Tap a seat to remove it (broken desk, no chair) or bring it back. ",
   }[s.tap] + `${students().length} students · ${nSeats} seats`;
-  const rows = [...s.layout.keys()], ks = [...Array(per()).keys()];
-  if (s.teacher) { rows.reverse(); ks.reverse(); }
+  const L = lanes(), tot = L.reduce((a, b) => a + b, 0);
+  const rows = [...Array(s.rows).keys()], cols = [...Array(s.cols).keys()];
+  if (s.teacher) { rows.reverse(); cols.reverse(); }
+  const edit = s.tap === "desks";
   let i = 0;
-  const lines = rows.map((r) => {
-    const cols = [...Array(s.layout[r]).keys()]; if (s.teacher) cols.reverse();
-    return `<div class="rowline" data-row="${r}">${cols.map((c) => `<div class="desk" data-row="${r}">${ks.map((k) => {
+  const cells = rows.map((r) => cols.map((c) => {
+    const n = s.sizes[r][c], ks = [...Array(n).keys()]; if (s.teacher) ks.reverse();
+    const seats = ks.map((k) => {
       const key = skey(r, c, k), id = s.map[key], st = id && byId(id), off = s.off.includes(key), locked = s.locked.includes(key);
       const cls = ["seat", off ? "off" : "", !st && !off ? "empty" : "", locked ? "locked" : "", st && st.absent ? "absent" : ""].join(" ");
       const label = off ? "×" : st ? esc(st.name) : "";
       return `<button type="button" class="${cls}" data-key="${key}" style="${anim ? `--i:${i++}` : "animation:none"}" aria-label="${off ? "No seat" : st ? esc(st.name) : "Empty seat"}${locked ? ", locked" : ""}">${label}${locked ? LOCK : ""}</button>`;
-    }).join("")}</div>`).join("")}</div>`;
-  }).join("");
-  const board = `<div class="board">${s.teacher ? "Board · LIM — you are here" : "Board · LIM"}</div>`;
+    }).join("");
+    const ctl = edit ? `<div class="deskctl" role="group" aria-label="Desks in this group"><button type="button" data-gs="${r}.${c}" data-d="-1" aria-label="One desk less"${n <= 1 ? " disabled" : ""}>−</button><output>${n}</output><button type="button" data-gs="${r}.${c}" data-d="1" aria-label="One desk more"${n >= MAXG ? " disabled" : ""}>+</button></div>` : "";
+    return `<div class="cell">${ctl}<div class="desk" data-row="${r}" style="--w:${(n / L[c]) * 100}%">${seats}</div></div>`;
+  }).join("")).join("");
+  const lanesCss = (s.teacher ? [...L].reverse() : L).map((w) => `minmax(0, ${w}fr)`).join(" ");
+  // front of the room: board and the teacher's desk (left / right as seen from the class; mirrored in the teacher's view)
+  const tdesk = `<div class="tdesk" aria-label="Teacher's desk">Teacher</div>`;
+  const side = s.desk === "none" ? "" : s.teacher ? (s.desk === "left" ? "right" : "left") : s.desk;
+  const board = `<div class="front${s.teacher ? " back" : ""}">${side === "left" ? tdesk : '<span class="tgap"></span>'}<div class="board">Board · LIM</div>${side === "right" ? tdesk : '<span class="tgap"></span>'}</div>`;
   $("seats").innerHTML = (s.teacher ? "" : board)
-    + `<div class="room" style="--max:${maxDesks()};--per:${per()}">${lines}</div>`
+    + `<div class="room" style="--tot:${tot};--lanes:${lanesCss}">${cells}</div>`
     + (s.teacher ? board : "")
     + (loose.length ? `<div class="tray"><p class="note">Without a seat: tap one, then a seat${Object.keys(s.map).length ? "" : " — or press Shuffle"}.</p>${loose.map((x) => `<button type="button" class="gname${x.absent ? " absent" : ""}" data-id="${x.id}">${esc(x.name)}</button>`).join("")}</div>` : "");
 }
 $("seats").addEventListener("click", (e) => {
   const s = S();
+  const gs = e.target.closest("[data-gs]");
+  if (gs) {
+    const [r, c] = gs.dataset.gs.split(".").map(Number);
+    s.sizes[r][c] = Math.max(1, Math.min(MAXG, s.sizes[r][c] + +gs.dataset.d));
+    persist(); renderSeats(); return;
+  }
   const seat = e.target.closest(".seat"), loose = e.target.closest(".tray .gname");
   if (loose) {
     if (sel && sel.id === loose.dataset.id) { clearSel(); return; }
@@ -529,6 +550,7 @@ $("seats").addEventListener("click", (e) => {
     s.locked = s.locked.includes(key) ? s.locked.filter((k) => k !== key) : s.locked.concat(key);
     persist(); renderSeats(); return;
   }
+  if (s.tap === "desks") return;
   if (s.tap === "off") {
     if (s.off.includes(key)) s.off = s.off.filter((k) => k !== key);
     else { s.off.push(key); delete s.map[key]; s.locked = s.locked.filter((k) => k !== key); }
@@ -541,29 +563,14 @@ $("seats").addEventListener("click", (e) => {
   else if (sel.id) s.map[key] = sel.id;                 // from the tray: whoever sat there goes to the tray
   clearSel(); persist(); renderSeats();
 });
-function setLayout(l) {
-  const s = S(); if (fmtLayout(l) === fmtLayout(s.layout)) return;
-  s.layout = l; persist(); renderSeats();
-}
-$("sForm").addEventListener("input", () => {
-  const l = parseLayout($("sForm").value);
-  $("sForm").classList.toggle("bad", !l);
-  if (l) setLayout(l);
-});
-$("sForm").addEventListener("blur", () => renderSeats());
-$("sForm").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("sForm").blur(); } });
-$("sPreset").addEventListener("change", () => {
-  const l = parseLayout($("sPreset").value); $("sPreset").value = "";
-  if (l) { setLayout(l); renderSeats(); }
-});
-$$("[data-pair]").forEach((b) => (b.onclick = () => {
-  const s = S(), pair = b.dataset.pair === "1"; if (s.pair === pair) return;
-  s.pair = pair; s.map = {}; s.locked = []; s.off = [];
-  persist(); shuffleSeats();
+$$("[data-sd]").forEach((b) => (b.onclick = () => {
+  const s = S(), f = b.dataset.sd, max = f === "rows" ? 10 : 6;
+  s[f] = Math.max(1, Math.min(max, s[f] + +b.dataset.d)); fitSizes(); persist(); renderSeats();
 }));
 $$("[data-tap]").forEach((b) => (b.onclick = () => { S().tap = b.dataset.tap; clearSel(); persist(); renderSeats(); }));
 $("sFront").onclick = () => { S().front = !S().front; persist(); renderSeats(); };
 $("sView").onclick = () => { S().teacher = !S().teacher; persist(); renderSeats(); };
+$$("[data-td]").forEach((b) => (b.onclick = () => { S().desk = b.dataset.td; persist(); renderSeats(); }));
 $("sShuffle").onclick = shuffleSeats;
 
 /* =====================================================================
@@ -629,6 +636,22 @@ if (document.fullscreenEnabled || document.webkitFullscreenEnabled) $$(".fsBtn")
     else (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
   };
 });
+
+/* =====================================================================
+   first steps: animated tutorial in a dialog (opens by itself the first time)
+   ===================================================================== */
+function openTour() {
+  $("tourFrame").src = "classkit-tour.html";
+  $("tourDlg").showModal();
+  try { localStorage.setItem("classkit-tour-seen", "1"); } catch (e) {}
+}
+function closeTour() { $("tourDlg").close(); }
+$("tourBtn").onclick = openTour;
+$("tourX").onclick = closeTour;
+$("tourDlg").addEventListener("close", () => { $("tourFrame").src = "about:blank"; });
+$("tourDlg").addEventListener("click", (e) => { if (e.target === $("tourDlg")) closeTour(); });   // click outside the animation
+{ let seen = ""; try { seen = localStorage.getItem("classkit-tour-seen") || ""; } catch (e) {}
+  if (!seen) setTimeout(openTour, 700); }
 
 /* =====================================================================
    start
