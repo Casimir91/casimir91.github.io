@@ -1,21 +1,7 @@
-/* Graph page. Colours come from toolbox.css (light = Zen green, dark = Lime). */
-:root, :root[data-mode="light"] {
-  --card: #faf8f1; --card-border: #ddd6c3;
-  --key: #fbf9f3; --key-border: #ddd6c3; --key-shadow: 0 1.5px 0 #d3ccb8;
-  --fn: #ece7d9; --op: #dde7da; --op-fg: #3f5a45; --hero: #f3e3c3; --hero-fg: #7a5518; --hero-border: #dcc08a;
-  --grid: rgba(74,90,78,.10); --grid2: rgba(74,90,78,.22); --axis: rgba(74,90,78,.65); --plot-bg: #fbf9f3;
-  --c1: #2f6fb0; --c2: #c2562e; --c3: #c23f87; --c4: #6f4fc0; --c5: #b8860b; --c6: #1f8f93;
-  --asym: #7a9a00;                       /* asymptotes: dark lime, never used by the curves */
-}
-:root[data-mode="dark"] {
-  --card: #071d19; --card-border: rgba(255,255,255,.22);
-  --key: rgba(255,255,255,.04); --key-border: rgba(255,255,255,.22); --key-shadow: none;
-  --fn: rgba(255,255,255,.09); --op: rgba(198,244,50,.12); --op-fg: #c6f432;
-  --hero: rgba(198,244,50,.16); --hero-fg: #c6f432; --hero-border: rgba(198,244,50,.6);
-  --grid: rgba(255,255,255,.07); --grid2: rgba(255,255,255,.16); --axis: rgba(255,255,255,.7); --plot-bg: #071d19;
-  --c1: #6cb4ff; --c2: #ff8a5c; --c3: #ff7ac6; --c4: #b79cff; --c5: #ffd166; --c6: #5eead4;
-  --asym: #c6f432;                       /* lime: reserved for asymptotes */
-}
+/* Graph page (Ipazia). Colours come from toolbox.css (themes Acid / Electro dreams); curve colours are here. */
+:root, :root[data-mode="light"] { --c1: #2f6fb0; --c2: #c2562e; --c3: #c23f87; --c4: #6f4fc0; --c5: #b8860b; --c6: #1f8f93; }
+:root[data-mode="dark"] { --c1: #6cb4ff; --c2: #ff8a5c; --c3: #ff7ac6; --c4: #b79cff; --c5: #ffd166; --c6: #5eead4; }
+/* asymptotes use the theme accent (--asym), never used by the curves */
 
 /* ---------- layout ---------- */
 .gr {
@@ -24,7 +10,7 @@
 }
 .plot {
   position: relative; flex: 0 0 40dvh; min-height: 220px;
-  background: var(--plot-bg); border: 1px solid var(--card-border); border-radius: 1.1rem; overflow: hidden;
+  background: var(--plot-bg); border: 1px solid var(--card-border); border-radius: var(--leaf); overflow: hidden;
   touch-action: none; -webkit-user-select: none; user-select: none;
 }
 .plot canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
@@ -44,21 +30,21 @@
 }
 .angle {
   position: absolute; left: .5rem; top: .5rem; min-height: 0; min-width: 0; padding: .2rem; display: flex; gap: 0;
-  border-radius: 999px; font-size: .72rem; letter-spacing: .04em; font-weight: 500;
+  border-radius: var(--leaf-s); font-size: .72rem; letter-spacing: .04em; font-weight: 500;
   background: color-mix(in srgb, var(--card) 88%, transparent);
 }
-.angle span { padding: .25rem .55rem; border-radius: 999px; color: var(--muted); }
+.angle span { padding: .25rem .55rem; border-radius: var(--leaf-s); color: var(--muted); }
 .angle span.on { background: var(--primary); color: var(--primary-fg); }
 .tip {
   position: absolute; pointer-events: none; z-index: 3; transform: translate(-50%, calc(-100% - 12px));
   background: var(--card); color: var(--fg); border: 1px solid var(--card-border); border-left: 4px solid var(--primary);
-  border-radius: .6rem; padding: .3rem .55rem; font-size: .85rem; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  border-radius: var(--leaf-s); padding: .3rem .55rem; font-size: .85rem; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.18);
 }
 .tip small { display: block; color: var(--muted); font-size: .72rem; }
 
 /* ---------- tabs ---------- */
 .tabs { display: flex; gap: .35rem; align-items: center; }
-.tabs button[role="tab"] { flex: 1; min-height: 2.4rem; padding: .35rem .6rem; border-radius: 999px; background: transparent; color: var(--muted); }
+.tabs button[role="tab"] { flex: 1; min-height: 2.4rem; padding: .35rem .6rem; border-radius: var(--leaf-s); background: transparent; color: var(--muted); }
 .tabs button[role="tab"][aria-selected="true"] { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
 .kbtoggle { min-width: 2.6rem; padding: .3rem .5rem; font-size: 1.2rem; min-height: 2.4rem; }
 .kbtoggle[aria-pressed="true"] { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
@@ -69,7 +55,7 @@
 /* ---------- function cards ---------- */
 .fn {
   display: flex; align-items: center; gap: .4rem; background: var(--card); border: 1px solid var(--card-border);
-  border-radius: .9rem; padding: .3rem .4rem .3rem .3rem; border-left: 5px solid var(--col, var(--primary));
+  border-radius: var(--leaf); padding: .3rem .4rem .3rem .3rem; border-left: 5px solid var(--col, var(--primary));
 }
 .fn.active { box-shadow: 0 0 0 2px var(--col, var(--primary)); }
 .fn .vis { min-width: 2.2rem; min-height: 2.2rem; width: 2.2rem; height: 2.2rem; padding: 0; border-radius: 50%; border: 2px solid var(--col); background: var(--col); }
@@ -89,22 +75,22 @@
 .add { background: transparent; border-style: dashed; color: var(--primary); }
 .empty p { margin: .1rem 0 .4rem; color: var(--muted); font-size: .9rem; }
 .chips { display: flex; flex-wrap: wrap; gap: .4rem; }
-.chips button { min-height: 2.3rem; padding: .25rem .7rem; border-radius: 999px; font-size: .9rem; }
+.chips button { min-height: 2.3rem; padding: .25rem .7rem; border-radius: var(--leaf-s); font-size: .9rem; }
 
 /* ---------- sliders ---------- */
 .params { display: flex; flex-direction: column; gap: .4rem; }
-.par { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: .5rem; background: var(--card); border: 1px solid var(--card-border); border-radius: .9rem; padding: .3rem .5rem; }
+.par { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: .5rem; background: var(--card); border: 1px solid var(--card-border); border-radius: var(--leaf); padding: .3rem .5rem; }
 .par b { font-style: italic; font-weight: 500; font-size: 1.05rem; min-width: 1.1rem; }
 .par input[type=range] { width: 100%; accent-color: var(--primary); min-height: 2rem; }
-.par input[type=number] { width: 4.6rem; padding: .3rem .4rem; background: transparent; border: 1px solid var(--border); border-radius: .5rem; min-height: 2.2rem; }
+.par input[type=number] { width: 4.6rem; padding: .3rem .4rem; background: transparent; border: 1px solid var(--border); border-radius: var(--leaf-xs); min-height: 2.2rem; }
 .par button { min-width: 2.2rem; min-height: 2.2rem; padding: 0; border-radius: 50%; font-size: .9rem; }
 .par button[aria-pressed="true"] { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
 
 /* ---------- table ---------- */
 .tbl-ctl { display: flex; gap: .6rem; flex-wrap: wrap; }
 .tbl-ctl label { display: flex; align-items: center; gap: .4rem; color: var(--muted); font-size: .9rem; }
-.tbl-ctl input { width: 5.5rem; padding: .3rem .4rem; background: var(--card); border: 1px solid var(--card-border); border-radius: .5rem; min-height: 2.3rem; }
-.tbl-wrap { overflow: auto; border: 1px solid var(--card-border); border-radius: .9rem; background: var(--card); }
+.tbl-ctl input { width: 5.5rem; padding: .3rem .4rem; background: var(--card); border: 1px solid var(--card-border); border-radius: var(--leaf-xs); min-height: 2.3rem; }
+.tbl-wrap { overflow: auto; border: 1px solid var(--card-border); border-radius: var(--leaf); background: var(--card); }
 #tbl { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 #tbl th, #tbl td { padding: .35rem .7rem; text-align: right; border-bottom: 1px solid var(--border); }
 #tbl th { position: sticky; top: 0; background: var(--card); font-weight: 500; font-style: italic; border-bottom: 2px solid var(--border); }
@@ -114,18 +100,18 @@
 #tbl td:first-child { color: var(--muted); }
 
 /* ---------- keypad ---------- */
-.keys { background: var(--card); border: 1px solid var(--card-border); border-radius: 1rem; padding: .4rem; display: flex; flex-direction: column; gap: .35rem; }
+.keys { background: var(--card); border: 1px solid var(--card-border); border-radius: var(--leaf); padding: .4rem; display: flex; flex-direction: column; gap: .35rem; }
 .ktabs { display: flex; gap: .3rem; }
-.ktabs button { flex: 1; min-height: 2rem; padding: .1rem .4rem; font-size: .85rem; border-radius: 999px; background: transparent; color: var(--muted); }
+.ktabs button { flex: 1; min-height: 2rem; padding: .1rem .4rem; font-size: .85rem; border-radius: var(--leaf-s); background: transparent; color: var(--muted); }
 .ktabs button[aria-selected="true"] { background: var(--fn); color: var(--fg); border-color: var(--primary); }
 .kpad { display: grid; grid-template-columns: repeat(6, 1fr); gap: .3rem; }
 .k {
   min-width: 0; min-height: 2.7rem; padding: .15rem; font-size: 1.1rem; line-height: 1.1; white-space: nowrap;
-  background: var(--key); border: 1px solid var(--key-border); box-shadow: var(--key-shadow); border-radius: .65rem;
+  background: var(--key); border: 1px solid var(--key-border); box-shadow: var(--key-shadow); border-radius: var(--leaf-s);
 }
 .k sup { font-size: .65em; }
 .k.fn { background: var(--fn); font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .95rem; }
-.k.op { background: var(--op); color: var(--op-fg); }
+.k.op { background: var(--op); color: var(--op-fg); border-color: var(--op-line); }
 .k.hero { background: var(--hero); color: var(--hero-fg); border-color: var(--hero-border); }
 .k.ctl { color: var(--muted); }
 .k:active { transform: translateY(1px); }
@@ -141,7 +127,7 @@
 .fn .tan { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .9rem; font-size: .92rem; padding: 0 .5rem .3rem 2.7rem; }
 .fn .tan[hidden] { display: none; }
 .fn .tan label { display: flex; align-items: center; gap: .3rem; color: var(--muted); }
-.fn .tan input { width: 5.2rem; min-height: 2rem; padding: .15rem .4rem; background: transparent; border: 1px solid var(--border); border-radius: .5rem; }
+.fn .tan input { width: 5.2rem; min-height: 2rem; padding: .15rem .4rem; background: transparent; border: 1px solid var(--border); border-radius: var(--leaf-xs); }
 .fn .tan .tm { color: var(--fg); font-weight: 500; }
 .fn .tan .teq { color: var(--fg); font-variant-numeric: tabular-nums; }
 .fn .tan input { color: var(--fg); }

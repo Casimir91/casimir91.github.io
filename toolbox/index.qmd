@@ -64,7 +64,7 @@ css: index-cards.css
     <div class="tb-preview"><div class="tb-ck" aria-hidden="true"><span class="w"><i></i></span><span class="g"><b></b><b></b><b></b><b></b></span><span class="s"><b></b><b></b><b></b><b></b><b></b><b></b></span></div></div>
     <div class="tb-body">
       <div class="tb-title">Class Kit <span class="tb-sub">· gruppi, ruota, posti</span></div>
-      <p>One class list, three tools: random groups (by size or by number), a wheel that picks a student, and a seating plan with single or paired desks in any formation (3-2-3-2, 4-3-4-3…). Load the names from Excel, Google Sheets, Word or a CSV; mark who is absent; keep two students apart; lock a seat; print or show it full screen on the whiteboard.</p>
+      <p>One class list, three tools: random groups (by size or by number), a wheel that picks a student, and a seating plan of desk groups (rows and columns, each group with 1 to 4 desks). Load the names from Excel, Google Sheets, Word or a CSV; mark who is absent; keep two students apart; lock a seat; print or show it full screen on the whiteboard.</p>
       <div class="tb-meta">Groups · wheel of names · seating plan · names stay on your device · print · whiteboard</div>
       <div class="tb-open">Open the class kit →</div>
     </div>

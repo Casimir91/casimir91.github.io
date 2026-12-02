@@ -12,7 +12,7 @@
     --ringw: clamp(6px, 1.4vmin, 16px);
     position: relative; display: inline-block;
     font-size: calc(var(--zoom, 1) * min(22vw, 36vh));
-    padding: .1em .3em; border-radius: 999px;
+    padding: .1em .3em; border-radius: .42em .1em;   /* a leaf that grows with the digits */
   }
   .ring.long { font-size: calc(var(--zoom, 1) * min(16vw, 36vh)); }
   .ring::before {
@@ -29,7 +29,7 @@
   .setup { display: flex; gap: .5rem; align-items: center; justify-content: center; flex-wrap: wrap; padding: .5rem 1rem; }
   .setup input {
     width: 5.5rem; padding: .5rem; font-size: 1.25rem; text-align: center;
-    background: var(--surface); border: 1px solid var(--border); border-radius: .5rem;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--leaf-xs);
   }
   .setup label { color: var(--muted); }
 

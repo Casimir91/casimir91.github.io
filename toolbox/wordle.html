@@ -15,7 +15,7 @@
   .main { justify-content: flex-start; gap: .75rem; padding-top: .25rem; }
   .board { display: grid; grid-template-rows: repeat(6, var(--tile)); gap: 6px; }
   .row { display: grid; grid-template-columns: repeat(5, var(--tile)); gap: 6px; }
-  .tile {
+  .tile { border-radius: var(--leaf-xs);
     display: flex; align-items: center; justify-content: center;
     font-size: calc(var(--tile) * .55); font-weight: 700; text-transform: uppercase;
     border: 2px solid var(--border); user-select: none;

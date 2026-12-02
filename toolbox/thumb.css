@@ -1,29 +1,9 @@
-/* Calculator page. Colours come from toolbox.css (light = Zen green, dark = Lime). */
-
-:root, :root[data-mode="light"] {
-  --key: #fbf9f3;           --key-border: #ddd6c3;   --key-shadow: 0 1.5px 0 #d3ccb8;
-  --fn: #ece7d9;            --fn-fg: var(--fg);
-  --op: #dde7da;            --op-fg: #3f5a45;
-  --lime: #c8ee3f;          --lime-fg: #2b4300;
-  --hero: #f3e3c3;          --hero-fg: #7a5518;      --hero-border: #dcc08a;
-  --card: #faf8f1;          --card-border: #ddd6c3;
-  --hint: #9aa79c;
-  --chip-on: var(--primary); --chip-on-fg: var(--primary-fg);
-}
-:root[data-mode="dark"] {
-  --key: rgba(255,255,255,.04); --key-border: rgba(255,255,255,.22); --key-shadow: none;
-  --fn: rgba(255,255,255,.09);  --fn-fg: #fff;
-  --op: rgba(198,244,50,.12);   --op-fg: #c6f432;
-  --lime: #c6f432;              --lime-fg: #00302a;
-  --hero: rgba(198,244,50,.16); --hero-fg: #c6f432;  --hero-border: rgba(198,244,50,.6);
-  --card: #071d19;              --card-border: rgba(255,255,255,.22);
-  --hint: #86968f;
-}
+/* Thumb Calculator. Colours come from toolbox.css (themes Acid / Electro dreams, day and night). */
 
 /* ---------- screen ---------- */
 .screen {
   flex: 1; min-height: 0; display: flex; flex-direction: row; gap: .7rem;
-  background: var(--card); border: 1px solid var(--card-border); border-radius: 1.25rem;
+  background: var(--screen); color: var(--screen-fg); border: 1px solid var(--card-border); border-radius: var(--leaf-l);
   padding: .6rem .6rem .6rem 1rem; overflow: hidden;
 }
 
@@ -41,7 +21,7 @@
 .history li:last-child { border-bottom: 0; }
 .history button {
   min-height: 0; min-width: 0; padding: .1rem .35rem; border: 0; background: transparent;
-  border-radius: .5rem; color: inherit; cursor: pointer; text-align: right;
+  border-radius: var(--leaf-xs); color: inherit; cursor: pointer; text-align: right;
 }
 .history button:hover { background: var(--fn); }
 .h-expr { font-size: 1.1em; color: var(--muted); }
@@ -65,11 +45,11 @@ math-field {
 }
 math-field:focus-within { border-bottom-color: var(--primary); outline: none; }
 math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { display: none; }
-:root[data-mode="dark"] math-field { --selection-background-color: rgba(198,244,50,.28); --contains-highlight-background-color: rgba(198,244,50,.10); }
+:root[data-mode="dark"] math-field { --selection-background-color: color-mix(in srgb, var(--primary) 28%, transparent); --contains-highlight-background-color: color-mix(in srgb, var(--primary) 10%, transparent); }
 
 .result { min-height: 5.2rem; padding-top: .6rem; text-align: right; }
 .res-main {
-  font-size: 2.6em; line-height: 1.15; color: var(--primary);
+  font-size: 2.6em; line-height: 1.15; color: var(--screen-fg);
   min-height: 1.3em; overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
 }
 .res-main::-webkit-scrollbar { display: none; }
@@ -83,7 +63,7 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 
 .formats { display: flex; flex-wrap: nowrap; gap: .4rem; justify-content: flex-end; padding-top: .5rem; min-height: 2.4rem; }
 .chip {
-  min-height: 2.25rem; min-width: 0; padding: .3rem .8rem; border-radius: 999px;
+  min-height: 2.25rem; min-width: 0; padding: .3rem .8rem; border-radius: var(--leaf-s);
   font-size: .95rem; background: transparent; border: 1px solid var(--border); color: var(--fg);
 }
 .chip { flex: 0 1 auto; white-space: nowrap; }
@@ -105,10 +85,10 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 .sc-top { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; padding-bottom: .1rem; }
 .angle {
   display: inline-flex; min-height: 0; min-width: 0; padding: .15rem; gap: .1rem; flex: 0 0 auto;
-  border-radius: 999px; background: transparent; border: 1px solid var(--border); font-size: .72rem; line-height: 1;
+  border-radius: var(--leaf-s); background: transparent; border: 1px solid var(--border); font-size: .72rem; line-height: 1;
   color: var(--fg);
 }
-.angle span { padding: .3rem .55rem; border-radius: 999px; color: var(--muted); letter-spacing: .03em; transition: background-color .15s, color .15s; }
+.angle span { padding: .3rem .55rem; border-radius: var(--leaf-s); color: var(--muted); letter-spacing: .03em; transition: background-color .15s, color .15s; }
 .angle span.on { background: var(--primary); color: var(--primary-fg); }
 .angle.q { margin-left: auto; padding: .3rem .7rem; font-size: .85rem; font-weight: 600; color: var(--hero-fg); border-color: var(--hero-border); }
 .angle.q ~ .angle { margin-left: 0; }
@@ -117,7 +97,7 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 .entry-row .entry { flex: 1 1 auto; min-width: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .entry-row .entry::-webkit-scrollbar { display: none; }
 .del-region {
-  flex: 0 0 3.1rem; align-self: stretch; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: .9rem;
+  flex: 0 0 3.1rem; align-self: stretch; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: var(--leaf);
   background: var(--fn); color: var(--fn-fg); font-size: 1.45rem; line-height: 1;       /* the whole height of the display: nothing can slip under it */
   display: flex; align-items: center; justify-content: center;
   -webkit-user-select: none; user-select: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
@@ -132,7 +112,7 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
   -webkit-user-select: none; user-select: none; touch-action: manipulation;
 }
 .key {
-  min-height: 0; padding: 0; border-radius: .95rem;
+  min-height: 0; padding: 0; border-radius: var(--leaf);
   font-size: 1.45rem; line-height: 1; font-weight: 400;
   background: var(--key); color: var(--fg); border: 2px solid var(--key-border); box-shadow: var(--key-shadow);   /* 01/12: thicker border */
   display: flex; align-items: center; justify-content: center;
@@ -143,8 +123,8 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 .key sup { font-size: .6em; margin-left: .05em; position: relative; top: -.3em; }
 .key svg { display: block; }
 .key.fn   { background: var(--fn); color: var(--fn-fg); border-color: color-mix(in srgb, var(--fn) 72%, var(--fn-fg)); font-size: 1.25rem; }
-.key.op   { background: var(--lime); color: var(--lime-fg); border-color: color-mix(in srgb, var(--lime) 70%, var(--lime-fg)); font-size: 1.8rem; font-weight: 500; }
-.key.op:hover { border-color: var(--lime-fg); }
+.key.op   { background: var(--op); color: var(--op-fg); border-color: var(--op-line); font-size: 1.8rem; font-weight: 500; }
+.key.op:hover { background: color-mix(in srgb, var(--op-line) 14%, var(--op)); }
 .key.hero { background: var(--hero); color: var(--hero-fg); border-color: var(--hero-border); }
 .key.eq   { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-size: 2rem; font-weight: 500; }
 .key.ctl  { background: var(--fn); color: var(--fn-fg); border-color: color-mix(in srgb, var(--fn) 72%, var(--fn-fg)); font-size: 1.2rem; }
@@ -181,7 +161,7 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
   .thumb {
     --h: min(840px, calc(100dvh - 7rem)); --padh: calc(var(--h) * .56);
     flex: 0 0 auto; width: 400px; height: var(--h); padding-top: .55rem;
-    border: 9px solid var(--card-border); border-radius: 2.6rem; background: var(--bg);
+    border: 9px solid var(--card-border); border-radius: var(--leaf-l); background: var(--bg);
     box-shadow: 0 18px 50px rgba(0,0,0,.18); overflow: hidden;
   }
   .desk-hint { display: block; margin: 0; font-size: .85rem; color: var(--muted); text-align: center; }
@@ -191,7 +171,7 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 .tour { position: fixed; inset: 0; z-index: 150; display: flex; align-items: center; justify-content: center; padding: 1rem;
   background: color-mix(in srgb, var(--bg) 70%, transparent); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
 .tour[hidden] { display: none; }
-.tour-card { width: min(340px, 100%); background: var(--card); border: 1px solid var(--card-border); border-radius: 1.4rem; padding: 1rem 1.1rem 1rem;
+.tour-card { width: min(340px, 100%); background: var(--card); border: 1px solid var(--card-border); border-radius: var(--leaf-l); padding: 1rem 1.1rem 1rem;
   box-shadow: 0 20px 60px rgba(0,0,0,.28); animation: pop .25s ease-out both; }
 .tour-card h2 { margin: .2rem 0 .2rem; font-size: 1.25rem; }
 .tour-card p { margin: 0 0 .8rem; color: var(--muted); font-size: .98rem; line-height: 1.4; min-height: 4.2em; }
@@ -199,14 +179,14 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 .tour-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--border); }
 .tour-dots i.on { background: var(--primary); width: 18px; border-radius: 4px; }
 .tour-actions { display: flex; justify-content: space-between; gap: .5rem; }
-.tour-actions button { min-height: 2.6rem; padding: .4rem 1.1rem; border-radius: 999px; font-size: 1rem; background: transparent; border: 1px solid var(--border); color: var(--fg); }
+.tour-actions button { min-height: 2.6rem; padding: .4rem 1.1rem; border-radius: var(--leaf-s); font-size: 1rem; background: transparent; border: 1px solid var(--border); color: var(--fg); }
 .tour-actions .go { margin-left: auto; background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-weight: 500; }
-.tour-stage { position: relative; height: 150px; margin: .6rem 0 .3rem; border-radius: 1rem; background: color-mix(in srgb, var(--fn) 60%, transparent); overflow: hidden;
+.tour-stage { position: relative; height: 150px; margin: .6rem 0 .3rem; border-radius: var(--leaf); background: color-mix(in srgb, var(--fn) 60%, transparent); overflow: hidden;
   display: flex; align-items: flex-end; justify-content: center; padding-bottom: 14px; }
-.demo-key, .demo-live { width: 84px; height: 56px; border-radius: .95rem; background: var(--fn); color: var(--fn-fg); display: flex; align-items: center; justify-content: center;
+.demo-key, .demo-live { width: 84px; height: 56px; border-radius: var(--leaf); background: var(--fn); color: var(--fn-fg); display: flex; align-items: center; justify-content: center;
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 1.15rem; position: relative; }
 .demo-live { border: 0; touch-action: none; }
-.bubble { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); padding: .3rem .8rem; border-radius: 999px; background: var(--card); border: 1px solid var(--border);
+.bubble { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); padding: .3rem .8rem; border-radius: var(--leaf-s); background: var(--card); border: 1px solid var(--border);
   font-size: 1rem; opacity: 0; white-space: nowrap; }
 .bubble.b-live { opacity: 1; color: var(--muted); }
 .bubble.b-live.good { color: var(--primary); border-color: var(--primary); }
@@ -216,7 +196,7 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 .b-tap { animation: b-tap 2.2s ease-in-out infinite; }
 @keyframes f-tap { 0%,10% { opacity: 0; transform: translateY(18px); } 25% { opacity: 1; transform: none; } 40% { transform: scale(.85); } 55% { transform: none; opacity: 1; } 75%,100% { opacity: 0; } }
 @keyframes b-tap { 0%,35% { opacity: 0; transform: translate(-50%, 6px); } 50%,85% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
-.dp { position: absolute; bottom: 62px; min-width: 46px; height: 46px; padding: 0 .5rem; border-radius: 999px; display: flex; align-items: center; justify-content: center;
+.dp { position: absolute; bottom: 62px; min-width: 46px; height: 46px; padding: 0 .5rem; border-radius: var(--leaf-s); display: flex; align-items: center; justify-content: center;
   background: var(--card); border: 1px solid var(--border); box-shadow: 0 5px 14px rgba(0,0,0,.2); font-size: 1.05rem; opacity: 0; }
 .dp sup { font-size: .62em; position: relative; top: -.25em; }
 .dp1 { left: calc(50% - 74px); animation: dp1 4.2s ease-in-out infinite; }
@@ -266,11 +246,10 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
   .bq { display: none; } .b1, .b2, .b3, .b4, .b5, .b6 { animation: none; opacity: 1; max-width: none; }
 }
 
-:root[data-mode="dark"] .key.eq { background: #eef4ea; color: #00302a; border-color: #eef4ea; }
 
 /* ---------- short message (iPhone install hint) ---------- */
 .toast { position: fixed; left: 50%; bottom: calc(var(--padh, 56dvh) + 1.4rem); transform: translate(-50%, 8px); z-index: 120; display: flex; align-items: center; gap: .9rem;
-  padding: .55rem 1.1rem; border-radius: 999px; background: var(--fg); color: var(--bg); font-size: .95rem; opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s; }
+  padding: .55rem 1.1rem; border-radius: var(--leaf-s); background: var(--fg); color: var(--bg); font-size: .95rem; opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s; }
 .toast[hidden] { display: none; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
 @media (min-width: 700px) { .toast { bottom: calc(100dvh - 7rem - var(--h, 800px) + var(--padh, 56dvh) + 5rem); } }

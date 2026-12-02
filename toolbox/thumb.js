@@ -455,7 +455,7 @@ if (store.get("thumb-tour", "") !== "1") setTimeout(openTour, 500);
   const btn = $("pwaBtn"), meta = document.querySelector('meta[name="theme-color"]'), root = document.documentElement;
   const paintTheme = () => meta && meta.setAttribute("content", getComputedStyle(document.body).backgroundColor ? rgbToHex(getComputedStyle(document.body).backgroundColor) : "#071d19");
   const rgbToHex = (c) => { const m = c.match(/\d+/g); return m ? "#" + m.slice(0, 3).map((n) => (+n).toString(16).padStart(2, "0")).join("") : "#071d19"; };
-  paintTheme(); new MutationObserver(() => requestAnimationFrame(paintTheme)).observe(root, { attributes: true, attributeFilter: ["data-mode"] });
+  paintTheme(); new MutationObserver(() => requestAnimationFrame(paintTheme)).observe(root, { attributes: true, attributeFilter: ["data-mode", "data-theme"] });
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) addEventListener("load", () => navigator.serviceWorker.register("thumb-sw.js", { scope: "thumb.html" }).catch(() => {}));
   const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);

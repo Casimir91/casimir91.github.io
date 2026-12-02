@@ -21,6 +21,7 @@
       <select id="clsSel" aria-label="Class"></select>
       <button type="button" id="namesBtn">Names</button>
       <button type="button" id="hereBtn" aria-expanded="false" aria-controls="herePanel">Here</button>
+      <button type="button" id="tourBtn" class="tourbtn" title="A short animation that shows how Class Kit works">▶ First steps</button>
     </header>
     <div class="here" id="herePanel" hidden>
       <p class="note">Tap a name to mark who is absent today. Absent students are left out of groups and wheel; in the seating plan they stay, greyed out.</p>
@@ -57,7 +58,7 @@
       <div class="ctrl small">
         <span class="info" id="gInfo"></span>
         <span class="grow"></span>
-        <button type="button" class="rulesBtn">Keep apart</button>
+        <button type="button" class="rulesBtn">Separate pairs</button>
         <button type="button" id="gCopy">Copy</button>
         <button type="button" class="printBtn">Print</button>
         <button type="button" class="fsBtn" hidden>⛶</button>
@@ -91,37 +92,41 @@
     <!-- SEATS -->
     <section class="panel" id="p-seats" role="tabpanel" aria-labelledby="t-seats" hidden>
       <div class="ctrl">
-        <div class="form" role="group" aria-label="Formation">
-          <label class="lbl" for="sForm">Formation</label>
-          <input id="sForm" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="sFormHelp" title="Desks in each row, from the board to the back: 3-2-3-2">
-          <select id="sPreset" aria-label="Ready-made formations">
-            <option value="">Ready-made…</option>
-            <option>3-3-3-3-3</option><option>3-2-3-2-3</option><option>2-3-2-3-2</option>
-            <option>4-3-4-3</option><option>4-4-4-4</option><option>2-2-2-2-2-2</option>
-            <option>3-3-3-3-2</option><option>4-4-4-3</option>
-          </select>
+        <div class="step" role="group" aria-label="Rows">
+          <span class="lbl">Rows</span>
+          <button type="button" data-sd="rows" data-d="-1" aria-label="One row less">−</button>
+          <output id="sRows">5</output>
+          <button type="button" data-sd="rows" data-d="1" aria-label="One row more">+</button>
         </div>
-        <div class="seg" role="group" aria-label="Desk type">
-          <button type="button" data-pair="0">Single</button>
-          <button type="button" data-pair="1">Pairs</button>
+        <div class="step" role="group" aria-label="Columns">
+          <span class="lbl">Columns</span>
+          <button type="button" data-sd="cols" data-d="-1" aria-label="One column less">−</button>
+          <output id="sCols">3</output>
+          <button type="button" data-sd="cols" data-d="1" aria-label="One column more">+</button>
         </div>
         <button type="button" class="primary" id="sShuffle">Shuffle</button>
       </div>
       <div class="ctrl small">
         <div class="seg" role="group" aria-label="Tap a seat to">
           <span class="lbl">Tap to</span>
+          <button type="button" data-tap="desks">Desks ±</button>
           <button type="button" data-tap="swap">Swap</button>
           <button type="button" data-tap="lock">Lock</button>
           <button type="button" data-tap="off">Seat on/off</button>
         </div>
-        <button type="button" class="toggle" id="sFront" aria-pressed="true" title="When there are more seats than students, fill the front rows first">Front first</button>
+        <button type="button" class="toggle" id="sFront" aria-pressed="true" title="On: when there are more seats than students, Shuffle fills the rows near the board and leaves the empty seats at the back. Off: the empty seats can be anywhere.">Fill front rows</button>
         <button type="button" class="toggle" id="sView" aria-pressed="false" title="Turn the plan round: as the teacher sees the class from the desk">Teacher's view</button>
+        <div class="seg" role="group" aria-label="Teacher's desk, as seen from the class">
+          <span class="lbl">Teacher's desk</span>
+          <button type="button" data-td="left">Left</button>
+          <button type="button" data-td="none">None</button>
+          <button type="button" data-td="right">Right</button>
+        </div>
         <span class="grow"></span>
-        <button type="button" class="rulesBtn">Keep apart</button>
+        <button type="button" class="rulesBtn">Separate pairs</button>
         <button type="button" class="printBtn">Print</button>
         <button type="button" class="fsBtn" hidden>⛶</button>
       </div>
-      <p class="hint" id="sFormHelp">Formation = desks in each row, from the board to the back, like a football line-up: 3-2-3-2. Shorter rows are centred.</p>
       <p class="hint" id="sHint"></p>
       <div class="out seats" id="seats"></div>
     </section>
@@ -174,7 +179,7 @@
   <!-- keep apart -->
   <dialog id="rulesDlg" aria-labelledby="rulesTitle">
     <form method="dialog" class="dlg">
-      <h2 id="rulesTitle">Keep apart</h2>
+      <h2 id="rulesTitle">Separate pairs</h2>
       <p class="note">These pairs are never put in the same group, and never sit next to each other (same desk, side by side, or one behind the other).</p>
       <ul class="rules" id="rulesList"></ul>
       <div class="imp-row">
@@ -227,6 +232,12 @@
     </form>
   </dialog>
   <style id="pageCss"></style>
+
+  <!-- first steps: the animated tutorial (classkit-tour.html), opened by the button and the first time Class Kit is opened -->
+  <dialog id="tourDlg" class="tourdlg" aria-label="First steps">
+    <button type="button" class="tourx" id="tourX" aria-label="Close">×</button>
+    <iframe id="tourFrame" title="Class Kit, first steps"></iframe>
+  </dialog>
 
   <div class="toast" id="toast" hidden role="status"></div>
   <div class="print-head" id="printHead"></div>

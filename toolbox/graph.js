@@ -788,6 +788,6 @@ buildKeys(); buildChips();
 if (!restore()) addFn("", { focus: true });
 paintAngle(); renameAll(); updateParams(); updateEmpty(); paintKeys();
 new ResizeObserver(resize).observe($("plot"));
-new MutationObserver(() => { state.fns.forEach(paintCardColor); requestDraw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-mode"] });
+new MutationObserver(() => { state.fns.forEach(paintCardColor); requestDraw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-mode", "data-theme"] });
 resize();
 window.__graph = { state, V, P, PARAMS, setTab, resetView };   // for tests

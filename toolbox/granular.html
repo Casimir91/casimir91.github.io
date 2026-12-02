@@ -14,14 +14,14 @@
   h2 small { color: var(--muted); font-weight: 400; margin-left: .4rem; font-family: ui-monospace, Menlo, monospace; }
   h3 { font-size: .8rem; font-weight: 500; margin: 0 0 .3rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
   .sub { color: var(--muted); margin: .15rem 0 0; font-size: .95rem; }
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: .8rem; padding: 1rem; display: flex; flex-direction: column; gap: var(--gap); }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--leaf-s); padding: 1rem; display: flex; flex-direction: column; gap: var(--gap); }
   .note { color: var(--muted); font-size: .9rem; margin: 0; line-height: 1.5; }
   .note b, .note code { color: var(--fg); font-weight: 500; }
   code { font-family: ui-monospace, Menlo, monospace; font-size: .86em; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
   .grid2 .wide { grid-column: 1 / -1; }
   @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
-  canvas { width: 100%; display: block; background: var(--bg); border: 1px solid var(--border); border-radius: .5rem; touch-action: none; }
+  canvas { width: 100%; display: block; background: var(--bg); border: 1px solid var(--border); border-radius: var(--leaf-xs); touch-action: none; }
   #curve { aspect-ratio: 1 / 1; width: min(100%, 26rem); margin: 0 auto; cursor: crosshair; }
   #scope { height: 12rem; } #spec { height: 11rem; } #wave { height: 9rem; cursor: ew-resize; }
   .chips { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
@@ -42,7 +42,7 @@
   button.go[aria-pressed="true"] { background: #c0392b; border-color: #c0392b; color: #fff; }
   .read { font-variant-numeric: tabular-nums; color: var(--fg); font-size: .9rem; margin: 0; overflow-wrap: anywhere; }
   .row { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; }
-  select { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--border); border-radius: .5rem; padding: .45rem .6rem; min-height: 2.5rem; }
+  select { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--border); border-radius: var(--leaf-xs); padding: .45rem .6rem; min-height: 2.5rem; }
 </style>
 </head>
 <body>
