@@ -72,13 +72,14 @@
     }
 
     /* ---------- zoom buttons (CSS variable only) ---------- */
-    const zin = document.getElementById("zoomIn"), zout = document.getElementById("zoomOut");
-    if (zin && zout) {
+    // buttons are found by id (one pair) or by class .zoom-in / .zoom-out (several pairs, e.g. one per tab)
+    const zin = document.querySelectorAll("#zoomIn, .zoom-in"), zout = document.querySelectorAll("#zoomOut, .zoom-out");
+    if (zin.length && zout.length) {
       const max = parseFloat(document.body.dataset.zoomMax || "1.3");
       let zoom = 1;
       const setZoom = z => { zoom = Math.min(max, Math.max(0.4, z)); root.style.setProperty("--zoom", zoom); };
-      zin.onclick = () => setZoom(zoom + 0.1);
-      zout.onclick = () => setZoom(zoom - 0.1);
+      zin.forEach(b => { b.onclick = () => setZoom(zoom + 0.1); });
+      zout.forEach(b => { b.onclick = () => setZoom(zoom - 0.1); });
     }
 
     /* ---------- keep the screen awake (ignored if unsupported) ---------- */

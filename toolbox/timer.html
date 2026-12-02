@@ -2,196 +2,32 @@
 <html lang="en" data-palettes>
 <head>
 <meta charset="utf-8">
+<meta http-equiv="refresh" content="0; url=clock.html#timer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Timer · Toolbox</title>
-<link rel="stylesheet" href="toolbox.css">
-<script src="toolbox.js"></script>
-<style>
-  /* Progress ring: a stadium-shaped outline around the digits that empties as time runs out. */
-  .ring {
-    --ringw: clamp(6px, 1.4vmin, 16px);
-    position: relative; display: inline-block;
-    font-size: calc(var(--zoom, 1) * min(22vw, 36vh));
-    padding: .1em .3em; border-radius: .42em .1em;   /* a leaf that grows with the digits */
-  }
-  .ring.long { font-size: calc(var(--zoom, 1) * min(16vw, 36vh)); }
-  .ring::before {
-    content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: inherit; pointer-events: none;
-    padding: var(--ringw);
-    background: conic-gradient(var(--primary) var(--p, 100%), var(--border) 0);
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    mask-composite: exclude;
-  }
-  .digits { font-size: inherit; }
-
-  .setup { display: flex; gap: .5rem; align-items: center; justify-content: center; flex-wrap: wrap; padding: .5rem 1rem; }
-  .setup input {
-    width: 5.5rem; padding: .5rem; font-size: 1.25rem; text-align: center;
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--leaf-xs);
-  }
-  .setup label { color: var(--muted); }
-
-  /* Alarm: same in every palette on purpose, it must always be unmistakable. */
-  body.done { --primary: #fff; --border: rgba(255,255,255,.4); animation: flash .8s steps(1) infinite; }
-  @keyframes flash { 50% { background: var(--danger); color: #fff; } }
-  @media (prefers-reduced-motion: reduce) { body.done { animation: none; background: var(--danger); color: #fff; } }
-</style>
+<!-- tool-meta:start (generato da scripts/apply-tool-meta.py: non modificare a mano) -->
+<meta name="description" content="Countdown timer with presets and a visual and audible alarm. Ideal for tests and group work.">
+<link rel="icon" type="image/svg+xml" href="../img/clock.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../img/clock-32.png">
+<link rel="apple-touch-icon" href="../img/clock-apple-180.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ermesfrosi.it">
+<meta property="og:title" content="Timer · Toolbox">
+<meta property="og:description" content="Countdown timer with presets and a visual and audible alarm. Ideal for tests and group work.">
+<meta property="og:url" content="https://ermesfrosi.it/toolbox/timer.html">
+<meta property="og:image" content="https://ermesfrosi.it/img/clock-og.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="Quadrante di un orologio">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Timer · Toolbox">
+<meta name="twitter:description" content="Countdown timer with presets and a visual and audible alarm. Ideal for tests and group work.">
+<meta name="twitter:image" content="https://ermesfrosi.it/img/clock-og.png">
+<!-- tool-meta:end -->
+<script>location.replace("clock.html#timer");</script>
+<style>body{font-family:system-ui,sans-serif;padding:2rem;color-scheme:light dark}</style>
 </head>
-<body data-zoom-max="1.2" data-ambient>
-  <div class="topbar">
-    <a href="index.html">← Toolbox</a>
-    <span class="status" id="status">Set a time and press Start</span>
-    <div class="themebar" id="themebar"></div>
-  </div>
-
-  <main class="main">
-    <div class="ring" id="ring"><div class="digits" id="display" aria-live="off">05:00</div></div>
-  </main>
-
-  <div class="setup" id="setup">
-    <label>min <input id="min" type="number" inputmode="numeric" min="0" max="999" value="5"></label>
-    <label>s <input id="sec" type="number" inputmode="numeric" min="0" max="59" value="0"></label>
-  </div>
-  <div class="controls">
-    <button data-add="-60">−1 min</button>
-    <button data-preset="60">1</button>
-    <button data-preset="300">5</button>
-    <button data-preset="600">10</button>
-    <button data-preset="900">15</button>
-    <button data-preset="1800">30</button>
-    <button data-preset="3600">60</button>
-    <button data-add="60">+1 min</button>
-  </div>
-  <div class="controls">
-    <button class="primary" id="start">Start</button>
-    <button id="reset">Reset</button>
-    <button id="zoomOut" aria-label="Smaller digits">A−</button>
-    <button id="zoomIn" aria-label="Larger digits">A+</button>
-    <button id="fs" type="button" aria-pressed="false" class="toggle" hidden>⛶ Full screen</button>
-  </div>
-
-<script>
-(() => {
-  const $ = id => document.getElementById(id);
-  const pad = n => String(n).padStart(2, "0");
-  let total = 300_000;     // ms set by the user
-  let remaining = total;   // ms
-  let endAt = 0;           // epoch ms
-  let running = false, iv = null, alarmIv = null, audio = null;
-
-  function render(ms) {
-    const s = Math.ceil(ms / 1000);
-    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
-    const txt = h > 0 ? `${h}:${pad(m)}:${pad(sec)}` : `${pad(m)}:${pad(sec)}`;
-    $("display").textContent = txt;
-    $("ring").classList.toggle("long", h > 0);
-    const pct = total > 0 ? Math.max(0, Math.min(100, (ms / total) * 100)) : 0;
-    $("ring").style.setProperty("--p", pct + "%");
-    document.title = (running ? txt + " · " : "") + "Timer · Toolbox";
-  }
-  const readInputs = () => {
-    const m = Math.max(0, parseInt($("min").value) || 0);
-    const s = Math.min(59, Math.max(0, parseInt($("sec").value) || 0));
-    return (m * 60 + s) * 1000;
-  };
-  function setTotal(sec) {
-    sec = Math.max(0, Math.min(sec, 999 * 60 + 59));
-    total = remaining = sec * 1000;
-    $("min").value = Math.floor(sec / 60);
-    $("sec").value = sec % 60;
-    render(remaining);
-  }
-
-  /* ---------- alarm ---------- */
-  function beep() {
-    if (!audio) return;
-    const o = audio.createOscillator(), g = audio.createGain();
-    o.type = "sine"; o.frequency.value = 880;
-    g.gain.setValueAtTime(0.0001, audio.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.4, audio.currentTime + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + 0.4);
-    o.connect(g).connect(audio.destination);
-    o.start(); o.stop(audio.currentTime + 0.45);
-    if (navigator.vibrate) navigator.vibrate(300);
-  }
-  function alarmOn() {
-    document.body.classList.add("done");
-    document.body.classList.remove("idle");
-    $("status").textContent = "Time is up!";
-    beep(); let n = 0;
-    alarmIv = setInterval(() => { beep(); if (++n >= 15) clearInterval(alarmIv); }, 1000);
-  }
-  function alarmOff() {
-    document.body.classList.remove("done");
-    clearInterval(alarmIv);
-  }
-
-  /* ---------- run control ---------- */
-  function loop() {
-    remaining = endAt - Date.now();
-    if (remaining <= 0) { remaining = 0; render(0); stop(); alarmOn(); return; }
-    render(remaining);
-  }
-  function stop() {
-    running = false; clearInterval(iv);
-    $("start").textContent = "Start"; $("setup").style.opacity = "";
-  }
-  $("start").onclick = () => {
-    if (!audio) { try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
-    if (audio && audio.state === "suspended") audio.resume(); // needs a user gesture
-    alarmOff();
-    if (running) { stop(); $("status").textContent = "Paused"; return; }
-    if (remaining <= 0 || remaining === total) { total = remaining = readInputs(); }
-    if (remaining <= 0) return;
-    running = true; endAt = Date.now() + remaining;
-    $("start").textContent = "Pause"; $("setup").style.opacity = .4;
-    $("status").textContent = "Running";
-    iv = setInterval(loop, 100); loop();
-  };
-  $("reset").onclick = () => {
-    stop(); alarmOff();
-    total = remaining = readInputs(); render(remaining);
-    $("status").textContent = "Set a time and press Start";
-  };
-  document.querySelectorAll("[data-preset]").forEach(b =>
-    b.onclick = () => { if (!running) { alarmOff(); setTotal(+b.dataset.preset); } });
-  document.querySelectorAll("[data-add]").forEach(b =>
-    b.onclick = () => {
-      const d = +b.dataset.add * 1000;
-      if (running) { endAt += d; total = Math.max(total, endAt - Date.now()); loop(); }
-      else { alarmOff(); setTotal(Math.round((readInputs() + d) / 1000)); }
-    });
-  ["min", "sec"].forEach(id => $(id).addEventListener("input", () => {
-    if (!running) { total = remaining = readInputs(); render(remaining); }
-  }));
-
-  /* ---------- full screen (needs a tap/click: browsers refuse it otherwise) ---------- */
-  const fsBtn = $("fs"), de = document.documentElement;
-  const fsEnabled = document.fullscreenEnabled || document.webkitFullscreenEnabled;
-  const fsElement = () => document.fullscreenElement || document.webkitFullscreenElement;
-  if (fsEnabled && (de.requestFullscreen || de.webkitRequestFullscreen)) {
-    fsBtn.hidden = false;            // stays hidden where unsupported (e.g. iPhone Safari)
-    const syncFs = () => {
-      const on = !!fsElement();
-      fsBtn.textContent = on ? "⛶ Exit full screen" : "⛶ Full screen";
-      fsBtn.setAttribute("aria-pressed", String(on));
-    };
-    fsBtn.onclick = () => {
-      try {
-        if (fsElement()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
-        else { (de.requestFullscreen || de.webkitRequestFullscreen).call(de); }
-      } catch (e) {}
-    };
-    document.addEventListener("fullscreenchange", syncFs);
-    document.addEventListener("webkitfullscreenchange", syncFs);
-    syncFs();
-  }
-
-  render(remaining);
-})();
-</script>
-<script src="ambient.js"></script>
+<body>
+<p>The timer now lives in the Toolbox clock page: <a href="clock.html#timer">open Clock &amp; Timer</a>.</p>
 </body>
 </html>

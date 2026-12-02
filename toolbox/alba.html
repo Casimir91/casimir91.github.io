@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#DDF3E3">
+<title>Alba · flashcards · Toolbox</title>
+<!-- tool-meta:start (generato da scripts/apply-tool-meta.py: non modificare a mano) -->
+<meta name="description" content="Flashcards to study with: tap to turn the card. Six example decks; make your own with an AI, Excel or a CSV. LaTeX formulas.">
+<link rel="icon" type="image/svg+xml" href="../img/alba.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../img/alba-32.png">
+<link rel="apple-touch-icon" href="../img/alba-apple-180.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ermesfrosi.it">
+<meta property="og:title" content="Alba · flashcards">
+<meta property="og:description" content="For Alba, my mentor in physics teaching.">
+<meta property="og:url" content="https://ermesfrosi.it/toolbox/alba.html">
+<meta property="og:image" content="https://ermesfrosi.it/img/alba-og.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="Disco d'oro eclissato dal basso, il simbolo di Alba">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Alba · flashcards">
+<meta name="twitter:description" content="For Alba, my mentor in physics teaching.">
+<meta name="twitter:image" content="https://ermesfrosi.it/img/alba-og.png">
+<!-- tool-meta:end -->
+<link rel="stylesheet" href="toolbox.css">
+<link rel="stylesheet" href="vendor/mathlive/mathlive-fonts.css">
+<link rel="stylesheet" href="vendor/mathlive/mathlive-static.css">
+<script src="toolbox.js"></script>
+<style>
+  @font-face { font-family: "Roboto"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/roboto-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Roboto"; font-style: normal; font-weight: 500; font-display: swap; src: url("../fonts/roboto-latin-500-normal.woff2") format("woff2"); }
+
+  /* Electro dreams only, the palette of Arkana (02/12/2026): the theme dots of toolbox.js are hidden and,
+     whatever theme is stored, these colours win (:not(#_) raises the specificity). Day/night stays. */
+  :root:not(#_), :root:not(#_)[data-mode="light"] {
+    --t-bg: #DDF3E3; --t-card: #FDF2D3; --t-pv: #E7E6F4; --t-line: #416771; --t-fn: #FFB3DB;
+    --t-fg: #000000; --t-mu: #384043; --t-acc: #3D6670; --t-on: #FFFFFF; --t-op: #3D6670; color-scheme: light;
+  }
+  :root:not(#_)[data-mode="dark"] {
+    --t-bg: #003945; --t-card: #023E4B; --t-pv: #055666; --t-line: #285E69; --t-fn: #1697B1;
+    --t-fg: #F3EEE0; --t-mu: #AFBDC0; --t-acc: #EBC04A; --t-on: #00262E; --t-op: #EBC04A; color-scheme: dark;
+  }
+  /* the cards are objects: blue, cream edge and gold, by day and by night, like the cards of Arkana */
+  :root { --frame: #f1e7d4; --gold: #EBC04A; --cream: #F3EEE0; --cream-mu: #AFBDC0; }
+
+  body { font-size: 15px; line-height: 1.6; }
+  .themebar .dot, .themebar .toggle { display: none; }
+  button:active { transform: scale(.98); }
+  button:disabled { opacity: .35; cursor: default; transform: none; }
+
+  .al { width: 100%; max-width: 720px; margin: 0 auto; padding: 0 1rem 1.5rem; display: flex; flex-direction: column; gap: .8rem; flex: 1; }
+  .head { text-align: center; }
+  .head h1 { display: inline-flex; align-items: center; gap: 12px; margin: .1rem 0 0; font: 500 26px/1.2 var(--font); letter-spacing: .2em; text-transform: uppercase; color: var(--primary); }
+  .head h1 svg { width: 34px; height: 34px; flex: none; }
+  .head .dedica { margin: .2rem 0 0; color: var(--primary); font-style: italic; letter-spacing: .02em; }
+  .head .sep { width: 5rem; margin: .9rem auto .8rem; border: 0; border-top: .5px solid var(--border); }
+  .head .lead { margin: 0; color: var(--muted); font-style: italic; }
+  .deckbar { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; justify-content: center; }
+  .deckbar select { flex: 1; min-width: 11rem; max-width: 22rem; }
+  select, textarea { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--border); border-radius: var(--leaf-xs); }
+  :root[data-mode="dark"] :is(select, textarea) { background: var(--bg); }
+  select { padding: .5rem .6rem; min-height: 2.75rem; font-weight: 500; }
+  select option, select optgroup { background: var(--bg); color: var(--fg); }
+
+  /* ---------- the card ----------
+     Both faces are always in the page, already rendered and laid out: a flip only turns .inner
+     (a transform on its own compositor layer), so nothing is computed while the card is turning. */
+  .stage { display: flex; flex-direction: column; gap: .8rem; padding-top: .2rem; }
+  .card { position: relative; width: 100%; height: clamp(15rem, 54vh, 26rem); perspective: 1600px; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; touch-action: pan-y; user-select: none; -webkit-user-select: none; outline: none; }
+  .card:focus-visible .face { box-shadow: 0 0 0 3px var(--primary), 0 8px 22px rgba(0,0,0,.28); }
+  .inner { position: absolute; inset: 0; transform-style: preserve-3d; -webkit-transform-style: preserve-3d;
+    transition: transform .7s cubic-bezier(.3, .7, .2, 1); will-change: transform; }
+  .card.flipped .inner { transform: rotateY(180deg); }
+  .inner.instant { transition: none; }
+  .face { position: absolute; inset: 0; display: flex; flex-direction: column; color: var(--cream);
+    backface-visibility: hidden; -webkit-backface-visibility: hidden; transform: translateZ(0);
+    border: 4px solid var(--frame); border-radius: 12px; overflow: hidden;
+    box-shadow: 0 8px 22px rgba(0,0,0,.28);
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M8 0Q8 8 16 8Q8 8 8 16Q8 8 0 8Q8 8 8 0Z%22 fill=%22%23EBC04A%22 opacity=%22.85%22/%3E%3C/svg%3E") left 22px top 22px / 9px no-repeat, url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M8 0Q8 8 16 8Q8 8 8 16Q8 8 0 8Q8 8 8 0Z%22 fill=%22%23EBC04A%22 opacity=%22.85%22/%3E%3C/svg%3E") right 22px top 22px / 9px no-repeat,
+      url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M8 0Q8 8 16 8Q8 8 8 16Q8 8 0 8Q8 8 8 0Z%22 fill=%22%23EBC04A%22 opacity=%22.85%22/%3E%3C/svg%3E") left 22px bottom 22px / 9px no-repeat, url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M8 0Q8 8 16 8Q8 8 8 16Q8 8 0 8Q8 8 8 0Z%22 fill=%22%23EBC04A%22 opacity=%22.85%22/%3E%3C/svg%3E") right 22px bottom 22px / 9px no-repeat,
+      linear-gradient(160deg, #055666 0%, #003945 78%); }
+  /* the double gold frame of Arkana */
+  .face::before, .face::after { content: ""; position: absolute; pointer-events: none; border-style: solid; border-color: var(--gold); }
+  .face::before { inset: 7px; border-width: 1px; border-radius: 7px; opacity: .6; }
+  .face::after { inset: 11px; border-width: .5px; border-radius: 5px; opacity: .35; }
+  .face.back { transform: rotateY(180deg) translateZ(0);
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 240 120%22%3E%3Ccircle cx=%22120%22 cy=%22120%22 r=%2238%22 fill=%22none%22 stroke=%22%23EBC04A%22 stroke-width=%22.9%22 opacity=%22.55%22/%3E%3Ccircle cx=%22120%22 cy=%22120%22 r=%2284%22 fill=%22none%22 stroke=%22%23EBC04A%22 stroke-width=%22.45%22 opacity=%22.3%22/%3E%3Cpath d=%22M75.6 108.1L48.5 100.8%22 stroke=%22%23EBC04A%22 stroke-width=%22.7%22 opacity=%220.45%22/%3E%3Cpath d=%22M80.2 97.0L66.3 89.0%22 stroke=%22%23EBC04A%22 stroke-width=%22.7%22 opacity=%220.28%22/%3E%3Cpath d=%22M87.5 87.5L67.7 67.7%22 stroke=%22%23EBC04A%22 stroke-width=%22.7%22 opacity=%220.45%22/%3E%3Cpath d=%22M97.0 80.2L89.0 66.3%22 stroke=%22%23EBC04A%22 stroke-width=%22.7%22 opacity=%220.28%22/%3E%3Cpath d=%22M108.1 75.6L100.8 48.5%22 stroke=%22%23EBC04A%22 stroke-width=%22.7%22 opacity=%220.45%22/%3E%3Cpath d=%22M120.0 74.0L120.0 58.0%22 stroke=%22%23EBC04A%22 stroke-width=%22.7%22 opacity=%220.28%22/%3E%3Cpath d=%22M131.9 75.6L139.2 48.5%22 stroke=%22%23EBC04A%22 stroke-width=%22.7%22 opacity=%220.45%22/%3E%3Cpath d=%22M143.0 80.2L151.0 66.3%22 stroke=%22%23EBC04A%22 stroke-width=%22.7%22 opacity=%220.28%22/%3E%3Cpath d=%22M152.5 87.5L172.3 67.7%22 stroke=%22%23EBC04A%22 stroke-width=%22.7%22 opacity=%220.45%22/%3E%3Cpath d=%22M159.8 97.0L173.7 89.0%22 stroke=%22%23EBC04A%22 stroke-width=%22.7%22 opacity=%220.28%22/%3E%3Cpath d=%22M164.4 108.1L191.5 100.8%22 stroke=%22%23EBC04A%22 stroke-width=%22.7%22 opacity=%220.45%22/%3E%3C/svg%3E") center bottom 11px / min(17rem, 72%) auto no-repeat,
+      url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M8 0Q8 8 16 8Q8 8 8 16Q8 8 0 8Q8 8 8 0Z%22 fill=%22%23EBC04A%22 opacity=%22.85%22/%3E%3C/svg%3E") left 22px top 22px / 9px no-repeat, url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M8 0Q8 8 16 8Q8 8 8 16Q8 8 0 8Q8 8 8 0Z%22 fill=%22%23EBC04A%22 opacity=%22.85%22/%3E%3C/svg%3E") right 22px top 22px / 9px no-repeat,
+      url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M8 0Q8 8 16 8Q8 8 8 16Q8 8 0 8Q8 8 8 0Z%22 fill=%22%23EBC04A%22 opacity=%22.85%22/%3E%3C/svg%3E") left 22px bottom 22px / 9px no-repeat, url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M8 0Q8 8 16 8Q8 8 8 16Q8 8 0 8Q8 8 8 0Z%22 fill=%22%23EBC04A%22 opacity=%22.85%22/%3E%3C/svg%3E") right 22px bottom 22px / 9px no-repeat,
+      linear-gradient(200deg, #0a6273 0%, #00303b 80%); }
+  .tag { position: relative; z-index: 1; display: flex; justify-content: center; gap: .6rem; padding: 1.15rem 2.6rem 0; color: var(--cream-mu); font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; overflow: hidden; }
+  .tag span:last-child { overflow: hidden; text-overflow: ellipsis; }
+  .tag .side { color: var(--gold); font-weight: 500; }
+  .tag .side:not(:last-child)::after { content: "·"; margin-left: .6rem; color: var(--cream-mu); }
+  .tag span:empty { display: none; }
+  .content { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; text-align: center;
+    padding: .5rem clamp(1.6rem, 6vw, 2.8rem) 1.2rem; overflow: auto; line-height: 1.45; overflow-wrap: anywhere;
+    font-size: calc(var(--fs) * var(--fit, 1)); scrollbar-width: thin; scrollbar-color: rgba(235,192,74,.4) transparent; }
+  .content > .in { margin: auto 0; }                           /* centred when short, scrolls from the top when long */
+  .front .content { --fs: clamp(1.25rem, 4.6vw, 1.75rem); font-weight: 500; }
+  .back .content { --fs: clamp(1.05rem, 3.8vw, 1.35rem); padding-bottom: 2.2rem; }
+  .content b { color: var(--gold); font-weight: 500; }
+  .front .content b { font-weight: 700; }
+  .content.left .in { text-align: left; }                      /* lists read better aligned */
+  .content .dm { display: block; margin: .45em 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+  .content .dm .ML__latex, .content .im .ML__latex { font-size: 1.08em; }
+  .content code { font-size: .85em; color: #ffb3a8; }
+  .hint { position: relative; z-index: 1; text-align: center; color: var(--cream-mu); font-size: .78rem; font-style: italic; padding: 0 1rem 1.2rem; transition: opacity .4s; }
+  .hint.gone { opacity: 0; }
+
+  .nav { display: flex; align-items: center; justify-content: center; gap: .7rem; }
+  .nav .count { min-width: 5.5rem; text-align: center; font-variant-numeric: tabular-nums; color: var(--muted); letter-spacing: .08em; }
+  .nav .arrow { min-width: 3.6rem; font-size: 1.05rem; }
+  .bar { display: flex; gap: .5rem; justify-content: center; flex-wrap: wrap; }
+  .progress { height: 3px; max-width: 320px; width: 100%; margin: 0 auto; background: color-mix(in srgb, var(--border) 28%, transparent); border-radius: 2px; overflow: hidden; }
+  .progress i { display: block; height: 100%; width: var(--p, 0%); background: var(--primary); transition: width .3s; }
+
+  /* ---------- load panel ---------- */
+  .panel { display: flex; flex-direction: column; gap: .7rem; border: 1px solid var(--border); border-radius: var(--leaf); padding: 1rem 1.1rem; }
+  .panel h2 { margin: 0; font: 500 18px/1.3 var(--font); color: var(--primary); }
+  .panel p { margin: 0; color: var(--muted); font-size: .92rem; line-height: 1.5; }
+  .panel textarea { width: 100%; min-height: 15rem; padding: .7rem .8rem; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .86rem; line-height: 1.45; resize: vertical; }
+  .panel textarea:focus { border-color: var(--primary); outline: none; }
+  .panel .row { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+  .panel .grow { flex: 1; }
+  .found { font-size: .92rem; min-height: 1.3rem; }
+  .found.ok b { color: var(--primary); font-weight: 500; }
+  .found .warn { color: var(--danger); }
+  details { border-top: 1px solid var(--border); padding-top: .6rem; }
+  details summary { cursor: pointer; color: var(--primary); font-weight: 500; }
+  details pre { white-space: pre-wrap; font-size: .82rem; background: var(--bg); border: 1px solid var(--border); border-radius: var(--leaf-xs); padding: .7rem; margin: .6rem 0; max-height: 16rem; overflow: auto; }
+  details ul { margin: .5rem 0; padding-left: 1.2rem; color: var(--muted); font-size: .9rem; line-height: 1.5; }
+  [hidden] { display: none !important; }
+
+  @media (prefers-reduced-motion: reduce) { .inner { transition-duration: .01s; } }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <a href="index.html">← Toolbox</a>
+    <div class="themebar" id="themebar"></div>
+  </div>
+
+  <main class="al">
+    <header class="head">
+      <h1><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#EBC04A" fill-rule="evenodd" d="M2 16a14 14 0 1 0 28 0a14 14 0 1 0 -28 0ZM5.71 19.71a10.29 10.29 0 1 0 20.58 0a10.29 10.29 0 1 0 -20.58 0Z"/></svg>Alba</h1>
+      <p class="dedica">For Alba, my mentor in physics teaching.</p>
+      <hr class="sep">
+      <p class="lead">Read the front, answer in your head, turn the card.</p>
+    </header>
+    <div class="deckbar">
+      <select id="deck" aria-label="Deck"></select>
+      <button id="openLoad" type="button">Load cards…</button>
+    </div>
+
+    <section class="stage" id="stage">
+      <div class="progress" aria-hidden="true"><i id="prog"></i></div>
+      <div class="card" id="card" tabindex="0" role="button" aria-label="Card: press to flip">
+        <div class="inner" id="inner">
+          <section class="face front" aria-live="polite">
+            <div class="tag"><span class="side">Front</span><span id="tagF"></span></div>
+            <div class="content" id="f"></div>
+            <div class="hint" id="hint">Tap the card or press space to flip</div>
+          </section>
+          <section class="face back" aria-live="polite">
+            <div class="tag"><span class="side">Back</span><span id="tagB"></span></div>
+            <div class="content" id="b"></div>
+          </section>
+        </div>
+      </div>
+      <div class="nav">
+        <button class="arrow" id="prev" type="button" aria-label="Previous card">◀</button>
+        <span class="count" id="count">0 / 0</span>
+        <button class="arrow" id="next" type="button" aria-label="Next card">▶</button>
+      </div>
+      <div class="bar">
+        <button class="toggle" id="shuffle" type="button" aria-pressed="false" title="Random order">⤨ Shuffle</button>
+        <button id="restart" type="button" title="Back to the first card">↺ Restart</button>
+      </div>
+    </section>
+
+    <section class="panel" id="panel" hidden>
+      <h2>Load cards</h2>
+      <p>Paste a deck written in Markdown (each card starts with <code>## front</code>, the back goes below it), or two columns copied from Excel or Google Sheets (front, back). You can also open a file: .md, .txt, .csv, .xlsx, .ods.</p>
+      <textarea id="src" spellcheck="false" aria-label="Deck text"></textarea>
+      <div class="found" id="found"></div>
+      <div class="row">
+        <button class="primary" id="use" type="button">Study these cards</button>
+        <button id="file" type="button">Open a file…</button>
+        <input id="fileIn" type="file" accept=".md,.markdown,.txt,.csv,.tsv,.xlsx,.xlsm,.ods,text/*" hidden>
+        <span class="grow"></span>
+        <button id="cancel" type="button">Close</button>
+      </div>
+      <details id="aiBox">
+        <summary>Ask an AI for a deck</summary>
+        <p style="margin-top:.5rem">Copy this prompt, replace ARGOMENTO and LIVELLO, paste the answer above.</p>
+        <pre id="prompt"></pre>
+        <button id="copyPrompt" type="button">Copy the prompt</button>
+      </details>
+      <details>
+        <summary>Formats and downloads</summary>
+        <ul>
+          <li><b>Markdown</b>: <code># Title</code> (optional), then <code>## front</code> and the back on the lines below, until the next <code>##</code>.</li>
+          <li><b>Table</b>: column A front, column B back; a header row (Fronte / Retro, Domanda / Risposta…) is skipped. Excel: the first sheet is read.</li>
+          <li><b>Formulas</b>: LaTeX between <code>$…$</code>, or <code>$$…$$</code> for a displayed formula. <b>**bold**</b>, <i>*italic*</i>, lines starting with <code>- </code> become a list.</li>
+        </ul>
+        <div class="row">
+          <span>This deck:</span>
+          <button id="dlMd" type="button">Download .md</button>
+          <button id="dlCsv" type="button">Download .csv (Excel)</button>
+        </div>
+      </details>
+    </section>
+    </main>
+
+<script type="module">
+import { convertLatexToMarkup } from "./vendor/mathlive/mathlive.min.mjs";
+import { parseAny, cardsFromRows, faceHtml, toMarkdown, toCSV, shuffled } from "./alba-engine.js";
+import { DECKS, AI_PROMPT } from "./alba-decks.js";
+
+const $ = (id) => document.getElementById(id);
+const card = $("card"), inner = $("inner"), F = $("f"), B = $("b");
+const KEY = "alba-v1";
+const store = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+
+const math = (latex, display) => convertLatexToMarkup(display ? "\\displaystyle " + latex : latex);
+
+/* ---------- state ---------- */
+let deck = null;          // { id, title, subject, md, cards }
+let order = [];           // indexes into deck.cards
+let pos = 0;              // position in order
+let flipped = false;
+let cache = new Map();    // card index → { f, b }: HTML rendered once, reused
+let idle = 0;
+
+/* ---------- rendering: every face is turned into HTML before it is shown ---------- */
+function html(i) {
+  let h = cache.get(i);
+  if (!h) { const c = deck.cards[i]; h = { f: faceHtml(c.front, math), b: faceHtml(c.back, math) }; cache.set(i, h); }
+  return h;
+}
+const later = window.requestIdleCallback || ((fn) => setTimeout(() => fn({ timeRemaining: () => 8 }), 30));
+function prerenderAll() {                     // the rest of the deck, a little at a time, when the browser is idle
+  const id = ++idle;
+  const todo = order.filter((i) => !cache.has(i));
+  const step = (dl) => {
+    if (id !== idle) return;
+    while (todo.length && dl.timeRemaining() > 2) html(todo.shift());
+    if (todo.length) later(step);
+  };
+  later(step);
+}
+
+/* a face too full for the card: the type shrinks (down to 62 %) before the face starts to scroll */
+function fit(el) {
+  el.style.setProperty("--fit", 1);
+  el.classList.toggle("left", /•/.test(el.textContent) && el.textContent.length > 60);
+  let k = 1;
+  while (el.scrollHeight > el.clientHeight + 1 && k > 0.62) { k -= 0.06; el.style.setProperty("--fit", k.toFixed(2)); }
+  el.scrollTop = 0;
+}
+
+function show(dir = 0) {
+  const n = order.length;
+  $("count").textContent = n ? `${pos + 1} / ${n}` : "0 / 0";
+  $("prog").style.setProperty("--p", n ? `${((pos + 1) / n) * 100}%` : "0%");
+  $("prev").disabled = !n || pos === 0;
+  $("next").disabled = !n || pos === n - 1;
+  if (!n) { F.innerHTML = '<div class="in">No cards yet: press “Load cards…”.</div>'; B.innerHTML = ""; return; }
+  const i = order[pos], h = html(i);
+  // a new card always appears on its front, without being seen turning back
+  inner.classList.add("instant");
+  card.classList.remove("flipped"); flipped = false;
+  F.innerHTML = `<div class="in">${h.f}</div>`;
+  B.innerHTML = `<div class="in">${h.b}</div>`;
+  fit(F); fit(B);
+  void inner.offsetWidth;                     // commit the unflipped state before transitions come back
+  inner.classList.remove("instant");
+  if (dir && !reduce.matches && card.animate) {
+    card.animate([{ transform: `translateX(${dir * 28}px)`, opacity: 0 }, { transform: "none", opacity: 1 }],
+      { duration: 220, easing: "cubic-bezier(.2,.8,.2,1)" });
+  }
+  // the neighbours are ready before they are asked for
+  if (pos + 1 < n) html(order[pos + 1]);
+  if (pos > 0) html(order[pos - 1]);
+}
+
+function flip() {
+  if (!order.length) return;
+  flipped = !flipped;
+  card.classList.toggle("flipped", flipped);
+  if (!store.flippedOnce) { store.flippedOnce = true; save(); $("hint").classList.add("gone"); }
+}
+function go(d) {
+  const p = Math.min(order.length - 1, Math.max(0, pos + d));
+  if (p === pos) return;
+  pos = p; show(d);
+}
+
+/* ---------- decks ---------- */
+function setDeck(d, { keepOrder = false } = {}) {
+  deck = d; cache = new Map(); pos = 0;
+  const shuffle = $("shuffle").getAttribute("aria-pressed") === "true";
+  order = shuffle && !keepOrder ? shuffled(d.cards.length) : d.cards.map((_, i) => i);
+  // the subject is already in the menu: the card shows only the rest of the title ("Fisica · meccanica" → "meccanica")
+  const t = d.title || d.subject || "";
+  $("tagF").textContent = $("tagB").textContent = d.id !== "own" && t.includes(" · ") ? t.split(" · ").slice(1).join(" · ") : t;
+  show();
+  prerenderAll();
+}
+function fromExample(key) {
+  const p = parseAny(DECKS[key].md);
+  return { id: key, subject: DECKS[key].subject, title: p.title, md: DECKS[key].md, cards: p.cards };
+}
+function fromOwn() {
+  if (!store.own) return null;
+  const p = parseAny(store.own.text, { kind: store.own.kind });
+  if (!p.cards.length) return null;
+  return { id: "own", subject: "My deck", title: p.title || store.own.name || "My deck", md: store.own.text, cards: p.cards };
+}
+
+function fillSelect() {
+  const sel = $("deck");
+  sel.innerHTML = "";
+  const g1 = document.createElement("optgroup"); g1.label = "Examples";
+  for (const [k, v] of Object.entries(DECKS)) {
+    const o = document.createElement("option"); o.value = k;
+    o.textContent = v.subject;                    // the full title is on the card
+    g1.appendChild(o);
+  }
+  sel.appendChild(g1);
+  const own = fromOwn();
+  if (own) {
+    const g2 = document.createElement("optgroup"); g2.label = "Yours";
+    const o = document.createElement("option"); o.value = "own"; o.textContent = `${own.title} (${own.cards.length} cards)`;
+    g2.appendChild(o); sel.appendChild(g2);
+  }
+}
+function choose(key) {
+  const d = key === "own" ? fromOwn() : DECKS[key] ? fromExample(key) : null;
+  if (!d) return choose("matematica");
+  $("deck").value = key;
+  store.chosen = key; save();
+  setDeck(d);
+}
+$("deck").onchange = (e) => choose(e.target.value);
+
+/* ---------- study controls ---------- */
+let down = null, swiped = false;
+card.addEventListener("pointerdown", (e) => { down = { x: e.clientX, y: e.clientY }; swiped = false; });
+card.addEventListener("pointerup", (e) => {
+  if (!down) return;
+  const dx = e.clientX - down.x, dy = e.clientY - down.y;
+  down = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) { swiped = true; go(dx < 0 ? 1 : -1); }
+});
+card.addEventListener("pointercancel", () => { down = null; });
+card.addEventListener("click", (e) => {
+  if (swiped) { swiped = false; return; }
+  if (window.getSelection && String(window.getSelection())) return;
+  flip();
+});
+document.addEventListener("keydown", (e) => {
+  if (!$("panel").hidden || e.target.closest("select, textarea, input")) return;
+  if (e.key === " " || e.key === "Enter" || e.key === "ArrowUp" || e.key === "ArrowDown") {
+    if (e.target.tagName === "BUTTON" && e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+    e.preventDefault(); flip();
+  }
+  else if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
+});
+$("prev").onclick = () => go(-1);
+$("next").onclick = () => go(1);
+$("restart").onclick = () => { if (!deck) return; const sh = $("shuffle").getAttribute("aria-pressed") === "true"; order = sh ? shuffled(deck.cards.length) : deck.cards.map((_, i) => i); pos = 0; show(-1); prerenderAll(); };
+$("shuffle").onclick = () => {
+  const on = $("shuffle").getAttribute("aria-pressed") !== "true";
+  $("shuffle").setAttribute("aria-pressed", String(on));
+  store.shuffle = on; save();
+  if (!deck) return;
+  const cur = order[pos];
+  order = on ? shuffled(deck.cards.length) : deck.cards.map((_, i) => i);
+  if (on) { order.splice(order.indexOf(cur), 1); order.unshift(cur); pos = 0; }   // the card on screen stays, first
+  else pos = order.indexOf(cur);
+  show();
+};
+
+/* ---------- load panel ---------- */
+let pending = null;     // { text, kind, name } of the text area
+function openPanel() {
+  $("panel").hidden = false; $("stage").hidden = true;
+  $("src").value = deck ? deck.md || toMarkdown(deck) : "";
+  pending = { text: $("src").value, kind: "", name: "" };
+  check();
+  $("src").focus(); $("src").setSelectionRange(0, 0); $("src").scrollTop = 0;
+}
+function closePanel() { $("panel").hidden = true; $("stage").hidden = false; card.focus({ preventScroll: true }); }
+$("openLoad").onclick = () => ($("panel").hidden ? openPanel() : closePanel());
+$("cancel").onclick = closePanel;
+
+function describe(p) {
+  const names = { markdown: "Markdown", "md-table": "Markdown table", tsv: "table (tabs)", csv: "CSV", xlsx: "Excel", ods: "spreadsheet", empty: "" };
+  if (!p.cards.length) return `<span class="warn">No cards found.</span> ${p.issues.length ? p.issues[0].msg + "." : "Each card starts with “## ”, or use two columns."}`;
+  let s = `<b>${p.cards.length} card${p.cards.length === 1 ? "" : "s"}</b>${p.title ? ` · “${p.title.replace(/[<>&]/g, "")}”` : ""} · ${names[p.format] || p.format}`;
+  if (p.issues.length) {
+    const first = p.issues.slice(0, 3).map((x) => `${p.format === "markdown" ? "line" : "row"} ${x.line}: ${x.msg}`).join("; ");
+    s += ` · <span class="warn">${p.issues.length} to check (${first}${p.issues.length > 3 ? "…" : ""})</span>`;
+  }
+  return s;
+}
+let parsed = null, timer = 0;
+function check() {
+  parsed = pending && pending.rows ? { ...cardsFromRows(pending.rows, { title: pending.name }), format: pending.kind } : parseAny($("src").value, { kind: pending ? pending.kind : "" });
+  $("found").className = "found" + (parsed.cards.length ? " ok" : "");
+  $("found").innerHTML = describe(parsed);
+  $("use").disabled = !parsed.cards.length;
+}
+$("src").addEventListener("input", () => { pending = { text: $("src").value, kind: "", name: pending ? pending.name : "" }; clearTimeout(timer); timer = setTimeout(check, 150); });
+
+$("file").onclick = () => $("fileIn").click();
+$("fileIn").onchange = async (e) => {
+  const file = e.target.files[0]; e.target.value = "";
+  if (!file) return;
+  const ext = file.name.toLowerCase().split(".").pop();
+  const name = file.name.replace(/\.[^.]+$/, "");
+  try {
+    if (["xlsx", "xlsm", "ods"].includes(ext)) {
+      const { readFile } = await import("./classkit-import.js");      // the same reader as Class Kit
+      const rows = await readFile(file);
+      const d = cardsFromRows(rows, { title: name });
+      // shown in the text area as Markdown, so it can be read and corrected before studying
+      $("src").value = toMarkdown(d);
+      pending = { text: $("src").value, kind: "", name };
+      check();
+      parsed.format = ext === "ods" ? "ods" : "xlsx"; $("found").innerHTML = describe({ ...parsed, issues: d.issues });
+    } else {
+      $("src").value = await file.text();
+      pending = { text: $("src").value, kind: ext === "csv" ? "csv" : "", name };
+      check();
+      if (!parsed.title && name) parsed.title = name;
+    }
+  } catch (err) {
+    $("found").className = "found"; $("found").innerHTML = `<span class="warn">${String(err.message || err).replace(/[<>&]/g, "")}</span>`;
+  }
+};
+
+$("use").onclick = () => {
+  if (!parsed || !parsed.cards.length) return;
+  const text = $("src").value;
+  // an untouched example stays the example; anything else becomes "My deck"
+  const ex = Object.keys(DECKS).find((k) => DECKS[k].md.trim() === text.trim());
+  if (ex) { closePanel(); choose(ex); return; }
+  store.own = { text, kind: pending ? pending.kind : "", name: parsed.title || (pending && pending.name) || "" };
+  save(); fillSelect(); closePanel(); choose("own");
+};
+
+$("prompt").textContent = AI_PROMPT;
+$("copyPrompt").onclick = async () => {
+  try { await navigator.clipboard.writeText(AI_PROMPT); $("copyPrompt").textContent = "Copied ✓"; }
+  catch (e) { const r = document.createRange(); r.selectNodeContents($("prompt")); getSelection().removeAllRanges(); getSelection().addRange(r); $("copyPrompt").textContent = "Selected: copy it"; }
+  setTimeout(() => ($("copyPrompt").textContent = "Copy the prompt"), 2000);
+};
+function download(name, text, type) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const fileName = () => (deck && (deck.title || deck.subject) || "alba").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "alba";
+$("dlMd").onclick = () => deck && download(fileName() + ".md", toMarkdown(deck), "text/markdown;charset=utf-8");
+$("dlCsv").onclick = () => deck && download(fileName() + ".csv", toCSV(deck), "text/csv;charset=utf-8");
+
+/* ---------- start ---------- */
+if (store.flippedOnce) $("hint").classList.add("gone");
+$("shuffle").setAttribute("aria-pressed", String(!!store.shuffle));
+fillSelect();
+choose(store.chosen || "matematica");
+addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(() => { fit(F); fit(B); }, 120); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fit(F); fit(B); });   // KaTeX fonts change the size
+</script>
+</body>
+</html>
