@@ -10,14 +10,16 @@ titolo, descrizione o icona di un tool si modifica TOOLS qui sotto e si rilancia
 E' idempotente. Per un nuovo tool: aggiungere la riga in TOOLS e creare le immagini in img/
 (<id>.svg, <id>-32.png, <id>-apple-180.png, <id>-og.png; le genera scripts/gen-tool-icons.py).
 
-Anteprima social: immagine QUADRATA 512x512 e twitter:card=summary. Su WhatsApp compare cosi'
-la scheda compatta (miniatura quadrata a sinistra, titolo e descrizione a destra).
+Anteprima social: immagine QUADRATA PICCOLA (OG_PX = 256, sotto i 300 px) e twitter:card=summary.
+Su WhatsApp compare cosi' la scheda compatta (miniatura quadrata a sinistra, titolo e descrizione
+a destra); con immagini da 512 px o piu' WhatsApp mostra invece il quadrato grande sopra al testo.
 colors.html e lch.html hanno gia' i loro tag completi e non sono toccati.
 """
 import os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = "https://ermesfrosi.it"
+OG_PX = 256   # lato dell'immagine og: sotto i 300 px WhatsApp usa la scheda compatta
 SITE = "ermesfrosi.it"
 START = "<!-- tool-meta:start (generato da scripts/apply-tool-meta.py: non modificare a mano) -->"
 END = "<!-- tool-meta:end -->"
@@ -102,8 +104,8 @@ def block(file_id, prefix, title, desc, alt, own_icons):
         f'<meta property="og:description" content="{esc(og_desc)}">',
         f'<meta property="og:url" content="{url}">',
         f'<meta property="og:image" content="{img}">',
-        '<meta property="og:image:width" content="512">',
-        '<meta property="og:image:height" content="512">',
+        f'<meta property="og:image:width" content="{OG_PX}">',
+        f'<meta property="og:image:height" content="{OG_PX}">',
         f'<meta property="og:image:alt" content="{esc(alt)}">',
         '<meta name="twitter:card" content="summary">',
         f'<meta name="twitter:title" content="{esc(title)}">',

@@ -10,9 +10,9 @@ Per ogni tool (clock, calculator, weighted, classkit, stats, snake, graph, wordl
   <id>.svg           favicon vettoriale (angoli arrotondati)
   <id>-32.png        favicon bitmap per schede e Safari
   <id>-apple-180.png apple-touch-icon (a tutto campo: iOS applica la sua maschera)
-  <id>-og.png        anteprima per WhatsApp/social: 512x512, quadrata, opaca
+  <id>-og.png        anteprima per WhatsApp/social: 256x256, quadrata, opaca (sotto i 300 px: scheda compatta)
 Per Colours (usa i nomi gia' presenti nel sito):
-  colors-192.png, colors-512.png, colors-maskable-512.png, colors-apple-180.png, colors-og.png (1200)
+  colors-192.png, colors-512.png, colors-maskable-512.png, colors-apple-180.png, colors-og.png (256)
 
 Thumb, Groovebox e Mosaicus hanno icone proprie (PWA) e non sono generate qui.
 Il Timer e' una scheda di Clock: usa le immagini di Clock.
@@ -32,6 +32,7 @@ os.makedirs(OUT, exist_ok=True)
 
 G = {"bg": "#071D19", "acc": "#C6F432", "sec": "#1A8E7B"}   # Acid notte
 AMB = "#F2B84B"
+OG_PX = 256        # anteprima social: sotto i 300 px WhatsApp mostra la scheda compatta (miniatura a sinistra)
 OWN_BG = {"alba": "#003945"}   # Alba: petrolio di Electro dreams, come la pagina (oro sul petrolio)
 IDS = ["clock", "calculator", "weighted", "classkit", "stats", "snake", "graph", "wordle", "arkana", "alba", "colors"]
 
@@ -144,10 +145,10 @@ for i in IDS:
         render(svg(c["bg"], body, True), P("colors-512.png"), 512)
         render(svg(c["bg"], body, False, .72), P("colors-maskable-512.png"), 512)
         render(svg(c["bg"], body, False), P("colors-apple-180.png"), 180)
-        render(svg(c["bg"], body, False), P("colors-og.png"), 1200)
+        render(svg(c["bg"], body, False), P("colors-og.png"), OG_PX)
     else:
         open(P(f"{i}.svg"), "w").write(svg(c["bg"], body, True))
         render(svg(c["bg"], body, True), P(f"{i}-32.png"), 32)
         render(svg(c["bg"], body, False), P(f"{i}-apple-180.png"), 180)
-        render(svg(c["bg"], body, False), P(f"{i}-og.png"), 512)
+        render(svg(c["bg"], body, False), P(f"{i}-og.png"), OG_PX)
     print("ok", i)
