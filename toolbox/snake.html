@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071D19">
+<title>Snake Lab · Toolbox</title>
+<link rel="stylesheet" href="toolbox.css">
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="snake.css">
+<script src="toolbox.js"></script>
+</head>
+<body data-zoom-max="1.6">
+  <div class="topbar">
+    <a href="index.html">← Toolbox</a>
+    <span class="status sk-engine" id="engine" role="status" aria-live="polite" data-state="busy">Python is starting…</span>
+    <details class="guide" id="howto">
+      <summary>How it works</summary>
+      <div class="guide-body">
+        <ol class="sk-steps">
+          <li><b>Data.</b> Pick an example, paste rows, or drop a CSV file. Nothing leaves your browser.</li>
+          <li><b>Columns.</b> Say which column is x, which is y, and which one splits the rows into groups.</li>
+          <li><b>Blocks.</b> Press a block: it <i>adds a piece of real Python</i> under the graph and runs it.</li>
+          <li><b>Code.</b> It is an ordinary script, editable. Change a number, press <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd>. Once you edit by hand, new blocks are only appended.</li>
+        </ol>
+        <p>The loop of an analyst: <b>look</b> (describe, smooth) → <b>model</b> (fit) → <b>judge</b> (residuals, noise) → <b>compare</b> (tests).</p>
+        <p class="guide-tail">Take it home: <b>.py</b> downloads the script; it runs in any Python with <code>pip install numpy pandas scipy matplotlib</code>. New to noise? Read the chapter <a href="../libro/noise/index.html">Noise</a>.</p>
+      </div>
+    </details>
+    <div class="themebar" id="themebar"></div>
+  </div>
+
+  <main class="sk" id="sk">
+    <!-- ================= LEFT: data, columns, blocks ================= -->
+    <div class="sk-col sk-left">
+      <section class="sk-card" id="cardData" aria-labelledby="h-data">
+        <header>
+          <h2 id="h-data">Data</h2>
+          <span class="sk-badge" id="dataBadge">none yet</span>
+        </header>
+        <div id="dataSum" class="sk-sum" hidden>
+          <p><b id="sumName"></b><span id="sumInfo"></span></p>
+          <button type="button" id="change">Change</button>
+        </div>
+        <div id="dataPick">
+          <div class="sk-tabs" role="tablist" aria-label="Where the data come from">
+            <button type="button" role="tab" data-tab="ex" aria-selected="true">Examples</button>
+            <button type="button" role="tab" data-tab="paste" aria-selected="false">Paste</button>
+            <button type="button" role="tab" data-tab="file" aria-selected="false">File</button>
+          </div>
+          <div class="sk-pane" data-pane="ex"><div class="sk-ex" id="examples"></div></div>
+          <div class="sk-pane" data-pane="paste" hidden>
+            <textarea id="paste" spellcheck="false" rows="6" placeholder="time_s,temp_C&#10;0,85.2&#10;60,81.3&#10;120,77.0"></textarea>
+            <div class="sk-row">
+              <button type="button" class="primary" id="usePaste">Use these data</button>
+              <span class="sk-hint">First line = column names. Comma, semicolon or tab; decimal comma is fine.</span>
+            </div>
+          </div>
+          <div class="sk-pane" data-pane="file" hidden>
+            <label class="sk-drop" id="drop">
+              <input type="file" id="file" accept=".csv,.tsv,.txt,text/csv,text/plain">
+              <b>Choose a CSV file</b>
+              <span>or drop it here · it stays in your browser</span>
+            </label>
+            <p class="sk-hint">From Excel or Sheets: <i>Save as → CSV</i>.</p>
+          </div>
+        </div>
+        <p class="sk-msg" id="dataMsg" role="status"></p>
+        <details class="sk-peek" id="peek" hidden>
+          <summary>Look at the table</summary>
+          <div class="sk-preview" id="preview" tabindex="0" aria-label="First rows"></div>
+        </details>
+      </section>
+
+      <section class="sk-card" id="cardCols" aria-labelledby="h-cols" hidden>
+        <header><h2 id="h-cols">Columns</h2></header>
+        <div class="sk-params" id="colSel"></div>
+        <p class="sk-hint">A block uses only the columns it needs. No x column? Points are numbered 0, 1, 2…</p>
+      </section>
+
+      <section class="sk-card" id="cardBlocks" aria-labelledby="h-blocks" hidden>
+        <header>
+          <h2 id="h-blocks">Blocks</h2>
+          <div class="sk-actions"><button type="button" id="clearSteps" title="Remove all the steps">Clear</button></div>
+        </header>
+        <div class="sk-steps-now" id="stepsNow" aria-label="Steps in the script, in order"></div>
+        <p class="sk-msg" id="stepMsg" role="status"></p>
+        <div id="blocks"></div>
+      </section>
+    </div>
+
+    <!-- ================= RIGHT: graph, code, reading ================= -->
+    <div class="sk-col sk-right">
+      <section class="sk-card" id="cardGraph" aria-labelledby="h-graph">
+        <header>
+          <h2 id="h-graph">Graph</h2>
+          <div class="sk-figtabs" id="figTabs" role="tablist" aria-label="Figures" hidden></div>
+          <span class="sk-run-state" id="runState" aria-live="polite"></span>
+        </header>
+        <div id="figBox" class="sk-figbox">
+          <p class="sk-empty" id="figEmpty">Pick data, then press a block.</p>
+          <img id="fig" class="sk-fig" alt="" hidden>
+        </div>
+        <div id="err" hidden></div>
+        <pre class="sk-console" id="console" aria-live="polite" aria-label="Numbers printed by the script" hidden></pre>
+      </section>
+
+      <section class="sk-card" id="cardCode" aria-labelledby="h-code">
+        <header>
+          <h2 id="h-code">Code</h2>
+          <div class="sk-actions">
+            <button type="button" id="reset" title="Rebuild the script from the blocks (loses your edits)">↺ Reset</button>
+            <button type="button" id="copy">Copy</button>
+            <button type="button" id="dl" title="Download as a .py file">.py</button>
+            <button type="button" class="primary" id="run" disabled>▶ Run</button>
+          </div>
+        </header>
+        <div class="sk-ed">
+          <pre id="gut" aria-hidden="true">1</pre>
+          <textarea id="code" spellcheck="false" wrap="off" autocomplete="off" autocapitalize="off" aria-label="Python code"></textarea>
+        </div>
+        <p class="sk-note" id="codeNote"></p>
+      </section>
+
+      <section class="sk-card" id="cardLearn" aria-labelledby="h-learn">
+        <header><h2 id="h-learn">How to read it</h2><span class="sk-badge" id="learnFor"></span></header>
+        <div id="notes"><p class="sk-empty">Press a block: here you find how to read its numbers and the words it uses.</p></div>
+        <div class="sk-repl-log" id="replLog"></div>
+        <form class="sk-repl" id="replForm" autocomplete="off">
+          <label for="repl" class="sk-prompt">&gt;&gt;&gt;</label>
+          <input id="repl" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="try your own line:  df.describe()   or   df.corr()" aria-label="One line of Python">
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <div class="controls zoombar">
+    <button id="zoomOut" aria-label="Smaller">A−</button>
+    <button id="zoomIn" aria-label="Larger">A+</button>
+  </div>
+  <button type="button" class="primary sk-fab" id="toGraph" aria-label="Go to the graph">↓ Graph</button>
+
+  <noscript><p class="status">Snake Lab needs JavaScript.</p></noscript>
+  <script type="module" src="snake.js"></script>
+</body>
+</html>

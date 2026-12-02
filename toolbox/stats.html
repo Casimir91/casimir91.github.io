@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grade statistics · Toolbox</title>
+<link rel="stylesheet" href="toolbox.css">
+<script src="toolbox.js"></script>
+<style>
+  .st [hidden] { display: none !important; }
+  .st { width: 100%; max-width: 560px; margin: 0 auto; padding: .5rem 1rem 2rem; display: flex; flex-direction: column; gap: .9rem; }
+  h1 { font-size: 1.4rem; font-weight: 500; margin: 0; }
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+
+  textarea#inp {
+    width: 100%; box-sizing: border-box; min-height: 7.5rem; resize: vertical; padding: .6rem .75rem;
+    font: inherit; font-size: 1.1rem; line-height: 1.5; font-variant-numeric: tabular-nums; color: inherit;
+    background: var(--surface); border: 2px solid var(--border); border-radius: var(--leaf-s);
+  }
+  :root[data-mode="dark"] textarea#inp { background: var(--bg); }
+  textarea#inp:focus { border-color: var(--primary); outline: none; }
+  textarea#inp::placeholder { color: var(--muted); opacity: .85; }
+
+  .bar { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+  .bar .grow { flex: 1; }
+  .count { color: var(--muted); font-size: .9rem; }
+  .count.err { color: var(--danger); }
+  select, input.num { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--border); border-radius: var(--leaf-xs); padding: .4rem .5rem; min-height: 2.6rem; }
+  :root[data-mode="dark"] :is(select, input.num) { background: var(--bg); }
+  input.num { width: 4.2rem; font-variant-numeric: tabular-nums; }
+
+  .chips { display: flex; gap: .4rem; flex-wrap: wrap; }
+  .chips button { min-height: 2.4rem; padding: 0 .8rem; border: 1px solid var(--border); border-radius: var(--leaf-xs); background: transparent; color: var(--muted); }
+  .chips button[aria-pressed="true"] { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-weight: 500; }
+
+  /* the four things in view */
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
+  @media (max-width: 520px) { .cards { grid-template-columns: repeat(2, 1fr); } }
+  .card { background: var(--screen); color: var(--screen-fg); border: 1px solid var(--border); border-radius: var(--leaf); padding: .7rem .8rem .65rem; display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
+  .card .k { opacity: .8; font-size: .9rem; }
+  .card .x { font-size: clamp(1.7rem, 7vw, 2.2rem); font-weight: 500; font-variant-numeric: tabular-nums; line-height: 1.1; overflow-wrap: anywhere; }
+  .card .x.sm { font-size: 1.3rem; }
+  .card .s { opacity: .7; font-size: .8rem; }
+
+  /* histogram and box plot */
+  figure { margin: 0; display: flex; flex-direction: column; gap: .35rem; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  svg text { fill: var(--fg); font: 11px var(--font); font-variant-numeric: tabular-nums; }
+  svg .axis { stroke: var(--border); stroke-width: 1; }
+  svg .tick { stroke: var(--border); stroke-width: 1; }
+  svg .tkh { opacity: .8; }
+  svg text.tkh { font-size: 9px; }
+  svg .bp { fill: var(--primary); }
+  svg .bf { fill: color-mix(in srgb, var(--primary) 28%, var(--surface)); stroke: var(--primary); stroke-width: 1; }
+  svg .bar.sel { stroke: var(--fg); stroke-width: 2; }
+  svg .pm { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 3; }
+  svg .ml { stroke: var(--fg); stroke-width: 2; }
+  svg .md { stroke: var(--fg); stroke-width: 2; stroke-dasharray: 5 3; }
+  svg .hit { fill: transparent; cursor: pointer; outline: none; }
+  svg .hit:hover, svg .hit:focus-visible { fill: var(--grid); }
+  svg .cnt { text-anchor: middle; font-weight: 500; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
+  svg .tk { text-anchor: middle; fill: var(--muted); }
+  .leg { display: flex; flex-wrap: wrap; gap: .3rem 1rem; color: var(--muted); font-size: .82rem; }
+  .leg i { display: inline-block; vertical-align: -2px; margin-right: .3rem; }
+  .leg .sw { width: .9rem; height: .75rem; border-radius: 2px; }
+  .leg .sp { background: var(--primary); }
+  .leg .sf { background: color-mix(in srgb, var(--primary) 28%, var(--surface)); border: 1px solid var(--primary); box-sizing: border-box; }
+  .leg .ln { width: 1.1rem; border-top: 2px solid var(--fg); height: 0; vertical-align: 3px; }
+  .leg .ln.d { border-top-style: dashed; }
+  .info { margin: 0; min-height: 1.3em; font-size: .92rem; color: var(--muted); }
+
+  /* the distribution drawn over the histogram */
+  svg .nc { fill: none; stroke: var(--fg); stroke-width: 2.2; stroke-linejoin: round; }
+  svg .ncb { fill: none; stroke: var(--bg); stroke-width: 5.5; stroke-linejoin: round; opacity: .8; }
+  .leg .ln.c { border-top-width: 3px; border-radius: 2px; }
+
+  /* Which distribution fits? */
+  .fitbtn { align-self: flex-start; min-height: 2.5rem; padding: 0 1rem; border: 1px solid var(--border); border-radius: var(--leaf-xs); background: transparent; color: var(--primary); }
+  .fitbtn[aria-expanded="true"] { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-weight: 500; }
+  .fit { border: 1px solid var(--border); border-radius: var(--leaf-s); padding: .7rem .7rem .8rem; display: flex; flex-direction: column; gap: .6rem; }
+  .fit .fv { margin: 0; color: var(--muted); font-size: .88rem; }
+  .fit .fv.weak { color: var(--fg); font-weight: 500; }
+  .fchips { display: flex; flex-direction: column; gap: .35rem; }
+  .fc { display: flex; align-items: center; justify-content: space-between; gap: .8rem; width: 100%; min-height: 2.6rem; padding: .3rem .7rem; border: 1px solid var(--border); border-radius: var(--leaf-xs); background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .fc[aria-pressed="true"] { border-color: var(--primary); border-width: 2px; padding: calc(.3rem - 1px) calc(.7rem - 1px); background: var(--pv); }
+  .fc .fl { font-size: .82rem; color: var(--muted); white-space: nowrap; }
+  .fc .fl.b { color: var(--primary); font-weight: 600; }
+  .fc .fl.c { color: var(--fg); }
+  .fdesc h3 { margin: 0 0 .15rem; font-size: 1.15rem; font-weight: 500; }
+  .fdesc .fq { margin: 0 0 .4rem; font-size: .85rem; color: var(--muted); }
+  .fdesc p { margin: 0; line-height: 1.5; }
+  .fdesc .fq + p { font-size: 1.02rem; }
+
+  .optd .opts { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; padding-top: .5rem; }
+  .opts label { color: var(--muted); font-size: .9rem; display: inline-flex; align-items: center; gap: .4rem; }
+
+  details > summary { cursor: pointer; color: var(--primary); padding: .2rem 0; }
+  details ul { margin: .3rem 0 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: .35rem; }
+  .read ul { list-style: none; padding: 0; gap: .5rem; }
+  .read li { font-size: 1.1rem; }
+  .read small { color: var(--muted); font-size: .8rem; margin-left: .4rem; }
+  .notes { color: var(--muted); font-size: .88rem; }
+  .priv { margin: 0; color: var(--muted); font-size: .8rem; }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <a href="index.html">← Toolbox</a>
+    <span class="status">Grade statistics</span>
+    <div class="themebar" id="themebar"></div>
+  </div>
+
+  <main class="st">
+    <div class="head">
+      <h1>Grade statistics</h1>
+    </div>
+
+    <textarea id="inp" spellcheck="false" autocomplete="off" aria-label="Grades"
+      placeholder="Paste the grades here, one per line&#10;(6.5 · 7 · 5.75 …)&#10;&#10;or a table: names + one column per test"></textarea>
+
+    <div class="bar">
+      <button type="button" id="file">Load file</button>
+      <input type="file" id="f" hidden accept=".xlsx,.xlsm,.ods,.csv,.tsv,.txt">
+      <button type="button" id="ex">Example</button>
+      <button type="button" id="clear">Clear</button>
+      <span class="grow"></span>
+      <span class="count" id="count" aria-live="polite"></span>
+    </div>
+
+    <div class="chips" id="tests" role="group" aria-label="Test" hidden></div>
+
+    <div class="cards" aria-live="polite">
+      <div class="card"><span class="k">Mean</span><span class="x" id="c-mean">—</span><span class="s">average</span></div>
+      <div class="card"><span class="k">Median</span><span class="x" id="c-med">—</span><span class="s">middle value</span></div>
+      <div class="card"><span class="k">Mode</span><span class="x" id="c-mode">—</span><span class="s" id="s-mode">most frequent</span></div>
+      <div class="card"><span class="k">Passing</span><span class="x" id="c-pass">—</span><span class="s" id="s-pass">grades ≥ 6</span></div>
+    </div>
+
+    <figure id="plot" hidden>
+      <div id="hist"></div>
+      <div class="leg" id="leg"></div>
+      <p class="info" id="info" aria-live="polite"></p>
+      <button type="button" class="fitbtn" id="fitbtn" aria-expanded="false" aria-controls="fit">Which distribution fits?</button>
+      <div class="fit" id="fit" hidden>
+        <p class="fv" id="fitnote"></p>
+        <div class="fchips" id="fchips" role="group" aria-label="Distributions"></div>
+        <div class="fdesc" id="fdesc" aria-live="polite"></div>
+      </div>
+    </figure>
+
+    <details class="optd">
+      <summary>Options</summary>
+      <div class="opts">
+        <label>Pass mark <input class="num" id="pass" inputmode="decimal" value="6"></label>
+        <label>Bars <select id="bin"><option value="0.5">½</option><option value="1">1</option></select></label>
+      </div>
+    </details>
+
+    <details class="read" id="read">
+      <summary>Reading</summary>
+      <ul id="lines"></ul>
+    </details>
+
+    <details class="notes">
+      <summary>How it is computed</summary>
+      <ul>
+        <li>σ divides by n (the class is the whole group). Skewness g₁ = m₃ / σ³: below −0.5 the reading says skewed left, above +0.5 skewed right.</li>
+        <li>Outliers: beyond Q1 − 1.5·IQR or Q3 + 1.5·IQR (quartiles by the inclusive method, as Excel QUARTILE.INC).</li>
+        <li>Each bar is centred on its grade (½-grade bars by default): the bar of 6 covers 5¾ to 6¼, so 6− and 6+ count in 6, and 6.5 has its own bar. With whole-grade bars a half goes up.</li>
+        <li>Mode: the exact grade that repeats most; none if all are different.</li>
+        <li>With 20–30 grades a second peak can be chance: the reading says “two groups”, not a proof.</li>
+        <li>Which distribution fits?: seven shapes are fitted to the grades, in cells of a quarter of a grade, and ranked by AICc, a score that rewards a good match and charges for every parameter. Best fit = lowest score; close = within 2 points of it (the grades cannot tell them apart); possible = within 6; poor = beyond. If even the best is far from the grades (Kolmogorov distance above 1.36/√n) the panel says that none fits well.</li>
+        <li>The shapes: normal; uniform on the range of the grades; triangular; skewed left and right (skew-normal, the mean and spread of the grades kept); U-shaped (beta with both shapes below 1); two groups (two normals fitted by EM, counted only if each group is at least 15% and the centres are 1.5 grades apart).</li>
+        <li>The curve is drawn as n × bar width × density, to be read against the bar heights. With bars centred on the grades, whole-grade bars hold a little more than half-grade bars.</li>
+      </ul>
+    </details>
+
+    <p class="priv">Everything stays in your browser (saved on this device only).</p>
+  </main>
+
+<script type="module">
+import { toRows, table, series, stats, histCenter, reading, num } from "./stats-engine.js";
+import { fitAll } from "./stats-fit.js";
+import { readFile } from "./classkit-import.js";
+
+const $ = (id) => document.getElementById(id);
+const KEY = "stats-v2";
+const st = { text: "", pass: 6, bin: 0.5, fit: false };
+let tb = null, sel = 0, bsel = -1, items = [], hh = null, exLabel = "", exIndex = 0, fitRes = null, fitSig = "", pick = "";
+try { const old = JSON.parse(localStorage.getItem("stats-v1")); if (old) { delete old.bin; Object.assign(st, old); } } catch (e) {}   // v1 had whole-grade bars from the edge: keep the text, drop the bar width
+try { Object.assign(st, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+["pro", "dec", "curve", "bands", "how"].forEach((k) => delete st[k]);          // keys of the removed Pro level
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const ft = (x) => String(+x.toFixed(3));
+const fd = (x) => (Number.isFinite(x) ? x.toFixed(2) : "—");
+
+/* ---------- examples (the Example button goes through them) ---------- */
+const rep = (pairs) => pairs.flatMap(([v, k]) => Array(k).fill(v));
+const col = (a) => a.join("\n");
+const NAMES = ["Anna", "Luca", "Marta", "Sara", "Paolo", "Giulia", "Marco", "Elena", "Davide", "Chiara", "Luigi", "Irene"];
+const EX = [
+  ["roughly symmetric", col(rep([[4, 1], [5, 3], [5.5, 2], [6, 4], [6.5, 3], [7, 4], [7.5, 3], [8, 2], [9, 1]]))],
+  ["mostly high grades", col(rep([[2, 1], [3.5, 1], [5, 2], [6, 2], [7, 3], [7.5, 3], [8, 5], [8.5, 5], [9, 4], [9.5, 3], [10, 1]]))],
+  ["mostly low grades", col(rep([[10, 1], [8.5, 1], [8, 1], [7, 2], [6, 4], [5.5, 4], [5, 6], [4.5, 3], [4, 2], [3, 1]]))],
+  ["two groups", col(rep([[4, 3], [4.5, 4], [5, 5], [5.5, 3], [6, 1], [7.5, 2], [8, 4], [8.5, 5], [9, 3]]))],
+  ["flat: all levels alike", col(rep([[3, 3], [4, 3], [5, 3], [6, 3], [7, 3], [8, 3], [9, 3]]))],
+  ["extremes: all or nothing", col(rep([[1, 3], [1.5, 2], [2, 3], [3, 1], [5, 1], [7, 1], [8, 1], [9, 3], [9.5, 3], [10, 4]]))],
+  ["three tests with names", "Name\tTest 1\tTest 2\tTest 3\n" + NAMES.map((n, i) => `${n}\t${[6, 7.5, 5, 8, 6.5, 9, 4.5, 7, 6, 8.5, 5.5, 7][i]}\t${[6.5, 7, 5.5, 8.5, 6, 9, 5, 7.5, 6.5, 8, 6, 7][i]}\t${[7, 7.5, 6, 8, 6.5, 9.5, 5.5, 7, 7, 8.5, 6.5, 7.5][i]}`).join("\n")],
+];
+
+/* ---------- drawing ---------- */
+const W = 360, L = 8, R = 8, PW = W - L - R;
+/* grade as written on the register: 6, 6½. Halves are small so the whole grades stand out. */
+const lab = (v) => (Number.isInteger(v) ? String(v) : `${Math.floor(v) || ""}½`);
+const ticks = (from, X, y0, ylab, step = 1) => {
+  let s = `<line class="axis" x1="${L}" x2="${W - R}" y1="${y0}" y2="${y0}"/>`;
+  for (let v = from; v <= 10 + 1e-9; v += step) {
+    const half = !Number.isInteger(v);
+    s += `<line class="tick${half ? " tkh" : ""}" x1="${X(v)}" x2="${X(v)}" y1="${y0}" y2="${y0 + (half ? 3 : 5)}"/><text class="tk${half ? " tkh" : ""}" x="${X(v)}" y="${ylab}">${lab(v)}</text>`;
+  }
+  return s;
+};
+function drawHist(s, model) {
+  hh = histCenter(items, st.bin, 1);
+  const lo = hh.lo, w = hh.w, H = 204, T = 34, B = 26, PH = H - T - B;
+  const X = (v) => L + ((v - (lo - w / 2)) / (10 - lo + w)) * PW;          // bars are centred on the grades, so the scale starts half a bar earlier
+  const top = Math.max(1, ...hh.bins.map((b) => b.count));
+  const curve = [];                                                        // the chosen distribution, as expected grades per bar
+  if (model) for (let x = lo - w / 2; x <= 10 + w / 2 + 1e-9; x += 0.05) curve.push([x, (s.n * w * model.fam.pdf(x)) / model.mass]);
+  const mc = Math.max(top, Math.min(1.6 * top, Math.max(0, ...curve.map((c) => c[1]))));   // a spike at an end must not squash the bars
+  const first = hh.bins.find((b) => b.c + 1e-9 >= st.pass);                // first bar that counts as a pass
+  let o = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Histogram of the grades">`;
+  hh.bins.forEach((b, i) => {
+    const x = X(b.a) + 1, bw = X(b.b) - X(b.a) - 2, h = (PH * b.count) / mc, y = T + PH - h;
+    if (b.count) o += `<rect class="bar ${b.c + 1e-9 >= st.pass ? "bp" : "bf"}${i === bsel ? " sel" : ""}" x="${x}" y="${y}" width="${bw}" height="${h}" rx="2"/>`;
+  });
+  o += ticks(lo, X, T + PH, T + PH + 17, w);
+  if (first && first.c > lo) o += `<line class="pm" x1="${X(first.a)}" x2="${X(first.a)}" y1="${T}" y2="${T + PH}"/>`;
+  if (curve.length) {
+    const d = curve.map(([x, y], i) => `${i ? "L" : "M"}${X(x).toFixed(1)} ${(T + PH - (PH * Math.min(y, mc)) / mc).toFixed(1)}`).join("");
+    o += `<path class="ncb" d="${d}"/><path class="nc" d="${d}"/>`;
+  }
+  const mx = X(Math.min(10, Math.max(lo, s.mean))), dx = X(Math.min(10, Math.max(lo, s.median)));
+  o += `<line class="ml" x1="${mx}" x2="${mx}" y1="${T - 14}" y2="${T + PH}"/><line class="md" x1="${dx}" x2="${dx}" y1="${T - 14}" y2="${T + PH}"/>`;
+  const near = Math.abs(mx - dx) < 56, meanLeft = mx <= dx;
+  const tl = (x, t, anchor) => `<text x="${x}" y="${T - 20}" text-anchor="${anchor}">${t}</text>`;
+  o += near ? tl(mx + (meanLeft ? -4 : 4), "mean", meanLeft ? "end" : "start") + tl(dx + (meanLeft ? 4 : -4), "median", meanLeft ? "start" : "end")
+            : tl(mx, "mean", "middle") + tl(dx, "median", "middle");
+  hh.bins.forEach((b) => {
+    const h = (PH * b.count) / mc;
+    if (b.count) o += `<text class="cnt" x="${X(b.c)}" y="${T + PH - h - 4}">${b.count}</text>`;
+  });
+  hh.bins.forEach((b, i) => {
+    o += `<rect class="hit" data-i="${i}" tabindex="0" role="button" aria-label="Grades around ${lab(b.c)}: ${b.count}" x="${X(b.a)}" y="${T}" width="${X(b.b) - X(b.a)}" height="${PH}"/>`;
+  });
+  $("hist").innerHTML = o + "</svg>";
+  $("leg").innerHTML = `<span><i class="sw sp"></i>≥ ${ft(st.pass)}</span><span><i class="sw sf"></i>below</span><span><i class="ln"></i>mean</span><span><i class="ln d"></i>median</span>`
+    + (model ? `<span><i class="ln c"></i>${esc(model.name)}</span>` : "");
+  return { X, lo };
+}
+/* Which distribution fits? Fits all the shapes to the grades and fills the panel; returns the chosen one for the histogram. */
+const LABEL = { "best fit": "★ best fit", close: "close", possible: "possible", poor: "poor" };
+const LCLS = { "best fit": "b", close: "c", possible: "", poor: "" };
+const SAYS = { "best fit": "Best fit for your grades", close: "Close to the best fit: your grades cannot tell them apart", possible: "Possible, but not the best fit", poor: "Poor fit for your grades" };
+function fitModel() {
+  $("fitbtn").setAttribute("aria-expanded", String(st.fit));
+  $("fit").hidden = !st.fit;
+  if (!st.fit) return null;
+  const vals = items.map((x) => x.v), sig = vals.join(",");
+  fitRes = fitAll(vals);
+  if (sig !== fitSig) { fitSig = sig; pick = fitRes.best || ""; }          // new grades: start again from the best fit
+  const note = $("fitnote"), chips = $("fchips"), desc = $("fdesc");
+  if (!fitRes.models.length) { note.textContent = fitRes.reason; note.className = "fv"; chips.innerHTML = ""; desc.innerHTML = ""; return null; }
+  if (!fitRes.models.some((m) => m.key === pick)) pick = fitRes.best;
+  note.className = "fv" + (fitRes.weak ? " weak" : "");
+  note.textContent = (fitRes.weak ? fitRes.reason + " " : "Tap a name to draw it on the histogram. ") + (fitRes.n < 30 ? `${fitRes.n} grades: a rough guide only.` : "");
+  chips.innerHTML = fitRes.models.map((m) => `<button type="button" class="fc" data-k="${m.key}" aria-pressed="${m.key === pick}"><span>${esc(m.name)}</span><span class="fl ${LCLS[m.label]}">${LABEL[m.label]}</span></button>`).join("");
+  const m = fitRes.models.find((x) => x.key === pick);
+  desc.innerHTML = `<h3>${esc(m.name)}</h3><p class="fq">${esc(SAYS[m.label])}</p><p>${esc(m.text)}</p>`;
+  return m;
+}
+
+/* ---------- main update ---------- */
+function update(keepBar = false) {
+  tb = table(toRows($("inp").value));
+  const chips = $("tests");
+  if (sel < -1 || sel >= tb.tests.length || (sel === -1 && tb.tests.length < 2)) sel = 0;
+  chips.hidden = tb.tests.length < 2;
+  if (tb.tests.length >= 2) {
+    chips.innerHTML = tb.tests.map((t, i) => `<button type="button" data-i="${i}" aria-pressed="${i === sel}">${esc(t.name)}</button>`).join("") +
+      `<button type="button" data-i="-1" aria-pressed="${sel === -1}" title="Average of each student over all the tests">Average</button>`;
+  }
+  items = tb.tests.length ? series(tb, sel) : [];
+  if (!keepBar) bsel = -1;
+  const s = items.length ? stats(items.map((x) => x.v), st.pass) : null;
+
+  const cnt = $("count");
+  cnt.classList.remove("err");
+  cnt.textContent = !s ? (exLabel ? "" : "") : `${s.n} grade${s.n === 1 ? "" : "s"}${tb.ignored ? ` · ${tb.ignored} ignored` : ""}${exLabel ? ` · example: ${exLabel}` : ""}`;
+  if (!s && $("inp").value.trim()) { cnt.textContent = "No grades found"; }
+
+  $("plot").hidden = !s; $("read").hidden = !s;
+  const sm = (el, t) => { el.textContent = t; el.classList.toggle("sm", t.length > 6); };
+  if (!s) {
+    ["c-mean", "c-med", "c-mode", "c-pass"].forEach((id) => sm($(id), "—"));
+    $("s-mode").textContent = "most frequent"; $("s-pass").textContent = `grades ≥ ${ft(st.pass)}`;
+    $("fit").hidden = true;
+    return;
+  }
+  sm($("c-mean"), fd(s.mean));
+  sm($("c-med"), ft(s.median));
+  sm($("c-mode"), !s.modes.length ? "none" : s.modes.length <= 3 ? s.modes.map(ft).join(" · ") : "several");
+  $("s-mode").textContent = !s.modes.length ? "all different" : s.modes.length > 1 ? `each ${s.modeFreq} times` : `${s.modeFreq} times`;
+  sm($("c-pass"), `${Math.round(s.passPct)}%`);
+  $("s-pass").textContent = `${s.passing} of ${s.n} ≥ ${ft(st.pass)}`;
+
+  const model = fitModel();
+  drawHist(s, model);
+  showBar();
+
+  $("lines").innerHTML = reading(s, items.map((x) => x.v), st.pass).map((l) => `<li>${esc(l.text)}${l.term ? `<small>${esc(l.term)}</small>` : ""}</li>`).join("");
+
+}
+function showBar() {
+  const info = $("info");
+  if (bsel < 0 || !hh || !hh.bins[bsel]) { info.textContent = "Tap a bar to see who is in it."; if (!items.some((x) => x.name)) info.textContent = "Tap a bar to see its grades."; return; }
+  const b = hh.bins[bsel];
+  const head = hh.w === 0.5 ? `Around ${lab(b.c)} (${ft(b.a)}–${ft(b.b)})` : `Around ${lab(b.c)}`;
+  if (!b.count) { info.textContent = `${head}: no grades`; return; }
+  const list = b.items.slice().sort((x, y) => x.v - y.v).map((x) => (x.name ? `${x.name} ${ft(x.v)}` : ft(x.v))).join(", ");
+  info.textContent = `${head} · ${b.count}: ${list}`;
+}
+
+/* ---------- events ---------- */
+$("inp").addEventListener("input", () => { exLabel = ""; st.text = $("inp").value; save(); update(); });
+$("hist").addEventListener("click", (e) => {
+  const r = e.target.closest(".hit"); if (!r) return;
+  const i = +r.dataset.i; bsel = bsel === i ? -1 : i; update(true);
+});
+$("hist").addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  const r = e.target.closest(".hit"); if (!r) return;
+  e.preventDefault(); const i = +r.dataset.i; bsel = bsel === i ? -1 : i; update(true);
+  const again = $("hist").querySelector(`.hit[data-i="${i}"]`); if (again) again.focus();
+});
+$("tests").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { sel = +b.dataset.i; update(); } });
+$("fitbtn").onclick = () => { st.fit = !st.fit; save(); update(true); };
+$("fchips").addEventListener("click", (e) => { const b = e.target.closest(".fc"); if (b) { pick = b.dataset.k; update(true); } });
+$("pass").addEventListener("change", () => {
+  const v = num($("pass").value);
+  st.pass = v === null ? 6 : Math.min(10, Math.max(0, v));
+  $("pass").value = ft(st.pass); save(); update(true);
+});
+$("bin").onchange = () => { st.bin = +$("bin").value; bsel = -1; save(); update(); };
+$("clear").onclick = () => { $("inp").value = ""; st.text = ""; exLabel = ""; save(); update(); $("inp").focus(); };
+$("ex").onclick = () => {
+  const [label, text] = EX[exIndex++ % EX.length];
+  $("inp").value = text; st.text = text; sel = 0; exLabel = label; save(); update();
+};
+$("file").onclick = () => $("f").click();
+$("f").onchange = async () => {
+  const f = $("f").files[0]; if (!f) return;
+  try {
+    const rows = await readFile(f);
+    $("inp").value = rows.map((r) => r.join("\t")).join("\n"); st.text = $("inp").value; exLabel = ""; save(); update();
+  } catch (err) {
+    const c = $("count"); c.textContent = err.message; c.classList.add("err");
+  }
+  $("f").value = "";
+};
+
+/* ---------- start ---------- */
+$("inp").value = st.text || "";
+$("pass").value = ft(st.pass); $("bin").value = String(st.bin);
+update();
+</script>
+</body>
+</html>

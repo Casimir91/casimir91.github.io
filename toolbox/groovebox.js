@@ -187,6 +187,9 @@ const BASS_SOUNDS = {
   'Warm': { wave: 'sine', octave: 2, cutoff: 600, reso: 0, sustain: 95, decay: 900, drive: 10, up: 12, up3: 5, gain: 0.9 }, // quiet but it fills: soft, long, almost no upper partials
   'Custom': { wave: 'custom', octave: 2, cutoff: 1500, reso: 0, sustain: 85, decay: 700, drive: 15, up: 20, up3: 10, gain: 0.8 },
   'Round': { wave: 'sine', octave: 2, cutoff: 1000, reso: 0, sustain: 75, decay: 900, drive: 45, up: 32, up3: 28, gain: 0.78 },
+  // techno: a distorted low sine that fills the gap between two kicks (rumble), and a resonant saw that opens and closes fast (acid)
+  'Rumble': { wave: 'sine', octave: 2, cutoff: 520, reso: 0, sustain: 55, decay: 260, drive: 70, up: 28, up3: 18, gain: 0.85 },
+  'Acid': { wave: 'sawtooth', octave: 2, cutoff: 850, reso: 9, sustain: 25, decay: 170, drive: 35, up: 0, up3: 0, gain: 0.85 },
 };
 const NOTE_LENS = [[1, '1/16'], [2, '1/8'], [4, '1/4'], [8, '1/2'], [16, '1 bar']];
 
@@ -685,6 +688,11 @@ function padClip(id, name, rows, extra = {}, fill = false) {
   const last = fill ? { ...rows, snare: (rows.snare || '0000000000000000').slice(0, 12) + '1313', kick: (rows.kick || '0000000000000000').slice(0, 15) + '0' } : rows;
   return { id, name, slot: SLOT_OF[TRACKS.findIndex((t) => rows[t.id])], bars: [bar(rows), bar(rows), bar(rows), bar(last)], ...extra };
 }
+/** Like padClip, but each of the 4 bars has its own rows (`list` = 4 objects like `rows`): a build-up, a fill, a break. `snd` = sounds of the loop by track id (see clipExtras). */
+function padClipBars(id, name, list, extra = {}) {
+  const bar = (r) => TRACKS.map((tr) => (r[tr.id] ? R16(r[tr.id]) : null));
+  return { id, name, slot: 'drums', bars: list.map(bar), ...extra };
+}
 function bassClipN(id, name, lists, sound) { // a bass loop that changes every bar (a walking line)
   return { id, name, slot: 'bass', sound, bars: Array.from({ length: 4 }, (_, i) => bassFrom(lists[i % lists.length])) }; // fewer than 4 variations: they repeat
 }
@@ -723,6 +731,28 @@ const CLIPS = {
     padClip('d-bossa', 'Bossa nova', { kick: '1000001010000010', cow: '1001001000101000', hat: '1010101010101010' }, { bpm: 128, swing: 0 }, false),
     padClip('d-afrohouse', 'Afro house', { kick: '1000100010001000', ohat: '0010001000100010', hat: '0101010101010101', cow: '0010010010010010' }, { bpm: 122, swing: 8 }, false),
     padClip('d-steppers', 'Reggae steppers', { kick: '1000100010001000', snare: '0000000010000000', hat: '0010001000100010' }, { bpm: 80, swing: 20 }, true),
+    // ---- techno: each loop brings its own kick (and a few other sounds) with it: see clipExtras
+    ...(() => {
+      const kick = (o) => ({ kick: o }); // short names for the sound sets
+      const D = { kick: '1000100010001000', clap: '0000100000001000', ohat: '0010001000100010' };
+      const detroit = { ...D, hat: '2121212121212121', cow: '0000001000000100' };
+      const berlin = { ...D, hat: '0101010101010101', clap: '0000100000001000' };
+      const indus = { kick: '1000100110001001', snare: '0000100000001000', hat: '0101010101010101', cow: '0010000010010000' };
+      const hard = { ...D, hat: '1212121212121212', clap: '0000100000001000' };
+      const gallop = { kick: '1001100110011001', clap: '0000100000001000', ohat: '0010001000100010', hat: '1212121212121212' };
+      return [
+        padClipBars('d-detroit', 'Techno · Detroit', [detroit, detroit, detroit, { ...detroit, clap: '0000100000001010', cow: '0000001000100100' }],
+          { bpm: 126, swing: 6, snd: { ...kick({ f0: 170, f1: 50, sweep: 50, decay: 330, drive: 50, sub: 45, click: 28 }), ohat: { decay: 220 } } }),
+        padClipBars('d-berlin', 'Techno · Peak-time', [berlin, berlin, berlin, { ...berlin, clap: '0000100000001313', hat: '0101010101011111' }],
+          { bpm: 132, swing: 0, snd: { ...kick({ f0: 200, f1: 46, sweep: 60, decay: 420, drive: 70, sub: 55, click: 30 }), ohat: { decay: 160 }, hat: { hp: 8500 } } }),
+        padClipBars('d-industrial', 'Techno · Industrial', [indus, indus, { ...indus, kick: '1000100110001010' }, { ...indus, snare: '0000100000001313', kick: '1000100110001000' }],
+          { bpm: 140, swing: 0, snd: { ...kick({ f0: 260, f1: 55, sweep: 35, decay: 260, drive: 85, sub: 30, click: 45 }), snare: { tone: 260, noise: 85, decay: 120 }, cow: { pitch: 720, decay: 90 } } }),
+        padClipBars('d-hard150', 'Hard techno', [hard, hard, hard, { ...hard, kick: '1000100010101111', clap: '0000100000001313' }],
+          { bpm: 150, swing: 0, snd: { ...kick({ f0: 300, f1: 50, sweep: 30, decay: 340, drive: 95, sub: 50, click: 40 }), ohat: { decay: 140 }, clap: { fc: 1700, decay: 180 } } }),
+        padClipBars('d-gallop160', 'Hard techno · gallop', [gallop, gallop, gallop, { ...gallop, kick: '1001100110011111', clap: '0000100000001313' }],
+          { bpm: 160, swing: 0, snd: { ...kick({ f0: 340, f1: 56, sweep: 28, decay: 260, drive: 100, sub: 35, click: 55 }), ohat: { decay: 120 }, clap: { fc: 1900, decay: 150 } } }),
+      ];
+    })(),
   ],
   bass: [
     bassClipN('b-jazzwalk', 'Jazz walking', [[[0, 0, 4], [4, 2, 4], [8, 4, 4], [12, 3, 4]], [[0, 4, 4], [4, 3, 4], [8, 2, 4], [12, 1, 4]], [[0, 0, 4], [4, 1, 4], [8, 2, 4], [12, 4, 4]], [[0, 3, 4], [4, 2, 4], [8, 1, 4], [12, 4, 4]]], 'Soft'),
@@ -739,6 +769,9 @@ const CLIPS = {
     bassClipN('b-soulline', 'Soul line', [[[0, 0, 4], [4, 2, 2], [6, 3, 2], [8, 4, 3], [11, 3, 1], [12, 2, 2], [14, 0, 2]], [[0, 0, 4], [4, 2, 2], [6, 0, 2], [8, 3, 3], [11, 2, 1], [12, 0, 4]]], 'Sub+'),
     bassClipN('b-warm', 'Warm long notes', [[[0, 0, 12], [12, 4, 3]], [[0, 0, 16]], [[0, 0, 8], [8, 4, 8]], [[0, 0, 12], [12, 2, 4]]], 'Warm'),
     bassClip('b-neosoul', 'Neo-soul', [[0, 0, 3], [3, 0, 1], [6, 2, 2], [10, 0, 2], [12, 3, 3]], 'Soft'),
+    bassClip('b-rumble', 'Techno rumble', [[2, 0, 2], [6, 0, 2], [10, 0, 2], [14, 0, 2]], 'Rumble'), // on the off-beat, between the kicks
+    bassClipN('b-acid', 'Acid line', [[[0, 0, 1], [1, 0, 1], [3, 2, 1], [4, 0, 1], [6, 3, 1], [7, 0, 1], [8, 0, 1], [10, 4, 1], [11, 3, 1], [12, 0, 1], [14, 2, 1], [15, 3, 1]],
+      [[0, 0, 1], [2, 0, 1], [3, 2, 1], [4, 0, 1], [6, 3, 1], [7, 4, 1], [8, 0, 1], [9, 0, 1], [11, 2, 1], [12, 0, 1], [14, 4, 1], [15, 3, 1]]], 'Acid'),
   ],
   guitar: [
     padClip('g-scratch', 'Funk scratch', { chank: '0101101001011010' }),
@@ -803,7 +836,17 @@ function retarget(c, trackId, slot) { // the clip was written for the 'arp' row:
   for (const c of all) { const g = KGRP[c.id]; if (g === 'Chords') { retarget(c, 'kchord', 'kchords'); CLIPS.kchords.push(c); } else if (g === 'Low') { retarget(c, 'klow', 'klow'); CLIPS.klow.push(c); } else CLIPS.keys.push(c); }
   CLIPS.kchords.sort((a, b) => ord.indexOf(a.id) - ord.indexOf(b.id)); CLIPS.klow.sort((a, b) => ord.indexOf(a.id) - ord.indexOf(b.id));
 }
-const grpHead = () => '';
+const DGRP = [ // the drum loops by genre: the list shows a heading where the genre changes
+  ['House & Disco', ['d-house', 'd-deep130', 'd-afrohouse', 'd-disco']],
+  ['Techno', ['d-detroit', 'd-techno', 'd-berlin', 'd-industrial', 'd-hard150', 'd-gallop160', 'd-trance']],
+  ['Hip-hop & Trap', ['d-hiphop', 'd-trap', 'd-drill', 'd-lofi', 'd-break92', 'd-lazy95']],
+  ['Breaks & Bass', ['d-break', 'd-dnb', 'd-jungle', 'd-dub', 'd-garage']],
+  ['Funk, Soul & Rock', ['d-funk', 'd-cosmic', 'd-soul', 'd-motown', 'd-rock']],
+  ['World & Jazz', ['d-dembow', 'd-afro', 'd-clave', 'd-bossa', 'd-jazz', 'd-brush', 'd-reggae', 'd-steppers']],
+];
+const GRP_OF = Object.fromEntries(DGRP.flatMap(([g, ids]) => ids.map((i) => [i, g])));
+{ const ord = DGRP.flatMap(([, ids]) => ids), at = (c) => (ord.includes(c.id) ? ord.indexOf(c.id) : 999); CLIPS.drums.sort((a, b) => at(a) - at(b)); }
+const grpHead = (k, c, i, fn) => { if (k !== 'drums') return ''; const g = GRP_OF[c.id], prev = CLIPS.drums[i - 1]; return g && (!prev || GRP_OF[prev.id] !== g) ? fn(g) : ''; };
 const CLIP_BY_ID = Object.fromEntries(Object.values(CLIPS).flat().map((c) => [c.id, c]));
 /** SL[slot].cur = what plays now ('mine' = your own step pattern, null = silent); .next = queued for the next bar line (undefined = no change). */
 const SL = Object.fromEntries(SLOTS.map(([k]) => [k, { cur: null, next: undefined }]));
@@ -831,6 +874,13 @@ const SLOT_TRACK = { keys: 'arp', kchords: 'kchord', klow: 'klow' };
 function clipExtras(slot, id) { // what a clip changes besides the notes
   const c = CLIP_BY_ID[id]; if (!c) return;
   if (slot === 'bass' && c.sound) Object.assign(S.params.bass, BASS_SOUNDS[c.sound]);
+  if (slot === 'drums') { // a drum clip can bring its own sounds (a techno kick: harder, with more drive); the other drum clips give the normal ones back
+    for (const sid of ['kick', 'snare', 'hat', 'ohat', 'clap', 'cow']) {
+      const p = S.params[sid], o = c.snd && c.snd[sid], fresh = () => Object.fromEntries(SOUNDS.find((x) => x.id === sid).params.map((q) => [q.k, q.def]));
+      if (o) Object.assign(p, fresh(), o, { fromClip: true });
+      else if (p.fromClip) { Object.assign(p, fresh()); delete p.fromClip; }
+    }
+  }
   if (slot === 'guitar') { // a guitar clip with a sound (wah chord) sets the chord voice; the others give the normal chord back
     const pc = S.params.chord;
     if (c.sound) Object.assign(pc, c.sound, { fromClip: true });

@@ -117,6 +117,12 @@ input[type=range]{width:100%}
 .one .cell .t b{font-size:19px;font-weight:500;display:block}
 .one .cell .n{font-size:14px;display:block}
 #bWb.on{border-color:var(--fg);font-weight:500}
+#bRgb.on{border-color:var(--fg);font-weight:500}
+.rgb{display:grid;gap:4px;margin-top:10px}
+.rr{display:grid;grid-template-columns:14px minmax(0,1fr) 30px;gap:10px;align-items:center;min-height:30px}
+.rr b{font-weight:500;font-size:13px;color:var(--mut)}
+.rr output{text-align:right;font-size:13px}
+.rgb[hidden]{display:none}
 .ico{width:46px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center}
 .vb{display:inline-flex;align-items:center;gap:7px}
 .chips{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:14px 0 0;align-items:start}
@@ -158,7 +164,13 @@ input[type=range]{width:100%}
 <button id="bPhoto" class="ico" aria-label="Foto" title="Foto"><svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M15 12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h1.172a3 3 0 0 0 2.12-.879l.83-.828A1 1 0 0 1 6.827 3h2.344a1 1 0 0 1 .707.293l.828.828A3 3 0 0 0 12.828 5H14a1 1 0 0 1 1 1v6zM2 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1.172a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 9.172 2H6.828a2 2 0 0 0-1.414.586l-.828.828A2 2 0 0 1 3.172 4H2z"/><path d="M8 11a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5zm0 1a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 6.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0z"/></svg></button>
 <button id="bWb">Punto bianco</button>
 <input type="text" id="hx" placeholder="#3fa34d" maxlength="7" aria-label="Codice hex" class="mono">
+<button id="bRgb" aria-expanded="false" aria-controls="rgbPanel" title="Cerca un colore con tre cursori">RGB</button>
 <button id="ip" class="ib" aria-label="Come si usa" aria-expanded="false">i</button>
+</div>
+<div id="rgbPanel" class="rgb" hidden>
+<label class="rr"><b>R</b><input type="range" id="sR" min="0" max="255" step="1" value="128" aria-label="Rosso" style="accent-color:#e5484d"><output id="oR" class="mono">128</output></label>
+<label class="rr"><b>G</b><input type="range" id="sG" min="0" max="255" step="1" value="128" aria-label="Verde" style="accent-color:#2b9a66"><output id="oG" class="mono">128</output></label>
+<label class="rr"><b>B</b><input type="range" id="sB" min="0" max="255" step="1" value="128" aria-label="Blu" style="accent-color:#3e63dd"><output id="oB" class="mono">128</output></label>
 </div>
 <input type="file" id="f" accept="image/*" style="display:none">
 <div id="photoInfo" class="note" hidden><div>Foto: tocca un punto per misurarne il colore. La fotocamera e la luce ambiente alterano i colori: se nella foto c'è un foglio bianco o grigio, premi Punto bianco e toccalo, poi misura. Le misure si correggono da sole.</div><div style="margin-top:6px">La foto resta sul tuo dispositivo: viene usata solo per misurare il colore, non viene caricata né salvata.</div></div>
@@ -310,6 +322,7 @@ function renderAll(){
 function setUser(hex,fromPhoto){
  hex=hex.toLowerCase();var lab=hex2lab(hex);
  S.user={hex:hex,lab:lab};
+ syncRgb(hex);
  var C=Math.hypot(lab[1],lab[2]),H=Math.atan2(lab[2],lab[1])*180/Math.PI;if(H<0)H+=360;
  var msg="";
  if(C<0.02)msg="Colore quasi neutro (croma "+C.toFixed(3)+"): la tinta non è significativa.";
@@ -323,6 +336,19 @@ function setUser(hex,fromPhoto){
 $("H").addEventListener("input",function(){S.H=+this.value;renderAll();});
 $("c1").onclick=function(){S.cat="css";$("c1").className="on";$("c2").className="";renderAll();};
 $("c2").onclick=function(){S.cat="xk";$("c2").className="on";$("c1").className="";renderAll();};
+function syncRgb(hex){[0,2,4].forEach(function(i,k){var n=parseInt(hex.slice(i,i+2),16),c="RGB".charAt(k);$("s"+c).value=n;$("o"+c).textContent=n;});}
+var rgbPend=0;
+function rgbInput(){
+ var h="";"RGB".split("").forEach(function(c){var n=+$("s"+c).value;$("o"+c).textContent=n;h+=("0"+n.toString(16)).slice(-2);});
+ $("hx").value="#"+h;
+ if(rgbPend)return;
+ rgbPend=requestAnimationFrame(function(){rgbPend=0;var v=$("hx").value.replace("#","");setUser(v,false);});
+}
+"RGB".split("").forEach(function(c){$("s"+c).addEventListener("input",rgbInput);});
+$("bRgb").onclick=function(){
+ var p=$("rgbPanel");p.hidden=!p.hidden;this.classList.toggle("on",!p.hidden);this.setAttribute("aria-expanded",String(!p.hidden));
+ if(!p.hidden){var h=S.user?S.user.hex:(S.sel?S.sel.hex:null);if(h)syncRgb(h);}
+};
 $("hx").addEventListener("input",function(){var v=this.value.trim().replace("#","");if(/^[0-9a-fA-F]{6}$/.test(v))setUser(v,false);});
 function setNote(t){$("photoNote").textContent=t;}
 function paintWb(){var b=$("bWb");b.className=S.wbMode?"on":"";b.textContent=S.wbMode?"Tocca il bianco…":(S.wbSet?"Bianco ✓":"Punto bianco");b.style.opacity=S.img?"":".5";}

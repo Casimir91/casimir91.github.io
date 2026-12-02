@@ -4,21 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Arkana: 22 associative cards for building an argument. Draw one, three or five cards and let the images choose where you start and where you go.">
-<meta name="theme-color" content="#071d19">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%23071d19%22/%3E%3Cpath d=%22M8 27L19 11%22 stroke=%22%23d9b46a%22 stroke-width=%222.4%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M19 11C16.8 9.6 17 6.2 19.6 5.3C22.5 4.3 25.3 6.6 24.6 9.4C24 11.5 21.8 12.4 20.2 11.6%22 stroke=%22%23d9b46a%22 stroke-width=%222%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2221.2%22 cy=%228.4%22 r=%222%22 fill=%22%23d9b46a%22/%3E%3C/svg%3E">
+<meta name="theme-color" content="#003945">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%23293133%22/%3E%3Cpath d=%22M15 4Q15 15 26 15Q15 15 15 26Q15 15 4 15Q15 15 15 4Z%22 fill=%22%2300BC8C%22/%3E%3Cpath d=%22M25.5 4Q25.5 7 28.5 7Q25.5 7 25.5 10Q25.5 7 22.5 7Q25.5 7 25.5 4Z%22 fill=%22%2300BC8C%22/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ermesfrosi.it">
 <meta property="og:title" content="Arkana · associative cards">
 <meta property="og:description" content="22 associative cards for building an argument: draw, think for thirty seconds, speak.">
 <meta property="og:url" content="https://ermesfrosi.it/toolbox/arkana.html">
 <title>Arkana · associative cards</title>
-<script>(function(){var m="dark";try{m=localStorage.getItem("toolbox-mode")||"dark"}catch(e){}if(m!=="light"&&m!=="dark")m="dark";document.documentElement.setAttribute("data-mode",m)})();</script>
+<script>(function(){var m="";try{m=localStorage.getItem("toolbox-mode-v2")||""}catch(e){}if(m!=="light"&&m!=="dark")m=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";document.documentElement.setAttribute("data-mode",m)})();</script>
 <style>
 @font-face{font-family:"Roboto";font-style:normal;font-weight:400;font-display:swap;src:url("../fonts/roboto-latin-400-normal.woff2") format("woff2")}
 @font-face{font-family:"Roboto";font-style:normal;font-weight:500;font-display:swap;src:url("../fonts/roboto-latin-500-normal.woff2") format("woff2")}
 :root{--font:Roboto,system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;--frame:#f1e7d4}
-:root,:root[data-mode="light"]{--bg:#f3efe6;--fg:#4a5a4e;--mut:#7d8a7f;--line:#d3ccb8;--acc:#9a7432;--card:#e9e4d6;color-scheme:light}
-:root[data-mode="dark"]{--bg:#071d19;--fg:#ffffff;--mut:#b7c4c0;--line:rgba(255,255,255,.22);--acc:#d9b46a;--card:#071d19;color-scheme:dark}
+:root,:root[data-mode="light"]{--bg:#DDF3E3;--fg:#000000;--mut:#384043;--line:#416771;--acc:#3D6670;--on:#FFFFFF;--card:#FDF2D3;color-scheme:light}
+:root[data-mode="dark"]{--bg:#003945;--fg:#F3EEE0;--mut:#AFBDC0;--line:#285E69;--acc:#EBC04A;--on:#00262E;--card:#023E4B;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 var(--font)}
 .wrap{max-width:980px;margin:0 auto;padding:0 14px 48px}
@@ -26,13 +26,13 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px;pad
 h1{display:flex;align-items:center;gap:12px;font:500 26px/1.2 var(--font);letter-spacing:.2em;text-transform:uppercase;margin:0;color:var(--acc)}
 h1 svg{width:34px;height:34px;color:var(--acc);flex:none}
 .lead{color:var(--mut);margin:0 0 14px;font-style:italic}
-button{font:inherit;color:inherit;background:transparent;border:.5px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer}
+button{font:inherit;color:inherit;background:transparent;border:.5px solid var(--line);border-radius:.75rem .2rem;padding:8px 14px;cursor:pointer}
 button:active{transform:scale(.98)}
 .tg{font-size:1.2rem;line-height:1;padding:.4rem .7rem;min-height:2.25rem}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:6px 0 10px}
 .seg{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .seg button.on{border-color:var(--fg);font-weight:500}
-#draw{border-color:var(--acc);background:var(--acc);color:var(--bg);font-weight:500;padding:8px 22px}
+#draw{border-color:var(--acc);background:var(--acc);color:var(--on);font-weight:500;padding:8px 22px}
 .think{height:18px;max-width:320px;margin:0 auto 12px;text-align:center;font-size:13px;color:var(--mut)}
 .think .tr{height:3px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:3px}
 .think .tr i{display:block;height:100%;width:0;background:var(--acc)}
@@ -45,14 +45,13 @@ button:active{transform:scale(.98)}
 .board.s1 .lab{font-size:15px}
 .board.s5 .lab{white-space:nowrap;min-height:1.4em}
 .cd{width:100%;aspect-ratio:200/318;perspective:900px}
-.cd .in{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d}
+.cd .in{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.3,.7,.2,1);transition-delay:var(--d,0s);transform-style:preserve-3d;will-change:transform}
 .cd.up .in{transform:rotateY(180deg)}
 .fc,.bk{position:absolute;inset:0;border-radius:10px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 6px 18px rgba(0,0,0,.28)}
 .fc{transform:rotateY(180deg);background:var(--frame);padding:4% 4% 0;display:flex;flex-direction:column}
-.fc svg{width:100%;display:block;border-radius:6px}
+.fc img{width:100%;display:block;border-radius:6px;aspect-ratio:200/300;background:#e8d9b5}
 .fc .no{flex:1;display:flex;align-items:center;justify-content:center;font:500 clamp(10px,1.4vw,14px)/1 var(--font);letter-spacing:.06em;color:#6b5a40}
-.bk{border:4px solid var(--frame);background:radial-gradient(circle at 50% 50%,#f3d48c 0 3px,transparent 4px),radial-gradient(circle at 50% 50%,transparent 0 16%,rgba(217,180,106,.9) 16% 17%,transparent 17% 26%,rgba(217,180,106,.5) 26% 27%,transparent 27% 37%,rgba(217,180,106,.28) 37% 38%,transparent 38%),repeating-conic-gradient(from 0deg at 50% 50%,rgba(217,180,106,.13) 0 5deg,transparent 5deg 15deg),linear-gradient(160deg,#30205f,#140f30)}
-.bk::after{content:"";position:absolute;inset:5px;border:1px solid rgba(217,180,106,.5);border-radius:5px}
+.bk{border:4px solid var(--frame);background:#003945 url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 318%22 preserveAspectRatio=%22xMidYMid slice%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%22.6%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23055666%22/%3E%3Cstop offset=%221%22 stop-color=%22%23003945%22/%3E%3C/linearGradient%3E%3Cfilter id=%22f%22 x=%22-50%25%22 y=%22-50%25%22 width=%22200%25%22 height=%22200%25%22%3E%3CfeGaussianBlur stdDeviation=%223%22 result=%22b%22/%3E%3CfeMerge%3E%3CfeMergeNode in=%22b%22/%3E%3CfeMergeNode in=%22SourceGraphic%22/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Crect width=%22200%22 height=%22318%22 fill=%22url%28%23g%29%22/%3E%3Crect x=%229%22 y=%229%22 width=%22182%22 height=%22300%22 rx=%225%22 fill=%22none%22 stroke=%22%23EBC04A%22 stroke-width=%22.8%22 opacity=%22.6%22/%3E%3Crect x=%2213%22 y=%2213%22 width=%22174%22 height=%22292%22 rx=%223%22 fill=%22none%22 stroke=%22%23EBC04A%22 stroke-width=%22.4%22 opacity=%22.35%22/%3E%3Cpath d=%22M140.0 159.0L174.0 159.0%22 stroke=%22%23EBC04A%22 stroke-width=%22.6%22 opacity=%220.45%22/%3E%3Cpath d=%22M138.6 169.4L159.9 175.0%22 stroke=%22%23EBC04A%22 stroke-width=%22.6%22 opacity=%220.25%22/%3E%3Cpath d=%22M134.6 179.0L164.1 196.0%22 stroke=%22%23EBC04A%22 stroke-width=%22.6%22 opacity=%220.45%22/%3E%3Cpath d=%22M128.3 187.3L143.8 202.8%22 stroke=%22%23EBC04A%22 stroke-width=%22.6%22 opacity=%220.25%22/%3E%3Cpath d=%22M120.0 193.6L137.0 223.1%22 stroke=%22%23EBC04A%22 stroke-width=%22.6%22 opacity=%220.45%22/%3E%3Cpath d=%22M110.4 197.6L116.0 218.9%22 stroke=%22%23EBC04A%22 stroke-width=%22.6%22 opacity=%220.25%22/%3E%3Cpath d=%22M100.0 199.0L100.0 233.0%22 stroke=%22%23EBC04A%22 stroke-width=%22.6%22 opacity=%220.45%22/%3E%3Cpath d=%22M89.6 197.6L84.0 218.9%22 stroke=%22%23EBC04A%22 stroke-width=%22.6%22 opacity=%220.25%22/%3E%3Cpath d=%22M80.0 193.6L63.0 223.1%22 stroke=%22%23EBC04A%22 stroke-width=%22.6%22 opacity=%220.45%22/%3E%3Cpath d=%22M71.7 187.3L56.2 202.8%22 stroke=%22%23EBC04A%22 stroke-width=%22.6%22 opacity=%220.25%22/%3E%3Cpath d=%22M65.4 179.0L35.9 196.0%22 stroke=%22%23EBC04A%22 stroke-width=%22.6%22 opacity=%220.45%22/%3E%3Cpath d=%22M61.4 169.4L40.1 175.0%22 stroke=%22%23EBC04A%22 stroke-width=%22.6%22 opacity=%220.25%22/%3E%3Cpath d=%22M60.0 159.0L26.0 159.0%22 stroke=%22%23EBC04A%22 stroke-width=%22.6%22 opacity=%220.45%22/%3E%3Cpath d=%22M61.4 148.6L40.1 143.0%22 stroke=%22%23EBC04A%22 stroke-width=%22.6%22 opacity=%220.25%22/%3E%3Cpath d=%22M65.4 139.0L35.9 122.0%22 stroke=%22%23EBC04A%22 stroke-width=%22.6%22 opacity=%220.45%22/%3E%3Cpath d=%22M71.7 130.7L56.2 115.2%22 stroke=%22%23EBC04A%22 stroke-width=%22.6%22 opacity=%220.25%22/%3E%3Cpath d=%22M80.0 124.4L63.0 94.9%22 stroke=%22%23EBC04A%22 stroke-width=%22.6%22 opacity=%220.45%22/%3E%3Cpath d=%22M89.6 120.4L84.0 99.1%22 stroke=%22%23EBC04A%22 stroke-width=%22.6%22 opacity=%220.25%22/%3E%3Cpath d=%22M100.0 119.0L100.0 85.0%22 stroke=%22%23EBC04A%22 stroke-width=%22.6%22 opacity=%220.45%22/%3E%3Cpath d=%22M110.4 120.4L116.0 99.1%22 stroke=%22%23EBC04A%22 stroke-width=%22.6%22 opacity=%220.25%22/%3E%3Cpath d=%22M120.0 124.4L137.0 94.9%22 stroke=%22%23EBC04A%22 stroke-width=%22.6%22 opacity=%220.45%22/%3E%3Cpath d=%22M128.3 130.7L143.8 115.2%22 stroke=%22%23EBC04A%22 stroke-width=%22.6%22 opacity=%220.25%22/%3E%3Cpath d=%22M134.6 139.0L164.1 122.0%22 stroke=%22%23EBC04A%22 stroke-width=%22.6%22 opacity=%220.45%22/%3E%3Cpath d=%22M138.6 148.6L159.9 143.0%22 stroke=%22%23EBC04A%22 stroke-width=%22.6%22 opacity=%220.25%22/%3E%3Ccircle cx=%22100%22 cy=%22159%22 r=%2240%22 fill=%22none%22 stroke=%22%23EBC04A%22 stroke-width=%22.8%22 opacity=%22.7%22/%3E%3Ccircle cx=%22100%22 cy=%22159%22 r=%2278%22 fill=%22none%22 stroke=%22%23EBC04A%22 stroke-width=%22.4%22 opacity=%22.35%22/%3E%3Cpath d=%22M60.9 -72.2C60.9 -77 55.9 -80.5 49.9 -80.5C40.4 -80.5 36.5 -70.8 34.8 -63.2C33.6 -57.7 30 -29.5 29.1 -17.4L27.2 7.5C25.9 23.9 22.3 28.4 16.6 28.4C15.3 28.4 12.3 28.1 10.2 26.3C13.1 25.9 13.9 23.6 13.9 22.2C13.9 19.3 11.7 18 9.8 18C7.8 18 5.6 19.3 5.6 22.3C5.6 27.1 10.6 30.6 16.6 30.6C26.1 30.6 30.9 21.9 33.1 12.9C34.4 7.7 38 -21.4 38.8 -32.5L40.7 -57.4C42.1 -75.8 45.5 -78.3 50 -78.3C51 -78.3 54.1 -78.1 56.3 -76.2C53.4 -75.8 52.6 -73.5 52.6 -72.1C52.6 -69.2 54.8 -67.9 56.7 -67.9C58.7 -67.9 60.9 -69.2 60.9 -72.2Z%22 fill=%22%23EBC04A%22 filter=%22url%28%23f%29%22 transform=%22translate%28100 159%29 scale%28.62%29 translate%28-33.25 24.95%29%22/%3E%3Cpath d=%22M100 39Q100 46 107 46Q100 46 100 53Q100 46 93 46Q100 46 100 39Z%22 fill=%22%23EBC04A%22 opacity=%221%22/%3E%3Cpath d=%22M100 265Q100 272 107 272Q100 272 100 279Q100 272 93 272Q100 272 100 265Z%22 fill=%22%23EBC04A%22 opacity=%221%22/%3E%3Cpath d=%22M28 26Q28 30 32 30Q28 30 28 34Q28 30 24 30Q28 30 28 26Z%22 fill=%22%23EBC04A%22 opacity=%220.8%22/%3E%3Cpath d=%22M172 26Q172 30 176 30Q172 30 172 34Q172 30 168 30Q172 30 172 26Z%22 fill=%22%23EBC04A%22 opacity=%220.8%22/%3E%3Cpath d=%22M28 284Q28 288 32 288Q28 288 28 292Q28 288 24 288Q28 288 28 284Z%22 fill=%22%23EBC04A%22 opacity=%220.8%22/%3E%3Cpath d=%22M172 284Q172 288 176 288Q172 288 172 292Q172 288 168 288Q172 288 172 284Z%22 fill=%22%23EBC04A%22 opacity=%220.8%22/%3E%3Cpath d=%22M140 109.5Q140 112 142.5 112Q140 112 140 114.5Q140 112 137.5 112Q140 112 140 109.5Z%22 fill=%22%23EBC04A%22 opacity=%220.7%22/%3E%3Cpath d=%22M60 203.5Q60 206 62.5 206Q60 206 60 208.5Q60 206 57.5 206Q60 206 60 203.5Z%22 fill=%22%23EBC04A%22 opacity=%220.7%22/%3E%3C/svg%3E") center/cover no-repeat}
 .guide{max-width:680px;margin:0 auto;border-top:.5px solid var(--line);padding-top:6px}
 .guide h2{font:500 18px/1.3 var(--font);color:var(--acc);margin:26px 0 8px}
 .guide p{margin:0 0 10px}
@@ -66,8 +65,8 @@ button:active{transform:scale(.98)}
 .guide{max-width:none;border-top:0;border-left:.5px solid var(--line);padding:0 0 0 36px}
 .guide h2:first-child{margin-top:8px}
 .board.s1{grid-template-columns:min(320px,calc((100svh - 230px)*.6))}
-.board.s3{grid-template-columns:repeat(3,min(210px,calc((100svh - 240px)*.56)))}
-.board.s5{grid-template-columns:repeat(3,min(170px,calc((100svh - 130px)*.2)));row-gap:8px}
+.board.s3{grid-template-columns:repeat(3,min(210px,calc((100svh - 240px)*.56),calc((100% - 28px)/3)))}
+.board.s5{grid-template-columns:repeat(3,min(170px,calc((100svh - 130px)*.2),calc((100% - 28px)/3)));row-gap:8px}
 }
 @media (prefers-reduced-motion:reduce){.cd .in{transition:none}}
 </style>
@@ -75,7 +74,7 @@ button:active{transform:scale(.98)}
 <body>
 <div class="wrap">
 <header>
-<h1><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 29L19.5 10.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M19.5 10.5C17 9 17.2 5.2 20 4.2C23.2 3 26.4 5.6 25.6 8.8C25 11.2 22.4 12.2 20.6 11.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/><circle cx="21.6" cy="7.6" r="2.1" fill="currentColor"/><path d="M27.5 13.5l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6zM12 4l.5 1.2 1.2.5-1.2.5L12 7.4l-.5-1.2-1.2-.5 1.2-.5z" fill="currentColor"/><path d="M9.5 25.5l3 2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>Arkana</h1>
+<h1><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M15 3Q15 15 27 15Q15 15 15 27Q15 15 3 15Q15 15 15 3Z" fill="#00BC8C"/><path d="M26 3.5Q26 7 29.5 7Q26 7 26 10.5Q26 7 22.5 7Q26 7 26 3.5Z" fill="#00BC8C"/><path d="M26 22Q26 24.5 28.5 24.5Q26 24.5 26 27Q26 24.5 23.5 24.5Q26 24.5 26 22Z" fill="#00BC8C" opacity=".8"/></svg>Arkana</h1>
 <button id="th" class="tg" type="button" aria-label="Switch between light and dark mode" title="Switch light / dark">☾</button>
 </header>
 <p class="lead">Associative cards for building an argument.</p>
@@ -505,7 +504,10 @@ var SP={1:[["c","What does this card ask you to explain?"]],
  3:[["a","Where it comes from"],["b","How it behaves"],["d","Where it leads"]],
  5:[["t","What it becomes"],["l","What pulls"],["c","The heart"],["r","What resists"],["b","What stays hidden"]]};
 var board=document.getElementById("board"),think=document.getElementById("think"),cur=1,timer=null;
-function face(n){return '<svg viewBox="0 0 200 300" role="img" aria-label="Card '+(n+1)+'">'+ART[n]("k"+n+"-")+'</svg><div class="no">'+(n+1)+'</div>'}
+var URLS={};
+function artUrl(n){return URLS[n]||(URLS[n]=URL.createObjectURL(new Blob(['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300">'+ART[n]("k"+n+"-")+'</svg>'],{type:"image/svg+xml"})))}
+function faceImg(n){var im=new Image();im.alt="Card "+(n+1);im.decoding="async";im.src=artUrl(n);return im}
+function fillFace(c,n){var f=c.querySelector(".fc"),no=document.createElement("div");no.className="no";no.textContent=n+1;f.textContent="";var im=faceImg(n);f.appendChild(im);f.appendChild(no);return im.decode?im.decode().catch(function(){}):Promise.resolve()}
 function layout(){
  board.className="board s"+cur;stopThink();think.textContent="";
  board.innerHTML=SP[cur].map(function(p){return '<div class="slot"'+(cur===5?' style="grid-area:'+p[0]+'"':'')+'><div class="lab">'+p[1]+'</div><div class="cd"><div class="in"><div class="bk"></div><div class="fc"></div></div></div></div>'}).join("");}
@@ -513,16 +515,29 @@ function pick(k){var a=ART.map(function(_,i){return i});for(var i=a.length-1;i>0
 function stopThink(){if(timer){clearInterval(timer);timer=null}}
 function startThink(){stopThink();var t0=Date.now(),D=30000;think.innerHTML='Think for thirty seconds<div class="tr"><i></i></div>';var bar=think.querySelector("i");
  timer=setInterval(function(){var p=Math.min(1,(Date.now()-t0)/D);bar.style.width=(p*100)+"%";if(p>=1){stopThink();think.textContent="Speak."}},200);}
+var busy=false;
 function draw(){
- var cds=board.querySelectorAll(".cd"),ids=pick(cds.length),flip=0;
- cds.forEach(function(c){if(c.classList.contains("up")){c.classList.remove("up");flip=1}});
- setTimeout(function(){cds.forEach(function(c,i){c.querySelector(".fc").innerHTML=face(ids[i]);setTimeout(function(){c.classList.add("up")},120+i*260)});
-  startThink();},flip?450:0);}
+ if(busy)return;busy=true;
+ var cds=board.querySelectorAll(".cd"),ids=pick(cds.length),was=[];
+ cds.forEach(function(c){if(c.classList.contains("up")){was.push(c)}});
+ /* 1. turn the old cards face down, with no delay */
+ was.forEach(function(c){c.querySelector(".in").style.setProperty("--d","0s");c.classList.remove("up")});
+ var wait=was.length&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches?760:0;
+ setTimeout(function(){
+  /* 2. build and decode every face while all cards are face down */
+  Promise.all(Array.prototype.map.call(cds,function(c,i){return fillFace(c,ids[i])})).then(function(){
+   /* 3. flip in a cascade, driven by the compositor (transition-delay), two frames after the layout */
+   requestAnimationFrame(function(){requestAnimationFrame(function(){
+    cds.forEach(function(c,i){c.querySelector(".in").style.setProperty("--d",(i*.26)+"s");c.classList.add("up")});
+    startThink();busy=false})})});
+ },wait);}
 document.querySelectorAll(".seg button").forEach(function(b){b.onclick=function(){document.querySelectorAll(".seg button").forEach(function(x){x.classList.toggle("on",x===b)});cur=+b.dataset.s;layout()}});
 document.getElementById("draw").onclick=draw;
-var th=document.getElementById("th"),R=document.documentElement;
-function paint(){th.textContent=R.getAttribute("data-mode")==="dark"?"☾":"☀"}
-th.onclick=function(){var m=R.getAttribute("data-mode")==="dark"?"light":"dark";R.setAttribute("data-mode",m);try{localStorage.setItem("toolbox-mode",m)}catch(e){}paint()};paint();
+var th=document.getElementById("th"),R=document.documentElement,chosen="";try{chosen=localStorage.getItem("toolbox-mode-v2")||""}catch(e){}
+function paint(){var d=R.getAttribute("data-mode")==="dark";th.textContent=d?"☾":"☀";var mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute("content",d?"#003945":"#DDF3E3")}
+th.onclick=function(){var m=R.getAttribute("data-mode")==="dark"?"light":"dark";R.setAttribute("data-mode",m);chosen=m;try{localStorage.setItem("toolbox-mode-v2",m)}catch(e){}paint()};
+if(window.matchMedia){var mq=matchMedia("(prefers-color-scheme: dark)"),onc=function(){if(!chosen){R.setAttribute("data-mode",mq.matches?"dark":"light");paint()}};if(mq.addEventListener)mq.addEventListener("change",onc);else if(mq.addListener)mq.addListener(onc)}
+paint();
 layout();
 })();
 </script>
