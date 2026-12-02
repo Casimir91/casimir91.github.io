@@ -1,0 +1,153 @@
+#!/usr/bin/env python3
+"""Genera le icone dei tool del Toolbox (SVG sorgente + PNG) nello stile del sito.
+
+Uso (dalla radice del sito; richiede rsvg-convert: brew install librsvg):
+    python3 scripts/gen-tool-icons.py                        # palette Acid notte, scrive in img/
+    python3 scripts/gen-tool-icons.py --palette scelte.json  # colori scelti nella pagina "Icone dei tool"
+    python3 scripts/gen-tool-icons.py --out /tmp/prova       # altra cartella
+
+Per ogni tool (clock, calculator, weighted, classkit, stats, snake, graph, wordle, arkana, alba):
+  <id>.svg           favicon vettoriale (angoli arrotondati)
+  <id>-32.png        favicon bitmap per schede e Safari
+  <id>-apple-180.png apple-touch-icon (a tutto campo: iOS applica la sua maschera)
+  <id>-og.png        anteprima per WhatsApp/social: 512x512, quadrata, opaca
+Per Colours (usa i nomi gia' presenti nel sito):
+  colors-192.png, colors-512.png, colors-maskable-512.png, colors-apple-180.png, colors-og.png (1200)
+
+Thumb, Groovebox e Mosaicus hanno icone proprie (PWA) e non sono generate qui.
+Il Timer e' una scheda di Clock: usa le immagini di Clock.
+
+Ruoli di colore: bg sfondo, acc accento, sec secondario, dim tessere spente, mid linee e tessere medie.
+Se non indicati, dim e mid si ricavano da sfondo e secondario; per Colours mid e' a meta' tra acc e sec.
+"""
+import argparse, json, math, os, subprocess
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--out", default=None)
+ap.add_argument("--palette", default=None, help="JSON esportato dalla pagina Icone dei tool")
+args = ap.parse_args()
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = args.out or os.path.join(ROOT, "img")
+os.makedirs(OUT, exist_ok=True)
+
+G = {"bg": "#071D19", "acc": "#C6F432", "sec": "#1A8E7B"}   # Acid notte
+AMB = "#F2B84B"
+OWN_BG = {"alba": "#003945"}   # Alba: petrolio di Electro dreams, come la pagina (oro sul petrolio)
+IDS = ["clock", "calculator", "weighted", "classkit", "stats", "snake", "graph", "wordle", "arkana", "alba", "colors"]
+
+PAL = json.load(open(args.palette)) if args.palette else {}
+if PAL.get("globale") and not PAL.get("icone"):
+    G.update({k: PAL["globale"][k] for k in ("bg", "acc", "sec") if k in PAL["globale"]})
+
+
+def hx(h):
+    return [int(h[i:i + 2], 16) for i in (1, 3, 5)]
+
+
+def mix(a, b, t):
+    A, B = hx(a), hx(b)
+    return "#" + "".join(f"{round(x + (y - x) * t):02x}" for x, y in zip(A, B))
+
+
+def resolve(i):
+    o = (PAL.get("icone") or {}).get(i, {})
+    bg = o.get("bg", OWN_BG.get(i, G["bg"]))
+    acc, sec = o.get("acc", G["acc"]), o.get("sec", G["sec"])
+    mid_default = mix(acc, sec, .5) if i == "colors" else mix(bg, sec, .8)
+    return {"bg": bg, "acc": acc, "sec": sec,
+            "dim": o.get("dim", mix(bg, sec, .38)), "mid": o.get("mid", mid_default),
+            "amb": o.get("amb", AMB)}
+
+
+def R(x, y, w, h, f, r=18):
+    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{f}"/>'
+
+
+def Ln(a, b, c, d, s, w):
+    return f'<line x1="{a}" y1="{b}" x2="{c}" y2="{d}" stroke="{s}" stroke-width="{w}" stroke-linecap="round"/>'
+
+
+def wedge(r0, a0, a1, f, bg):
+    p = lambda a: (256 + r0 * math.cos(math.radians(a)), 286 + r0 * math.sin(math.radians(a)))
+    A, B = p(a0), p(a1)
+    return (f'<path d="M256 286 L{A[0]:.1f} {A[1]:.1f} A{r0} {r0} 0 0 1 {B[0]:.1f} {B[1]:.1f} Z" '
+            f'fill="{f}" stroke="{bg}" stroke-width="8" stroke-linejoin="round"/>')
+
+
+def glyph(i, c):
+    bg, acc, sec, dim, mid = c["bg"], c["acc"], c["sec"], c["dim"], c["mid"]
+    if i == "clock":
+        return (f'<circle cx="256" cy="256" r="150" fill="none" stroke="{acc}" stroke-width="30"/>'
+                f'{Ln(256,256,256,150,acc,28)}{Ln(256,256,332,296,acc,28)}<circle cx="256" cy="256" r="20" fill="{acc}"/>')
+    if i == "calculator":
+        paren = 'fill="none" stroke="%s" stroke-width="28" stroke-linecap="round"' % acc
+        return (f'<path d="M148 96 C76 170 76 342 148 416" {paren}/><path d="M364 96 C436 170 436 342 364 416" {paren}/>'
+                f'{R(208,132,96,96,mid,22)}{Ln(184,256,328,256,acc,24)}{R(208,284,96,96,mid,22)}')
+    if i == "weighted":
+        return (f'<path d="M118 170 H242 L170 350" fill="none" stroke="{acc}" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>'
+                f'{Ln(288,262,400,262,sec,36)}{Ln(344,206,344,318,sec,36)}')
+    if i == "classkit":
+        w = "".join(wedge(156, -90 + 60 * k - 30, -90 + 60 * (k + 1) - 30, col, bg)
+                    for k, col in enumerate([acc, dim, mid, dim, mid, dim]))
+        return f'{w}<circle cx="256" cy="286" r="34" fill="{bg}"/><polygon points="226,76 286,76 256,134" fill="{acc}"/>'
+    if i == "stats":
+        b = "".join(R(98 + k * 64, 400 - h, 54, h, acc if k == 2 else mid, 10) for k, h in enumerate([70, 140, 210, 140, 70]))
+        return (f'{b}<path d="M92 394 C176 394 196 150 256 150 C316 150 336 394 420 394" fill="none" '
+                f'stroke="{sec}" stroke-width="18" stroke-linecap="round"/>')
+    if i == "graph":
+        return (f'{Ln(96,256,416,256,mid,12)}{Ln(256,96,256,416,mid,12)}'
+                f'<path d="M140 110 Q256 470 372 110" fill="none" stroke="{acc}" stroke-width="28" stroke-linecap="round"/>'
+                f'<circle cx="314" cy="245" r="26" fill="{sec}" stroke="{bg}" stroke-width="8"/>')
+    if i == "snake":
+        return (f'<g transform="translate(-19,-88)" fill="none" stroke-width="42" stroke-linecap="round" stroke-linejoin="round">'
+                f'<path d="M118 214 V484 M118 266 C118 190 246 190 246 304 C246 418 118 418 118 342" stroke="{acc}"/>'
+                f'<path d="M304 214 L368 380 M432 214 L368 380 L338 470" stroke="{sec}"/></g>')
+    if i == "wordle":
+        return (f'{R(92,146,100,100,mid,16)}{R(206,146,100,100,c["amb"],16)}{R(320,146,100,100,dim,16)}'
+                f'{R(92,266,100,100,acc,16)}{R(206,266,100,100,acc,16)}{R(320,266,100,100,acc,16)}')
+    if i == "arkana":
+        return (f'<g transform="scale(16)" fill="{acc}"><path d="M15 4Q15 15 26 15Q15 15 15 26Q15 15 4 15Q15 15 15 4Z"/>'
+                f'<path d="M25.5 4Q25.5 7 28.5 7Q25.5 7 25.5 10Q25.5 7 22.5 7Q25.5 7 25.5 4Z"/></g>')
+    if i == "alba":     # sole eclissato / luna a testa in giu' / caschetto: disco d'oro bucato da un disco
+        # del colore dello sfondo, tangente internamente nel punto piu' basso (R=170, r=125)
+        return (f'<circle cx="256" cy="256" r="170" fill="#EBC04A"/>'
+                f'<circle cx="256" cy="{256 + 170 - 125}" r="125" fill="{bg}"/>')
+    if i == "colors":   # tre dischi impilati: il cilindro e' solo suggerito
+        def disc(cy, k):
+            sd = mix(k, bg, .45)
+            return (f'<ellipse cx="256" cy="{cy+40}" rx="150" ry="46" fill="{sd}"/>'
+                    f'<rect x="106" y="{cy}" width="300" height="40" fill="{sd}"/>'
+                    f'<ellipse cx="256" cy="{cy}" rx="150" ry="46" fill="{k}"/>')
+        return disc(336, sec) + disc(236, mid) + disc(136, acc)
+    raise KeyError(i)
+
+
+def svg(bg, body, rounded, scale=1.0):
+    rx = 112 if rounded else 0
+    g = body if scale == 1.0 else f'<g transform="translate(256 256) scale({scale}) translate(-256 -256)">{body}</g>'
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">'
+            f'<rect width="512" height="512" rx="{rx}" fill="{bg}"/>{g}</svg>')
+
+
+def render(text, path, size):
+    p = subprocess.run(["rsvg-convert", "-w", str(size), "-h", str(size), "-o", path], input=text.encode(), capture_output=True)
+    if p.returncode:
+        raise SystemExit(p.stderr.decode())
+
+
+for i in IDS:
+    c = resolve(i)
+    body = glyph(i, c)
+    P = lambda name: os.path.join(OUT, name)
+    if i == "colors":
+        render(svg(c["bg"], body, True), P("colors-192.png"), 192)
+        render(svg(c["bg"], body, True), P("colors-512.png"), 512)
+        render(svg(c["bg"], body, False, .72), P("colors-maskable-512.png"), 512)
+        render(svg(c["bg"], body, False), P("colors-apple-180.png"), 180)
+        render(svg(c["bg"], body, False), P("colors-og.png"), 1200)
+    else:
+        open(P(f"{i}.svg"), "w").write(svg(c["bg"], body, True))
+        render(svg(c["bg"], body, True), P(f"{i}-32.png"), 32)
+        render(svg(c["bg"], body, False), P(f"{i}-apple-180.png"), 180)
+        render(svg(c["bg"], body, False), P(f"{i}-og.png"), 512)
+    print("ok", i)
