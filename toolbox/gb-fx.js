@@ -1,6 +1,7 @@
 /* Groovebox · Mix FX extras.
-   1. Waveshaper: an insert on the master (and on the Drums / Bass stems when recording): dry/wet crossfade around a WaveShaperNode
-      whose transfer function you can pick, draw, or build from the Lab harmonics (Chebyshev).
+   1. Waveshaper: an insert on chosen instrument groups (Drums, Bass, Guitar, Keys: before the bus) or on the whole master (and on the
+      Drums / Bass stems when recording): dry/wet crossfade around a WaveShaperNode whose transfer function you can pick, draw,
+      or build from the Lab harmonics (Chebyshev).
    2. Granular cloud: a sound source that feeds the bus. Source = the last bars of the groove (grabbed live) or an audio file of yours.
       The file is decoded in the browser's memory: it is never uploaded and never stored. */
 import { prepareRecorder, Tap } from './gb-export.js';
@@ -11,7 +12,9 @@ export const N = 513;                                            // points of th
 const xOf = (i) => -1 + (2 * i) / (N - 1);
 const curve = new Float32Array(N);
 export const TRIM = 0.5; // the master bus peaks at about ±2 before the compressor: half of that fits the curve's range (|x| ≤ 1). Beyond ±1 a WaveShaperNode clamps = hard clip
-export const WS = { on: false, mix: 0.5, drive: 0, preset: 'tanh', cheb: [1, 0, 0, 0, 0, 0, 0, 0], f0: 220 };   // drive in dB; cheb = own Chebyshev weights; f0 = test tone
+export const WS = { on: false, mix: 0.2, drive: 0, preset: 'tanh', cheb: [1, 0, 0, 0, 0, 0, 0, 0], f0: 220, targets: { bass: true } };   // drive in dB; cheb = own Chebyshev weights; f0 = test tone; targets = where it acts (a master target excludes the others: no double shaping)
+export const WS_TARGETS = [['drums', 'Drums'], ['bass', 'Bass'], ['guitar', 'Guitar'], ['keys', 'Keys'], ['master', 'Whole mix']];
+const WS_TRIM = { drums: 0.6, bass: 1, guitar: 0.6, keys: 1 };  // input level of an instrument insert, so that its peaks (measured after the group fader: drums ≈ 1–1.25, bass ≈ 0.5–0.65, guitar ≈ 1.1, arp ≈ 0.55) land at about ±0.6 of the curve
 export const PRESETS = {
   identity: ['Linear', (x) => x],
   tanh: ['Soft clip', (x) => Math.tanh(3 * x) / Math.tanh(3)],
@@ -31,27 +34,37 @@ function chebFill(a) {
 }
 
 /** Builds the insert between `input` (the low-pass) and `out` (the compressor). It replaces the direct connection input → out. */
-export function buildShaper(ctx, input, out, withAnalyser) {
+export function buildShaper(ctx, input, out, withAnalyser, kind = 'master', grp = null) {  // kind: 'master' (the whole mix), 'stem' (a recorded stem of group grp), 'strip' (an insert before the bus)
   const G = (v) => { const g = ctx.createGain(); g.gain.value = v; return g; };
   const dry = G(1), drive = G(1), wet = G(0), sh = ctx.createWaveShaper(), dc = ctx.createBiquadFilter();
   sh.oversample = '4x'; sh.curve = new Float32Array(curve);
   dc.type = 'highpass'; dc.frequency.value = 18; dc.Q.value = 0.5;        // asymmetric curves make a DC offset: it would only eat headroom
   input.connect(dry); dry.connect(out); input.connect(drive); drive.connect(sh); sh.connect(dc); dc.connect(wet); wet.connect(out);
-  let an = null; if (withAnalyser) { an = ctx.createAnalyser(); an.fftSize = 4096; an.smoothingTimeConstant = 0.7; an.minDecibels = -100; an.maxDecibels = -10; dc.connect(an); }
-  let anIn = null; if (withAnalyser) { anIn = ctx.createAnalyser(); anIn.fftSize = 2048; drive.connect(anIn); } // what the curve really sees
-  const h = { dry, drive, wet, sh, an, anIn }; setShaper(h, ctx, true); return h;
+  let an = null; if (withAnalyser) { an = ctx.createAnalyser(); an.fftSize = 4096; an.smoothingTimeConstant = 0.7; an.minDecibels = -100; an.maxDecibels = -10; }   // the analysers listen to the shapers that are ON (setShaper connects them)
+  let anIn = null; if (withAnalyser) { anIn = ctx.createAnalyser(); anIn.fftSize = 2048; } // what the curve really sees
+  const h = { dry, drive, wet, sh, dc, an, anIn, kind, grp, act: undefined, mon: false }; setShaper(h, ctx, true, withAnalyser ? h : null); return h;
 }
+/** An insert for one instrument group: its channel strips feed `h.input`, the (dry + shaped) sum goes on to `out` (the bus). `mon` = the master shaper that owns the analysers. */
+export function buildInsert(ctx, out, grp, mon) {
+  const input = ctx.createGain(), h = buildShaper(ctx, input, out, false, 'strip', grp); h.input = input; setShaper(h, ctx, true, mon); return h;
+}
+/** Disconnect an insert from the analysers (the loop session ended). */
+export function dropInsert(h, mon) { if (!mon) return; try { h.drive.disconnect(mon.anIn); } catch {} try { h.dc.disconnect(mon.an); } catch {} h.mon = false; }
+const isActive = (h) => (h.kind === 'master' ? !!WS.targets.master : h.kind === 'stem' ? !!(WS.targets.master || WS.targets[h.grp]) : !!WS.targets[h.grp]);
 /** Level match: a curve with slope s at the origin, fed through the input trim, makes quiet signals TRIM·s times as loud. The shaped path is divided by TRIM·s, so that Mix changes the character and not the loudness. */
-const wetComp = () => { const m = (N - 1) >> 1, d = 8, sl = Math.abs((curve[m + d] - curve[m - d]) / ((2 * d * 2) / (N - 1))); return 1 / (TRIM * clamp(sl, 0.5, 6)); };
-export function setShaper(h, ctx, instant) {
-  const t = ctx.currentTime, k = WS.on ? WS.mix : 0, T = 0.02, set = (p, v) => (instant ? (p.value = v) : p.setTargetAtTime(v, t, T));
-  set(h.dry.gain, Math.cos((k * Math.PI) / 2)); set(h.wet.gain, Math.sin((k * Math.PI) / 2) * wetComp()); set(h.drive.gain, TRIM * 10 ** (WS.drive / 20));
+const wetComp = (trim = TRIM) => { const m = (N - 1) >> 1, d = 8, sl = Math.abs((curve[m + d] - curve[m - d]) / ((2 * d * 2) / (N - 1))); return 1 / (trim * clamp(sl, 0.5, 6)); };
+export function setShaper(h, ctx, instant, mon) {
+  const act = isActive(h), trim = h.kind === 'strip' ? WS_TRIM[h.grp] ?? 1 : TRIM;
+  const t = ctx.currentTime, k = WS.on && act ? WS.mix : 0, T = 0.02, set = (p, v) => (instant ? (p.value = v) : p.setTargetAtTime(v, t, T));
+  set(h.dry.gain, Math.cos((k * Math.PI) / 2)); set(h.wet.gain, Math.sin((k * Math.PI) / 2) * wetComp(trim)); set(h.drive.gain, trim * 10 ** (WS.drive / 20));
+  if (act !== h.act) { h.act = act; h.sh.curve = act ? new Float32Array(curve) : null; }    // a shaper that is not used has no curve: the node just passes the sound
+  if (mon && mon.an && h.kind !== 'stem' && act !== h.mon) { try { if (act) { h.drive.connect(mon.anIn); h.dc.connect(mon.an); } else { h.drive.disconnect(mon.anIn); h.dc.disconnect(mon.an); } } catch {} h.mon = act; }
 }
-const setCurve = (h) => { h.sh.curve = new Float32Array(curve); };
+const setCurve = (h) => { if (h.act) h.sh.curve = new Float32Array(curve); };
 
 // =================================================================================================================================
 export function initFx(api) {
-  const { $, $$, store, engine, A, S, status, fxList, bpm, isPlaying, tabIsFx } = api;
+  const { $, $$, store, engine, A, S, status, fxList, insList, bpm, isPlaying, tabIsFx } = api;
   const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#888';
   const fit = (cv) => { const d = window.devicePixelRatio || 1, w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d); if (!w) return null; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); return [g, cv.clientWidth, cv.clientHeight]; };
   const radio = (box, attr, fn) => $$(`[${attr}]`, box).forEach((b) => b.addEventListener('click', () => { $$(`[${attr}]`, box).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); fn(b.getAttribute(attr)); }));
@@ -68,16 +81,26 @@ export function initFx(api) {
 
   // ======================================================================= waveshaper
   const saved = store.get('ws1', null);
-  if (saved) { Object.assign(WS, { on: !!saved.on, mix: clamp(+saved.mix || 0, 0, 1), drive: saved.v === 2 ? clamp(+saved.drive || 0, 0, 24) : 0, preset: saved.preset || 'tanh', f0: clamp(+saved.f0 || 220, 40, 2000) });
+  if (saved) { const v3 = saved.v >= 3 && saved.targets && typeof saved.targets === 'object';
+    Object.assign(WS, { on: !!saved.on, mix: v3 ? clamp(+saved.mix || 0, 0, 1) : Math.min(clamp(+saved.mix || 0, 0, 1), 0.25), drive: saved.v >= 2 ? clamp(+saved.drive || 0, 0, 24) : 0,
+      targets: v3 ? Object.fromEntries(WS_TARGETS.filter(([k]) => saved.targets[k]).map(([k]) => [k, true])) : { bass: true }, preset: saved.preset || 'tanh', f0: clamp(+saved.f0 || 220, 40, 2000) });   // an older save (the whole mix at up to 50 %) becomes: the bass, at most 25 %
     if (Array.isArray(saved.cheb) && saved.cheb.length === 8) WS.cheb = saved.cheb.map((v) => clamp(+v || 0, 0, 1));
     if (Array.isArray(saved.curve) && saved.curve.length === N) curve.set(saved.curve); else if (PRESETS[WS.preset]) fill(PRESETS[WS.preset][1]); else if (WS.preset === 'cheb') chebFill(S.harm); else if (WS.preset === 'chebx') chebFill(WS.cheb); }
-  const wsSave = () => store.set('ws1', { v: 2, on: WS.on, mix: WS.mix, drive: WS.drive, preset: WS.preset, cheb: WS.cheb, f0: WS.f0, curve: Array.from(curve, (v) => Math.round(v * 1000) / 1000) });
-  const wsApply = (withCurve) => { const a = A(); if (!a) return; for (const f of fxList()) if (f.ws) { setShaper(f.ws, a.ctx); if (withCurve) setCurve(f.ws); } if (withCurve && toneSh) toneSh.curve = new Float32Array(curve); };
+  const wsSave = () => store.set('ws1', { v: 3, targets: WS.targets, on: WS.on, mix: WS.mix, drive: WS.drive, preset: WS.preset, cheb: WS.cheb, f0: WS.f0, curve: Array.from(curve, (v) => Math.round(v * 1000) / 1000) });
+  const wsApply = (withCurve) => { const a = A(); if (!a) return; const mon = a.fx.ws; for (const f of fxList()) if (f.ws) { setShaper(f.ws, a.ctx, false, mon); if (withCurve) setCurve(f.ws); } for (const h of insList()) { setShaper(h, a.ctx, false, mon); if (withCurve) setCurve(h); } if (withCurve && toneSh) toneSh.curve = new Float32Array(curve); };
   const wsPaint = () => {
     $('#wsOn').setAttribute('aria-pressed', String(WS.on)); $('#wsOn').textContent = WS.on ? '● Waveshaper on' : '○ Waveshaper off';
     $$('#wsPresets [data-p]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.p === WS.preset)));
-    $('#wsChip').textContent = WS.on ? `${WS.preset === 'drawn' ? 'drawn' : WS.preset === 'cheb' ? 'Lab harmonics' : WS.preset === 'chebx' ? 'Chebyshev' : PRESETS[WS.preset]?.[0] || ''} · ${Math.round(WS.mix * 100)} %` : 'off';
+    $$('#wsTargets [data-wt]').forEach((b) => b.setAttribute('aria-pressed', String(!!WS.targets[b.dataset.wt])));
+    const where = WS_TARGETS.filter(([k]) => WS.targets[k]).map(([, n]) => n).join(' + ') || 'nothing selected';
+    $('#wsChip').textContent = WS.on ? `${WS.preset === 'drawn' ? 'drawn' : WS.preset === 'cheb' ? 'Lab harmonics' : WS.preset === 'chebx' ? 'Chebyshev' : PRESETS[WS.preset]?.[0] || ''} · ${Math.round(WS.mix * 100)} % · ${where}` : 'off';
   };
+  $('#wsTargets').innerHTML = '<span>Apply to</span>' + WS_TARGETS.map(([k, n]) => `<button data-wt="${k}" aria-pressed="false">${n}</button>`).join('');
+  $('#wsTargets').addEventListener('click', (e) => { // the whole mix or any of the instruments (not both: the sound would be shaped twice)
+    const b = e.target.closest('[data-wt]'); if (!b) return; const k = b.dataset.wt;
+    WS.targets = k === 'master' ? { master: !WS.targets.master } : { ...WS.targets, master: false, [k]: !WS.targets[k] };
+    wsApply(true); wsPaint(); wsSave(); drawCurve();
+  });
   $('#wsPresets').innerHTML = Object.entries(PRESETS).map(([k, [n]]) => `<button data-p="${k}" aria-pressed="false">${n}</button>`).join('') + '<button data-p="cheb" aria-pressed="false" title="Chebyshev curve built from the harmonics of the Lab: a full-scale sine comes out with exactly that spectrum">From Lab harmonics</button><button data-p="chebx" aria-pressed="false" title="Your own Chebyshev weights (sliders below)">Chebyshev sliders</button>';
   $('#wsPresets').addEventListener('click', (e) => {
     const b = e.target.closest('[data-p]'); if (!b) return; const k = b.dataset.p; WS.preset = k;
@@ -141,7 +164,7 @@ export function initFx(api) {
     g.setLineDash([4, 4]); g.beginPath(); g.moveTo(0, H); g.lineTo(W, 0); g.stroke(); g.setLineDash([]);
     const lv = level(), cl = (v) => Math.min(1, v), band = (v, al) => { g.fillStyle = css('--primary') + al; g.fillRect(X(-cl(v)), 0, X(cl(v)) - X(-cl(v)), H); };
     if (lv) { band(lv.pk, '1c'); band(lv.rms * 2, '33'); if (lv.pk > 1) { g.fillStyle = '#e5484d'; g.fillRect(0, 0, 3, H); g.fillRect(W - 3, 0, 3, H); } }
-    const m = $('#wsMeter'); if (m) { const t = lv ? `On the curve: typical level ±${lv.rms.toFixed(2)} · peaks ±${lv.pk.toFixed(2)}` + (lv.pk > 1 ? ' · ⚠ above ±1: clipped (lower Drive)' : '') : 'Press Play: the shaded bands show where the music sits on the curve'; if (m.textContent !== t) m.textContent = t; m.classList.toggle('warn', !!lv && lv.pk > 1); }
+    const m = $('#wsMeter'); if (m) { const t = !Object.values(WS.targets).some(Boolean) ? 'Choose where to apply it (Apply to): Bass, Drums, Guitar, Keys or the whole mix' : lv ? `On the curve: typical level ±${lv.rms.toFixed(2)} · peaks ±${lv.pk.toFixed(2)}` + (lv.pk > 1 ? ' · ⚠ above ±1: clipped (lower Drive)' : '') : 'Press Play: the shaded bands show where the music sits on the curve'; if (m.textContent !== t) m.textContent = t; m.classList.toggle('warn', !!lv && lv.pk > 1); }
     g.strokeStyle = css('--primary'); g.lineWidth = 2.4; g.beginPath(); for (let i = 0; i < N; i++) { const px = X(xOf(i)), py = Y(curve[i]); i ? g.lineTo(px, py) : g.moveTo(px, py); } g.stroke();
     g.fillStyle = css('--muted'); g.font = '11px system-ui'; g.fillText('input →', W - 48, H / 2 - 5); g.fillText('output ↑', W / 2 + 5, 12);
   }
