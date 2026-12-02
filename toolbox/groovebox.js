@@ -12,7 +12,7 @@ import { Screen } from '../mosaicus/app/js/screen.js';
 import { SCALES, noteFreq, TIMBRES } from '../mosaicus/app/js/dsp.js';
 import { prepareRecorder, Tap, encodeWav, encodeMp3, zip } from './gb-export.js';
 import { initSong } from './gb-song.js';
-import { buildShaper, initFx } from './gb-fx.js';
+import { buildShaper, buildInsert, dropInsert, initFx } from './gb-fx.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -347,12 +347,13 @@ function impulse(ctx, sec) {
   }
   return b;
 }
+const WS_CHIP = { drums: 'drums', bass: 'bass', guitar: 'guitar', keys: 'keys', karp: 'keys', live: 'keys' }; // sound group → target of the Waveshaper (the pads and the voice have none)
 function makeStrips(dryOut, wetIn) {
-  const o = {};
+  const o = {}, ins = (o.$ins = {}); // $ins: the Waveshaper inserts of this set of strips (one per instrument group, made when first needed)
   for (const s of SOUNDS) {
-    const vol = A.ctx.createGain(), send = A.ctx.createGain();
+    const vol = A.ctx.createGain(), send = A.ctx.createGain(), chip = WS_CHIP[GROUP[s.id]];
     vol.gain.value = volGain(s.id); send.gain.value = S.mix[s.id].send / 100;
-    vol.connect(dryOut); vol.connect(send); send.connect(wetIn); if (s.id !== 'vox') vol.connect(A.gan[GROUP[s.id]]); o[s.id] = { vol, send }; // the voice reaches the Pads meter through the pad's own tap
+    vol.connect(chip ? (ins[chip] ||= buildInsert(A.ctx, dryOut, chip, A.fx.ws)).input : dryOut); vol.connect(send); send.connect(wetIn); if (s.id !== 'vox') vol.connect(A.gan[GROUP[s.id]]); o[s.id] = { vol, send }; // the voice reaches the Pads meter through the pad's own tap
   }
   return o;
 }
@@ -372,7 +373,7 @@ function applyFx() {
 let irTimer = 0;
 function applyReverbTime() { clearTimeout(irTimer); irTimer = setTimeout(() => { if (A) { A.conv.buffer = impulse(A.ctx, S.fx.rtime); if (xrec) for (const st of xrec.stems) st.conv.buffer = A.conv.buffer; } }, 150); }
 /** Effects of the XY pad: three parallel sends taken after the filters (reverb, echo, flanger). The filter is an insert (hp + lp). */
-function buildFx(ctx, lp, comp, main = false) {
+function buildFx(ctx, lp, comp, main = false, group = null) {
   const G = (v = 0) => { const g = ctx.createGain(); g.gain.value = v; return g; };
   const rs = G(), cS = ctx.createConvolver(), cL = ctx.createConvolver(), oS = G(1), oL = G(0);
   cS.buffer = impulse(ctx, 0.6); cL.buffer = impulse(ctx, 2.8); lp.connect(rs); rs.connect(cS); rs.connect(cL); cS.connect(oS); cL.connect(oL); oS.connect(comp); oL.connect(comp);
@@ -380,7 +381,7 @@ function buildFx(ctx, lp, comp, main = false) {
   lp.connect(es); es.connect(dl); dl.connect(ef); ef.connect(fb); fb.connect(dl); ef.connect(comp);
   const fs = G(), fd = ctx.createDelay(0.05), lfo = ctx.createOscillator(), depth = G(0.002), ffb = G(0.5); fd.delayTime.value = 0.005; lfo.frequency.value = 0.5;
   lfo.connect(depth); depth.connect(fd.delayTime); lfo.start(); lp.connect(fs); fs.connect(fd); fd.connect(ffb); ffb.connect(fd); fd.connect(comp);
-  const ws = buildShaper(ctx, lp, comp, main); // the waveshaper insert: lp → (dry + shaped) → comp
+  const ws = buildShaper(ctx, lp, comp, main, main ? 'master' : 'stem', group); // the waveshaper insert: lp → (dry + shaped) → comp
   return { rs, oS, oL, es, dl, fb, fs, lfo, depth, ffb, ws };
 }
 const ECHO_DIV = [1 / 16, 1 / 8, 3 / 16, 1 / 4, 3 / 8, 1 / 2, 3 / 4, 1]; // delay times in beats: the echo stays in time with the beat
@@ -994,8 +995,8 @@ function stop() {
   for (const k of LIVE_LANES) { SL[k].cur = 'live'; SL[k].next = undefined; } // after a Song the loops you recorded play again
   clearInterval(timer); playing = false; queue.length = 0; setCur(-1, -1);
   if (A?.sess) {
-    const { dry, wet } = A.sess, t = A.ctx.currentTime;
-    dry.gain.setTargetAtTime(0, t, 0.01); wet.gain.setTargetAtTime(0, t, 0.01); setTimeout(() => { dry.disconnect(); wet.disconnect(); }, 400);
+    const { dry, wet } = A.sess, t = A.ctx.currentTime, ins = Object.values(A.strips.$ins || {}), mon = A.fx.ws;
+    dry.gain.setTargetAtTime(0, t, 0.01); wet.gain.setTargetAtTime(0, t, 0.01); setTimeout(() => { dry.disconnect(); wet.disconnect(); ins.forEach((h) => dropInsert(h, mon)); }, 400);
     A.sess = null; A.strips = null;
   }
   paintTransport();
@@ -1471,7 +1472,7 @@ function buildStem(group, tapIn) {
   const dry = G(LOOP_TRIM); dry.connect(sum);
   const dl = c.createDelay(0.05); dl.delayTime.value = 0.006; // the master compressor looks 6 ms ahead: the stems get the same delay, so all tracks line up in a DAW
   sum.connect(hp); hp.connect(lp); dl.connect(out); out.connect(tapIn);
-  const fx = buildFx(c, lp, dl);
+  const fx = buildFx(c, lp, dl, false, group);
   const link = (a, b) => { a.connect(b); links.push([a, b]); };
   for (const sd of SOUNDS) if (GROUP[sd.id] === group) {
     const l = A.strips?.[sd.id]; if (l) { link(l.vol, dry); link(l.send, conv); }
@@ -2148,7 +2149,7 @@ const song = initSong({
 });
 const fx = initFx({
   $, $$, store, S, engine: () => engine(), A: () => A, status: (t) => { $('#status').textContent = t; },
-  fxList: () => (A ? [A.fx, ...(xrec ? xrec.fxs : [])] : []), bpm: () => S.bpm, isPlaying: () => playing, tabIsFx: () => UI.tab === 'fx',
+  fxList: () => (A ? [A.fx, ...(xrec ? xrec.fxs : [])] : []), insList: () => (A ? [A.aud, A.strips].flatMap((set) => (set ? Object.values(set.$ins || {}) : [])) : []), bpm: () => S.bpm, isPlaying: () => playing, tabIsFx: () => UI.tab === 'fx',
 });
 // ---------------------------------------------------------------- descriptions fold away behind an ⓘ (the ⓘ in the top bar opens or closes all of them)
 {
