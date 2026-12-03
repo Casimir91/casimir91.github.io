@@ -22,6 +22,7 @@ const css = (name) => getComputedStyle(document.documentElement).getPropertyValu
 let boxes = [];        // riquadri caricati
 const views = new Map(); // id → stato grafico del riquadro
 let toastFn = () => {};
+let loadBridge = null;
 let onChange = () => {};
 
 // ---------------------------------------------------------------------------
@@ -150,6 +151,7 @@ function renderBox(box) {
         <button class="btn btn-small tool" data-tool="ruler" title="Due cursori verticali: periodo e frequenza">📏 Righello</button>
       </div>
       <button class="btn btn-small btn-ghost zoomfit">Adatta</button>
+      <button class="btn btn-small btn-ghost sendfolio" title="Manda questo grafico a Folio, l'editor per relazioni e appunti, senza scaricarlo">Invia a Folio →</button>
     </div>
     <div class="box-body">
       <div class="box-chart"><canvas aria-label="Grafico del riquadro"></canvas></div>
@@ -184,6 +186,20 @@ function renderBox(box) {
   $('.sx', el).addEventListener('change', (e) => setAxis(box, v, 'x', e.target.value));
   $('.sy', el).addEventListener('change', (e) => setAxis(box, v, 'y', e.target.value));
   $('.zoomfit', el).addEventListener('click', () => group.fitAll());
+  // L'editor sta in /toolbox/: il ponte si carica da solo (e solo se la rete c'è), così l'app offline non perde nulla.
+  // Caricarlo prima del clic evita che il browser blocchi l'apertura della scheda di Folio.
+  const bridge = () => (loadBridge ||= import('../../../toolbox/report-bridge.js').catch(() => null));
+  setTimeout(bridge, 1500);
+  $('.sendfolio', el).addEventListener('click', async () => {
+    const mod = await bridge();
+    if (!mod) { loadBridge = null; toastFn('Folio non è raggiungibile: serve la rete.'); return; }
+    try {
+      chart.draw();
+      const bg = getComputedStyle(document.documentElement).getPropertyValue('--chart-bg').trim() || '#ffffff';
+      const r = await mod.sendToReport(chart.c, { title: box.title, background: bg });
+      toastFn(r.alive ? 'Grafico inviato: lo trovi nella scheda di Folio già aperta.' : 'Grafico inviato a Folio.');
+    } catch (e) { toastFn(`Invio non riuscito: ${e.message}`); }
+  });
   el.querySelectorAll('.tool').forEach((b) => b.addEventListener('click', () => setTool(box, v, b.dataset.tool)));
 
   chart.onPick = (i) => onPick(box, v, i);

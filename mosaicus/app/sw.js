@@ -1,7 +1,7 @@
 // Mosaicus — service worker: mette in cache l'app per l'uso offline.
 // Quando pubblichi una nuova versione, cambia CACHE (es. 'mosaicus-v0.2'): è quello che fa scaricare i file nuovi.
 // L'app ha il pulsante «Aggiorna l'app» (in fondo alla pagina) che cerca da solo questa versione nuova.
-const CACHE = 'mosaicus-v0.16.0';
+const CACHE = 'mosaicus-v0.17.0';
 const FILES = [
   './', './index.html', './manifest.webmanifest', './css/fonts.css', './css/style.css',
   './js/app.js', './js/analysis.js', './js/chart.js', './js/experiments.js', './js/fits.js',
