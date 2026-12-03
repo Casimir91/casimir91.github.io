@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Whatever a student pastes can only run inside the student's own browser (no server, no login).
+     Even so: no inline scripts, no pictures from the internet, no forms, no plugins. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Folio · Toolbox</title>
+<!-- tool-meta:start (generato da scripts/apply-tool-meta.py: non modificare a mano) -->
+<meta name="description" content="Write a lab report or class notes in Markdown, with tables, formulas and graphs sent from other tools. Export to PDF.">
+<link rel="icon" type="image/svg+xml" href="../img/report.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../img/report-32.png">
+<link rel="apple-touch-icon" href="../img/report-apple-180.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ermesfrosi.it">
+<meta property="og:title" content="Folio · reports and notes · Toolbox">
+<meta property="og:description" content="Write a lab report or class notes in Markdown, with tables, formulas and graphs sent from other tools. Export to PDF.">
+<meta property="og:url" content="https://ermesfrosi.it/toolbox/report.html">
+<meta property="og:image" content="https://ermesfrosi.it/img/report-og.png">
+<meta property="og:image:width" content="256">
+<meta property="og:image:height" content="256">
+<meta property="og:image:alt" content="Foglio con titolo, righe e un piccolo grafico">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Folio · reports and notes · Toolbox">
+<meta name="twitter:description" content="Write a lab report or class notes in Markdown, with tables, formulas and graphs sent from other tools. Export to PDF.">
+<meta name="twitter:image" content="https://ermesfrosi.it/img/report-og.png">
+<!-- tool-meta:end -->
+<link rel="stylesheet" href="toolbox.css">
+<link rel="stylesheet" href="vendor/mathlive/mathlive-fonts.css">
+<link rel="stylesheet" href="vendor/mathlive/mathlive-static.css">
+<link rel="stylesheet" href="report.css">
+<script src="toolbox.js"></script>
+</head>
+<body>
+  <div class="topbar">
+    <a href="index.html">← Toolbox</a>
+    <span class="status" id="status" aria-live="polite">Folio</span>
+    <div class="themebar" id="themebar"></div>
+  </div>
+
+  <div class="banner" id="banner" hidden>
+    <span>The report is open in another tab, so this one is read-only.</span>
+    <button type="button" id="takeover">Work here instead</button>
+  </div>
+
+  <main class="rp" id="rp" data-view="write">
+    <div class="tabs" role="tablist" aria-label="View">
+      <button type="button" role="tab" id="tabWrite" aria-selected="true">Write</button>
+      <button type="button" role="tab" id="tabView" aria-selected="false">Preview</button>
+    </div>
+
+    <section class="pane ed" id="paneWrite" aria-label="Editor">
+      <div class="tools" role="toolbar" aria-label="Formatting">
+        <button type="button" data-act="new" title="Start a new document from a ready-made format">Format: <span id="fmtName">Lab report</span> ▾</button>
+        <button type="button" data-act="h1" title="Title">H1</button>
+        <button type="button" data-act="h2" title="Heading">H2</button>
+        <button type="button" data-act="h3" title="Subheading">H3</button>
+        <button type="button" data-act="bold" title="Bold (Ctrl/⌘ B)"><b>B</b></button>
+        <button type="button" data-act="italic" title="Italic (Ctrl/⌘ I)"><i>I</i></button>
+        <button type="button" data-act="ul" title="Bulleted list">• List</button>
+        <button type="button" data-act="ol" title="Numbered list">1. List</button>
+        <button type="button" data-act="table" title="Insert a table">Table</button>
+        <button type="button" data-act="image" title="Insert a picture (you can also paste or drop one)">Picture</button>
+        <button type="button" data-act="math" title="Formula between dollar signs">∑ Formula</button>
+        <span class="grow"></span>
+        <span class="zoom" role="group" aria-label="Text size">
+          <button type="button" data-act="zout" title="Smaller text" aria-label="Smaller text">A−</button>
+          <button type="button" data-act="zreset" id="zval" title="Back to 100%">100%</button>
+          <button type="button" data-act="zin" title="Larger text" aria-label="Larger text">A+</button>
+        </span>
+        <details class="menu" id="fileMenu">
+          <summary>File ▾</summary>
+          <div class="menu-list">
+            <button type="button" data-act="backup">Download backup (.json)</button>
+            <button type="button" data-act="open">Open backup…</button>
+            <button type="button" data-act="md">Download text (.md)</button>
+            <button type="button" data-act="link">Copy template link</button>
+            <button type="button" data-act="restore">Restore previous text</button>
+            <button type="button" data-act="new">New document…</button>
+          </div>
+        </details>
+        <button type="button" class="primary" data-act="pdf" title="Opens the print window: choose “Save as PDF”">Export PDF</button>
+      </div>
+      <textarea id="src" spellcheck="false" autocomplete="off" aria-label="Report text in Markdown"></textarea>
+      <p class="hint">Markdown: <code># Title</code> · <code>**bold**</code> · formulas <code>$v=\dfrac{\Delta s}{\Delta t}$</code> · paste a screenshot to add it. Autosaved in this browser: before leaving a school computer, use File ▸ Download backup.</p>
+    </section>
+
+    <section class="pane pv" id="panePreview" aria-label="Preview">
+      <article class="paper" id="paper"></article>
+    </section>
+  </main>
+
+  <dialog id="tblDlg" aria-labelledby="tblTitle">
+    <h2 id="tblTitle">Table</h2>
+    <p class="hint">The first row is the header. Use + and − to add or remove rows and columns. Paste cells from a spreadsheet into any box.</p>
+    <div class="tgrid-wrap"><table class="tgrid" id="tgrid"></table></div>
+    <div class="dlg-actions">
+      <button type="button" id="tCancel">Cancel</button>
+      <button type="button" class="primary" id="tOk">Insert table</button>
+    </div>
+  </dialog>
+
+  <dialog id="newDlg" aria-labelledby="newTitle">
+    <h2 id="newTitle">New document</h2>
+    <p class="hint">Pick a ready-made format. The text you have now is kept as a backup: File ▸ Restore previous text brings it back.</p>
+    <div class="fmt-list" id="fmtList"></div>
+    <div class="dlg-actions"><button type="button" id="newCancel">Cancel</button></div>
+  </dialog>
+
+  <dialog id="askDlg" aria-labelledby="askTitle">
+    <h2 id="askTitle"></h2>
+    <p id="askBody"></p>
+    <div class="dlg-actions">
+      <button type="button" id="askNo">Cancel</button>
+      <button type="button" class="primary" id="askYes">OK</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <input type="file" id="imgFile" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden>
+  <input type="file" id="bakFile" accept=".json,application/json" hidden>
+
+  <script src="vendor/marked/marked.umd.js"></script>
+  <script src="vendor/dompurify/purify.min.js"></script>
+  <script type="module" src="report.js"></script>
+</body>
+</html>

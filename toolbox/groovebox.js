@@ -19,10 +19,10 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const STEPS = 16, ROWS = 8;
 const WINS = [20, 100, 400]; // mix oscilloscope windows, ms
 /** What the browser remembers on this device (localStorage). Three kinds of key:
- *  'ui' (open tab, folded lists, the two switches below) is always kept; 'settings' (sounds, patterns, mixer, effects) and 'songs' (Song timeline, recorded loops) can each be switched off:
+ *  'ui' (folded lists, the two switches below) is always kept; 'settings' (sounds, patterns, mixer, effects) and 'songs' (Song timeline, recorded loops) can each be switched off:
  *  then nothing of that kind is read or written, and what was saved is erased. */
 const store = {
-  UI: new Set(['tab', 'help1', 'rack1', 'remember', 'rememberSong']), SONGS: new Set(['song1', 'lib1']),
+  UI: new Set(['help1', 'rack1', 'remember', 'rememberSong']), SONGS: new Set(['song1', 'lib1']),
   keep: { settings: true, songs: true }, frozen: false,
   kind(k) { return this.UI.has(k) ? 'ui' : this.SONGS.has(k) ? 'songs' : 'settings'; },
   raw(k) { try { return JSON.parse(localStorage.getItem('groovebox.' + k)); } catch { return null; } },
@@ -1391,14 +1391,14 @@ document.addEventListener('click', (e) => { // Step: put a loop into ONE instrum
 // ---------------------------------------------------------------- views (one instrument at a time) and the Step accordion
 const phone = matchMedia('(max-width: 680px)');
 const TABS = ['loops', 'song', 'pads', 'keys', 'fx', 'step', 'lab'];
-const UI = { tab: TABS.includes(store.get('tab', 'loops')) ? store.get('tab', 'loops') : 'loops', prev: 'loops', seenFx: store.get('seenFx', false) };
+const UI = { tab: 'loops', prev: 'loops', seenFx: store.get('seenFx', false) }; // every visit starts on Loops
 const secs = $$('#sections .sec');
 let labDirty = true;
 function showView(id) {
   if (!TABS.includes(id)) return;
   if (id !== UI.tab) UI.prev = UI.tab;
   if (UI.tab === 'fx' && id !== 'fx') xyLeave();
-  UI.tab = id; store.set('tab', id);
+  UI.tab = id;
   $$('.view').forEach((v) => (v.hidden = v.dataset.view !== id));
   $$('#tabs [data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === id)));
   if (id === 'lab') labDirty = true;

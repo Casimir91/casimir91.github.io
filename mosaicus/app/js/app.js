@@ -14,7 +14,7 @@ import { audioSupported } from './audio.js';
 import { createCalibration } from './calibration.js';
 
 // versione: la stessa di version.json (letta dalla pagina del sito) e di CACHE in sw.js
-const APP_VERSION = '0.16.0';
+const APP_VERSION = '0.17.0';
 const FIRMWARE_VERSION = '0.3';   // firmware atteso su Arduino
 const $ = (s) => document.querySelector(s);
 
