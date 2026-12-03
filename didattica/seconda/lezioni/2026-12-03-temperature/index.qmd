@@ -1,0 +1,21 @@
+---
+title: "Temperature"
+subtitle: "Che cosa misura davvero un termometro?"
+date: 2026-12-03
+tipo: "Lecture"
+categories: [Fisica]
+---
+
+::: {.callout-note appearance="simple" icon=false}
+Un termometro non legge la temperatura «in sé»: legge una proprietà di sé stesso, e coincide con quella dell'oggetto solo quando i due sono in equilibrio termico. Dalla tazza di tè al metallo che «sembra» più freddo del legno, tutto parte da una domanda: che cosa diventa uguale quando due oggetti sono in equilibrio?
+
+**Percorso:** equilibrio termico · scale Celsius e Kelvin · errore di zero, incertezza di lettura, taratura · termometri e proprietà termometriche · perché il metallo sembra più freddo · quanto freddo può fare.
+:::
+
+## Slide della lezione
+
+::: {style="position: relative; padding-top: 56.25%;"}
+<iframe src="slides.html" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" allowfullscreen></iframe>
+:::
+
+[Apri le slide a schermo intero ↗](slides.html){target="_blank" .btn .btn-primary}
