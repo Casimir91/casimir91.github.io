@@ -34,7 +34,7 @@ G = {"bg": "#071D19", "acc": "#C6F432", "sec": "#1A8E7B"}   # Acid notte
 AMB = "#F2B84B"
 OG_PX = 256        # anteprima social: sotto i 300 px WhatsApp mostra la scheda compatta (miniatura a sinistra)
 OWN_BG = {"alba": "#003945"}   # Alba: petrolio di Electro dreams, come la pagina (oro sul petrolio)
-IDS = ["clock", "calculator", "weighted", "classkit", "stats", "snake", "graph", "wordle", "arkana", "alba", "colors", "thumb", "groovebox", "mosaicus"]
+IDS = ["clock", "calculator", "weighted", "classkit", "stats", "snake", "graph", "wordle", "arkana", "alba", "colors", "thumb", "groovebox", "mosaicus", "report"]
 PWA = ("colors", "thumb", "groovebox")   # icone con set PWA: 192, 512, maskable, apple, og
 
 PAL = json.load(open(args.palette)) if args.palette else {}
@@ -131,6 +131,10 @@ def glyph(i, c):
             pts = " ".join(f"{cx + r * math.cos(math.radians(-90 + 60 * k)):.1f},{cy + r * math.sin(math.radians(-90 + 60 * k)):.1f}" for k in range(6))
             return f'<polygon points="{pts}" fill="{f}" stroke="{f}" stroke-width="10" stroke-linejoin="round"/>'
         return "".join(hexa(256 + dx, 256 + dy, 46, acc) for dx, dy in [(0, 0), (100, 0), (-100, 0), (50, 86.6), (-50, 86.6), (50, -86.6), (-50, -86.6)])
+    if i == "report":   # foglio con titolo, due righe e un piccolo grafico (segnaposto da rifinire)
+        return (f'<rect x="124" y="80" width="264" height="352" rx="30" fill="none" stroke="{acc}" stroke-width="26"/>'
+                f'{Ln(172,150,296,150,acc,24)}{Ln(172,206,340,206,sec,18)}{Ln(172,246,300,246,sec,18)}'
+                f'<polyline points="172,380 226,328 276,352 340,288" fill="none" stroke="{acc}" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>')
     raise KeyError(i)
 
 
