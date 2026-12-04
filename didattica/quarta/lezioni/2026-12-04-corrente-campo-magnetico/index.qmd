@@ -1,0 +1,21 @@
+---
+title: "Corrente e campo magnetico"
+subtitle: "Una bussola sta sotto un filo. Chiudo il circuito. Che cosa fa l'ago?"
+date: 2026-12-04
+tipo: "Lecture"
+categories: [Fisica]
+---
+
+::: {.callout-note appearance="simple" icon=false}
+Nel 1820 Ørsted mostra che una corrente elettrica genera un campo magnetico. Si parte dalla forma delle linee di campo, si passa al contributo di un elemento di filo e si arriva al campo di un filo rettilineo lungo e alla sovrapposizione dei campi di due fili. Alla fine si torna alla bussola.
+
+**Percorso:** esperienza di Ørsted · linee di campo e regola della mano destra · legge di Biot–Savart · filo rettilineo lungo · esercizi · due fili e principio di sovrapposizione · di quanto ruota l'ago.
+:::
+
+## Slide della lezione
+
+::: {style="position: relative; padding-top: 56.25%;"}
+<iframe src="slides.html" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" allowfullscreen></iframe>
+:::
+
+[Apri le slide a schermo intero ↗](slides.html){target="_blank" .btn .btn-primary}
