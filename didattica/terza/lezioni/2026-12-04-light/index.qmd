@@ -1,0 +1,21 @@
+---
+title: "Light: prisms, mirrors and a puddle that is not there"
+subtitle: "In una giornata calda una strada asciutta sembra bagnata: che cosa stai vedendo davvero?"
+date: 2026-12-04
+tipo: "Lecture"
+categories: [Fisica]
+---
+
+::: {.callout-note appearance="simple" icon=false}
+Un prisma separa i colori della luce bianca: per capire perché serve la rifrazione, cioè quello che succede quando la velocità della luce cambia passando da un mezzo a un altro. Con gli stessi strumenti si torna sulla strada che sembra bagnata, e si chiude con lo specchio piano.
+
+**Percorso:** dispersione in un prisma · rifrazione e indice di rifrazione · angolo critico e riflessione totale interna · miraggio · riflessione e specchio piano.
+:::
+
+## Slide della lezione
+
+::: {style="position: relative; padding-top: 56.25%;"}
+<iframe src="slides.html" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" allowfullscreen></iframe>
+:::
+
+[Apri le slide a schermo intero ↗](slides.html){target="_blank" .btn .btn-primary}
