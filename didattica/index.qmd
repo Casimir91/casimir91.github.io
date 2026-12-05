@@ -22,6 +22,7 @@ listing:
       path: quarta/index.qmd
     - title: "Corso TOLC"
       description: "Contenuti in arrivo."
+      path: tolc/index.qmd
 ---
 
 ```{=html}

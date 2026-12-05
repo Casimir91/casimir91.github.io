@@ -1,0 +1,4 @@
+# generato da scripts/gen-classe-app.py: l'app di questa classe
+format:
+  html:
+    include-in-header: _app-head.html

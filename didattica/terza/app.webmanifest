@@ -1,0 +1,32 @@
+{
+  "id": "/didattica/terza/",
+  "name": "Terza · Prof. Rosi",
+  "short_name": "Terza",
+  "description": "Lezioni e materiali: classe Terza.",
+  "lang": "it",
+  "start_url": "index.html?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#293133",
+  "icons": [
+    {
+      "src": "../../img/classe-terza-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../../img/classe-terza-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../../img/classe-terza-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

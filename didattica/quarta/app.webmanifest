@@ -1,0 +1,32 @@
+{
+  "id": "/didattica/quarta/",
+  "name": "Quarta · Prof. Rosi",
+  "short_name": "Quarta",
+  "description": "Lezioni e materiali: classe Quarta.",
+  "lang": "it",
+  "start_url": "index.html?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#293133",
+  "icons": [
+    {
+      "src": "../../img/classe-quarta-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../../img/classe-quarta-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../../img/classe-quarta-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
