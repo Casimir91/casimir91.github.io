@@ -1,0 +1,22 @@
+{
+  "id": "clock-timer",
+  "name": "Clock & Timer",
+  "short_name": "Clock & Timer",
+  "description": "Classroom clock and countdown timer with a mini floating view. Works offline.",
+  "lang": "en",
+  "start_url": "clock.html?source=pwa",
+  "scope": "clock.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#293133",
+  "theme_color": "#071d19",
+  "icons": [
+    { "src": "../img/clock-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "../img/clock-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "../img/clock-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Timer", "url": "clock.html?source=pwa#timer", "icons": [{ "src": "../img/clock-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Clock", "url": "clock.html?source=pwa", "icons": [{ "src": "../img/clock-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ]
+}

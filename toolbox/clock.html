@@ -23,6 +23,11 @@
 <meta name="twitter:description" content="Classroom clock and countdown timer in one page: large HH:MM:SS display, presets, visual and audible alarm, animated scenes.">
 <meta name="twitter:image" content="https://ermesfrosi.it/img/clock-og.png">
 <!-- tool-meta:end -->
+<link rel="manifest" href="clock.webmanifest">
+<meta name="theme-color" content="#071d19">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Clock &amp; Timer">
 <link rel="stylesheet" href="toolbox.css">
 <script src="toolbox.js"></script>
 <style>
@@ -76,6 +81,37 @@
   body.done { --primary: #fff; --border: rgba(255,255,255,.4); animation: flash .8s steps(1) infinite; }
   @keyframes flash { 50% { background: var(--danger); color: #fff; } }
   @media (prefers-reduced-motion: reduce) { body.done { animation: none; background: var(--danger); color: #fff; } }
+  body.done .primary { color: #000; }
+
+  /* ---------- mini timer: only the time and Start/Stop. Same element in the floating window and in the compact page ---------- */
+  .mini {
+    position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4vh;
+    padding: .35rem; background: var(--bg); color: var(--fg); overflow: hidden;
+  }
+  .mini-time { font-size: min(29vw, 50vh); }
+  .mini.long .mini-time { font-size: min(21vw, 50vh); }
+  .mini-start { min-height: 0; height: clamp(2rem, 24vh, 3.75rem); min-width: min(11rem, 70vw); padding: 0 1.5rem; font-size: clamp(.9rem, 10vh, 1.5rem); line-height: 1; }
+  .mini-back { position: absolute; top: .3rem; right: .3rem; min-width: 2rem; min-height: 2rem; padding: 0; opacity: .6; }
+  .mini-back:hover, .mini-back:focus-visible { opacity: 1; }
+  /* very low and wide box: time and button side by side */
+  @media (max-height: 120px) and (min-width: 220px) {
+    .mini { flex-direction: row; gap: 4vw; }
+    .mini-time { font-size: min(19vw, 62vh); }
+    .mini.long .mini-time { font-size: min(14vw, 62vh); }
+    .mini-start { height: clamp(1.8rem, 52vh, 3rem); min-width: 0; padding: 0 .9rem; font-size: 1rem; }
+    .mini:not(.pip) { padding-right: 2.6rem; }
+  }
+  .mini.pip .mini-back { display: none; }   /* the floating window has its own close button */
+  .mini.done { --primary: #fff; --border: rgba(255,255,255,.4); animation: flash .8s steps(1) infinite; }
+  .mini.done .mini-start { color: #000; }
+  @media (prefers-reduced-motion: reduce) { .mini.done { animation: none; background: var(--danger); color: #fff; } }
+  body.mini-on > :not(.mini):not(script) { display: none !important; }
+
+  /* ---------- installed app ---------- */
+  @media (max-width: 500px) { .pwa-word { display: none; } }
+  html.app .topbar a { display: none; }      /* no browser around it: "← Toolbox" has nowhere to go */
+  .toast { position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); z-index: 60; max-width: 92vw; padding: .7rem 1rem; background: var(--surface); border: 1px solid var(--primary); border-radius: var(--leaf-s); text-align: center; }
 </style>
 </head>
 <body data-zoom-max="1.3" data-ambient>
@@ -128,8 +164,18 @@
       <button class="zoom-out" type="button" aria-label="Smaller digits">A−</button>
       <button class="zoom-in" type="button" aria-label="Larger digits">A+</button>
       <button id="fs" type="button" aria-pressed="false" class="toggle" hidden>⛶ Full screen</button>
+      <button id="miniBtn" type="button" aria-pressed="false" class="toggle">⧉ Mini timer</button>
     </div>
   </section>
+
+  <div class="mini" id="mini" role="group" aria-label="Mini timer" hidden>
+    <button type="button" class="mini-back" id="mini-back" title="Back to the full page" aria-label="Back to the full page">⤢</button>
+    <div class="digits mini-time" id="mini-time" role="timer">05:00</div>
+    <button type="button" class="primary mini-start" id="mini-start">Start</button>
+  </div>
+
+  <button type="button" class="toggle" id="pwaBtn" title="Install as an app" aria-label="Install as an app" hidden>⤓<span class="pwa-word"> Install</span></button>
+  <div class="toast" id="toast" role="status" hidden></div>
 
 <script>
 /* Tabs: Clock | Timer in one page. #timer in the address opens the Timer tab.
@@ -236,7 +282,11 @@
   let total = 300_000;     // ms set by the user
   let remaining = total;   // ms
   let endAt = 0;           // epoch ms
-  let running = false, iv = null, alarmIv = null, audio = null;
+  let running = false, audio = null;
+  let beepsLeft = 0, nextBeep = 0;
+  const subs = [];         // views that mirror the timer (the mini timer)
+  const state = () => ({ text: $("display").textContent, running, done: document.body.classList.contains("done") });
+  const emit = () => subs.forEach(f => f(state()));
 
   function render(ms) {
     const s = Math.ceil(ms / 1000);
@@ -247,6 +297,7 @@
     const pct = total > 0 ? Math.max(0, Math.min(100, (ms / total) * 100)) : 0;
     $("ring").style.setProperty("--p", pct + "%");
     TbTabs.timer(running ? txt : "");
+    emit();
   }
   const readInputs = () => {
     const m = Math.max(0, parseInt($("min").value) || 0);
@@ -278,12 +329,13 @@
     document.body.classList.add("done");
     document.body.classList.remove("idle");
     $("status-timer").textContent = "Time is up!";
-    beep(); let n = 0;
-    alarmIv = setInterval(() => { beep(); if (++n >= 15) clearInterval(alarmIv); }, 1000);
+    beep(); beepsLeft = 15; nextBeep = Date.now() + 1000;
+    emit();
   }
   function alarmOff() {
     document.body.classList.remove("done");
-    clearInterval(alarmIv);
+    beepsLeft = 0;
+    emit();
   }
 
   /* ---------- run control ---------- */
@@ -293,13 +345,31 @@
     render(remaining);
   }
   function stop() {
-    running = false; clearInterval(iv);
+    running = false;
     TbTabs.timer("");
     $("start").textContent = "Start"; $("setup").style.opacity = "";
+    emit();
+  }
+
+  /* One clock for countdown and beeps. It lives in a worker because browsers slow down the timers
+     of a hidden or minimised page, which is the normal case while only the mini window is on screen. */
+  function tickAll() {
+    if (running) loop();
+    if (beepsLeft > 0 && Date.now() >= nextBeep) { beep(); beepsLeft--; nextBeep += 1000; }
+  }
+  try {
+    const url = URL.createObjectURL(new Blob(["setInterval(() => postMessage(0), 100)"], { type: "text/javascript" }));
+    const w = new Worker(url);
+    w.onmessage = tickAll;
+    w.onerror = () => { w.terminate(); setInterval(tickAll, 100); };
+  } catch (e) { setInterval(tickAll, 100); }
+
+  function unlockAudio() {   // must be called from a tap/click
+    if (!audio) { try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+    if (audio && audio.state === "suspended") audio.resume();
   }
   $("start").onclick = () => {
-    if (!audio) { try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
-    if (audio && audio.state === "suspended") audio.resume(); // needs a user gesture
+    unlockAudio();
     alarmOff();
     if (running) { stop(); $("status-timer").textContent = "Paused"; return; }
     if (remaining <= 0 || remaining === total) { total = remaining = readInputs(); }
@@ -307,7 +377,7 @@
     running = true; endAt = Date.now() + remaining;
     $("start").textContent = "Pause"; $("setup").style.opacity = .4;
     $("status-timer").textContent = "Running";
-    iv = setInterval(loop, 100); loop();
+    loop();
   };
   $("reset").onclick = () => {
     stop(); alarmOff();
@@ -348,9 +418,19 @@
     syncFs();
   }
 
+  window.TbTimer = {
+    subscribe(f) { subs.push(f); f(state()); },
+    unlockAudio,
+    toggle() {             // the single button of the mini timer
+      if (state().done) $("reset").onclick();      // silence the alarm, back to the set time
+      else $("start").onclick();
+    },
+  };
+
   render(remaining);
 })();
 </script>
+<script src="clock-app.js"></script>
 <script src="ambient.js"></script>
 </body>
 </html>
