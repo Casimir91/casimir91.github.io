@@ -5,7 +5,7 @@
   "description": "A physics-and-music playground: loops, pads, keys, XY effects and export.",
   "lang": "en",
   "start_url": "groovebox.html?source=pwa",
-  "scope": "./",
+  "scope": "groovebox.html",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#293133",

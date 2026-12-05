@@ -1,0 +1,32 @@
+{
+  "id": "/didattica/prima/",
+  "name": "Prima · Prof. Rosi",
+  "short_name": "Prima",
+  "description": "Lezioni e materiali: classe Prima.",
+  "lang": "it",
+  "start_url": "index.html?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#293133",
+  "icons": [
+    {
+      "src": "../../img/classe-prima-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../../img/classe-prima-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../../img/classe-prima-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
