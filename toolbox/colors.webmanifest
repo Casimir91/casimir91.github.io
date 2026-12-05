@@ -5,7 +5,7 @@
   "description": "Esplora i colori: codici hex, nomi, coordinate OKLCH e il cilindro magico in 3D. Funziona offline.",
   "lang": "it",
   "start_url": "colors.html?source=pwa",
-  "scope": "./",
+  "scope": "colors.html",
   "display": "standalone",
   "background_color": "#293133",
   "theme_color": "#071d19",
