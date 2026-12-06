@@ -23,6 +23,11 @@
 <meta name="twitter:description" content="Random groups, a wheel of names and a seating plan from one class list. Names stay on your device.">
 <meta name="twitter:image" content="https://ermesfrosi.it/img/classkit-og.png">
 <!-- tool-meta:end -->
+<link rel="manifest" href="classkit.webmanifest">
+<meta name="theme-color" content="#071d19">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Class Kit">
 <link rel="stylesheet" href="toolbox.css">
 <link rel="stylesheet" href="classkit.css">
 <script src="toolbox.js"></script>
@@ -41,6 +46,7 @@
       <button type="button" id="clsDel" class="danger clsdel" aria-label="Delete this class" title="Delete this class">🗑</button>
       <button type="button" id="namesBtn">Names</button>
       <button type="button" id="hereBtn" aria-expanded="false" aria-controls="herePanel">Here</button>
+      <button type="button" id="backupBtn" title="Save your classes to a file, or load them on this device">⇅ Backup</button>
       <button type="button" id="tourBtn" class="tourbtn" title="A short animation that shows how Class Kit works">▶ First steps</button>
     </header>
     <div class="here" id="herePanel" hidden>
@@ -58,6 +64,7 @@
     <div class="start" id="empty" hidden>
       <p><b>Start with your class.</b> Paste the names, or load them from Excel, Google Sheets, Word, LibreOffice or a CSV file.</p>
       <button type="button" class="primary" id="emptyBtn">Add the names</button>
+      <button type="button" id="restoreBtn">Load a backup file</button>
       <p class="note">Names are saved only in this browser, on this device. First names are enough.</p>
     </div>
 
@@ -259,9 +266,35 @@
     <iframe id="tourFrame" title="Class Kit, first steps"></iframe>
   </dialog>
 
+  <!-- backup: classes to a file and back -->
+  <dialog id="backupDlg" aria-labelledby="backupTitle">
+    <form method="dialog" class="dlg">
+      <h2 id="backupTitle">Backup</h2>
+      <p class="note">Save your classes to a file to keep a copy or move them to another device. The file contains the students' names: keep it private.</p>
+      <div class="imp-row" id="bkExport">
+        <button type="button" class="primary" id="bkAll">Export all classes</button>
+        <button type="button" id="bkOne">Export this class</button>
+      </div>
+      <div class="imp-row">
+        <button type="button" id="bkPick">Load a backup file…</button>
+        <input type="file" id="bkFile" accept=".json,application/json" hidden>
+      </div>
+      <div id="bkFound" hidden>
+        <p id="bkList" aria-live="polite"></p>
+        <div class="imp-row">
+          <button type="button" class="primary" id="bkAdd">Import</button>
+          <button type="button" id="bkReplace" hidden>Replace the ones already here</button>
+        </div>
+      </div>
+      <div class="dlg-actions"><span class="grow"></span><button type="submit">Close</button></div>
+    </form>
+  </dialog>
+
+  <button type="button" class="toggle" id="pwaBtn" title="Install as an app" aria-label="Install as an app" hidden>⤓<span class="pwa-word"> Install</span></button>
   <div class="toast" id="toast" hidden role="status"></div>
   <div class="print-head" id="printHead"></div>
 
+<script src="classkit-app.js"></script>
 <script type="module" src="classkit.js"></script>
 </body>
 </html>

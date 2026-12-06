@@ -1,0 +1,18 @@
+{
+  "id": "class-kit",
+  "name": "Class Kit",
+  "short_name": "Class Kit",
+  "description": "Random groups, a wheel of names and a seating plan from one class list. Names stay on your device. Works offline.",
+  "lang": "en",
+  "start_url": "classkit.html?source=pwa",
+  "scope": "classkit.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#293133",
+  "theme_color": "#071d19",
+  "icons": [
+    { "src": "../img/classkit-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "../img/classkit-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "../img/classkit-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
