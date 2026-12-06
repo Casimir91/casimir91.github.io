@@ -34,7 +34,7 @@ G = {"bg": "#071D19", "acc": "#C6F432", "sec": "#1A8E7B"}   # Acid notte
 AMB = "#F2B84B"
 OG_PX = 256        # anteprima social: sotto i 300 px WhatsApp mostra la scheda compatta (miniatura a sinistra)
 OWN_BG = {"alba": "#003945"}   # Alba: petrolio di Electro dreams, come la pagina (oro sul petrolio)
-IDS = ["clock", "calculator", "weighted", "classkit", "stats", "snake", "graph", "wordle", "arkana", "alba", "colors", "thumb", "groovebox", "mosaicus", "report"]
+IDS = ["clock", "calculator", "weighted", "classkit", "stats", "graph", "wordle", "arkana", "alba", "colors", "thumb", "groovebox", "mosaicus", "report"]
 PWA = ("colors", "thumb", "groovebox")   # icone con set PWA: 192, 512, maskable, apple, og
 
 PAL = json.load(open(args.palette)) if args.palette else {}

@@ -334,13 +334,6 @@ Power ∝ 1/f. White: slope 0. Brown: slope −2.
 
 :::
 
-## Use it on real data
-
-```{=html}
-<p>Now take a real measurement. <b>Snake Lab</b> reads your data and runs these steps for you: noise, memory, fit, residuals.</p>
-<p><a class="btn btn-primary" href="../../toolbox/snake.html">Open Snake Lab →</a></p>
-```
-
 ::: {.callout-note collapse="true"}
 ## Words
 
@@ -354,7 +347,7 @@ Power ∝ 1/f. White: slope 0. Brown: slope −2.
 - **model**: a curve that describes the signal, like Newton's law of cooling.
 - **τ (tau)**: the cooling time of the tea. Larger means slower cooling.
 - **residual**: reading minus model, point by point.
-- **χ² (chi-squared)**: residuals measured in units of σ. Around 1, the model fits. You will meet it in Snake Lab.
+- **χ² (chi-squared)**: residuals measured in units of σ. Around 1, the model fits.
 :::
 
 ::: {.callout-note collapse="true"}

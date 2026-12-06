@@ -14,12 +14,14 @@ project:
     - didattica/classe-app.js
     - didattica/classe-sw.js
     - didattica/*/app.webmanifest
-    - toolbox/snake.py
     - toolbox/vendor/**
     - mosaicus/app/**
     - mosaicus/mosaicus_firmware.ino
     - mosaicus/media/*
     - fonts/*
+    - "!_archivio/**"
+    - "!_to_delete/**"
+    - "!.venv/**"
 
 website:
   title: "Prof. Rosi"

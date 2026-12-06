@@ -1,0 +1,7 @@
+## Use it on real data
+
+```{=html}
+<p>Now take a real measurement. <b>Snake Lab</b> reads your data and runs these steps for you: noise, memory, fit, residuals.</p>
+<p><a class="btn btn-primary" href="../../toolbox/snake.html">Open Snake Lab →</a></p>
+```
+
