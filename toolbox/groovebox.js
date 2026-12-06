@@ -12,7 +12,7 @@ import { Screen } from '../mosaicus/app/js/screen.js';
 import { SCALES, noteFreq, TIMBRES } from '../mosaicus/app/js/dsp.js';
 import { prepareRecorder, Tap, encodeWav, encodeMp3, zip } from './gb-export.js';
 import { initSong } from './gb-song.js';
-import { buildShaper, buildInsert, dropInsert, initFx } from './gb-fx.js';
+import { buildShaper, buildInsert, dropInsert, setShaper, setShaperQuality, initFx } from './gb-fx.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -22,7 +22,7 @@ const WINS = [20, 100, 400]; // mix oscilloscope windows, ms
  *  'ui' (folded lists, the two switches below) is always kept; 'settings' (sounds, patterns, mixer, effects) and 'songs' (Song timeline, recorded loops) can each be switched off:
  *  then nothing of that kind is read or written, and what was saved is erased. */
 const store = {
-  UI: new Set(['help1', 'rack1', 'remember', 'rememberSong']), SONGS: new Set(['song1', 'lib1']),
+  UI: new Set(['help1', 'rack1', 'remember', 'rememberSong', 'lite']), SONGS: new Set(['song1', 'lib1']),
   keep: { settings: true, songs: true }, frozen: false,
   kind(k) { return this.UI.has(k) ? 'ui' : this.SONGS.has(k) ? 'songs' : 'settings'; },
   raw(k) { try { return JSON.parse(localStorage.getItem('groovebox.' + k)); } catch { return null; } },
@@ -32,6 +32,9 @@ const store = {
   wipe(kind) { try { for (const key of Object.keys(localStorage)) if (key.startsWith('groovebox.') && this.kind(key.slice(10)) === kind) localStorage.removeItem(key); } catch { /* private mode */ } },
 };
 store.keep.settings = store.raw('remember') !== false; store.keep.songs = store.raw('rememberSong') !== false;
+const TOUCH = matchMedia('(pointer: coarse)').matches; // phones and tablets
+let LITE = store.get('lite', TOUCH);                    // light mode (⚙): less work for the processor; on by default on touch devices
+setShaperQuality(LITE ? '2x' : '4x');
 const WAVES = { choice: ['sine', 'sawtooth', 'square', 'triangle', 'custom'], labels: ['Sine', 'Saw', 'Square', 'Triangle', 'Custom'] };
 
 // ---------------------------------------------------------------- sounds and their parameters
@@ -278,6 +281,7 @@ const shiftSemi = (r, d) => semis(r + dstep(d)) - foldOf(d);
 const harmCache = new WeakMap();
 function setWave(ctx, o, w) {
   if (w !== 'custom') { o.type = w; return; }
+  ctx = ctx.real || ctx;
   const key = S.harm.join(','); let m = harmCache.get(ctx);
   if (!m || m.key !== key) { const re = new Float32Array(9), im = new Float32Array(9); S.harm.forEach((a, i) => { im[i + 1] = a; }); if (!S.harm.some((a) => a > 0)) im[1] = 1; m = { key, pw: ctx.createPeriodicWave(re, im) }; harmCache.set(ctx, m); }
   o.setPeriodicWave(m.pw);
@@ -353,7 +357,7 @@ function makeStrips(dryOut, wetIn) {
   for (const s of SOUNDS) {
     const vol = A.ctx.createGain(), send = A.ctx.createGain(), chip = WS_CHIP[GROUP[s.id]];
     vol.gain.value = volGain(s.id); send.gain.value = S.mix[s.id].send / 100;
-    vol.connect(chip ? (ins[chip] ||= buildInsert(A.ctx, dryOut, chip, A.fx.ws)).input : dryOut); vol.connect(send); send.connect(wetIn); if (s.id !== 'vox') vol.connect(A.gan[GROUP[s.id]]); o[s.id] = { vol, send }; // the voice reaches the Pads meter through the pad's own tap
+    vol.connect(chip ? (ins[chip] ||= buildInsert(A.ctx, dryOut, chip, A.fx.ws)).input : dryOut); if (S.mix[s.id].send > 0) vol.connect(send); send.connect(wetIn); /* sends are at 0: unconnected, the main reverb costs nothing */ if (s.id !== 'vox') vol.connect(A.gan[GROUP[s.id]]); o[s.id] = { vol, send }; // the voice reaches the Pads meter through the pad's own tap
   }
   return o;
 }
@@ -376,13 +380,13 @@ function applyReverbTime() { clearTimeout(irTimer); irTimer = setTimeout(() => {
 function buildFx(ctx, lp, comp, main = false, group = null) {
   const G = (v = 0) => { const g = ctx.createGain(); g.gain.value = v; return g; };
   const rs = G(), cS = ctx.createConvolver(), cL = ctx.createConvolver(), oS = G(1), oL = G(0);
-  cS.buffer = impulse(ctx, 0.6); cL.buffer = impulse(ctx, 2.8); lp.connect(rs); rs.connect(cS); rs.connect(cL); cS.connect(oS); cL.connect(oL); oS.connect(comp); oL.connect(comp);
+  cS.buffer = impulse(ctx, 0.6); cL.buffer = impulse(ctx, 2.8); rs.connect(cS); rs.connect(cL); cS.connect(oS); cL.connect(oL); oS.connect(comp); oL.connect(comp);
   const es = G(), dl = ctx.createDelay(2), fb = G(0.4), ef = ctx.createBiquadFilter(); ef.type = 'lowpass'; ef.frequency.value = 3500; dl.delayTime.value = 0.25;
   lp.connect(es); es.connect(dl); dl.connect(ef); ef.connect(fb); fb.connect(dl); ef.connect(comp);
   const fs = G(), fd = ctx.createDelay(0.05), lfo = ctx.createOscillator(), depth = G(0.002), ffb = G(0.5); fd.delayTime.value = 0.005; lfo.frequency.value = 0.5;
   lfo.connect(depth); depth.connect(fd.delayTime); lfo.start(); lp.connect(fs); fs.connect(fd); fd.connect(ffb); ffb.connect(fd); fd.connect(comp);
   const ws = buildShaper(ctx, lp, comp, main, main ? 'master' : 'stem', group); // the waveshaper insert: lp → (dry + shaped) → comp
-  return { rs, oS, oL, es, dl, fb, fs, lfo, depth, ffb, ws };
+  return { lp, rs, oS, oL, es, dl, fb, fs, lfo, depth, ffb, ws };
 }
 const ECHO_DIV = [1 / 16, 1 / 8, 3 / 16, 1 / 4, 3 / 8, 1 / 2, 3 / 4, 1]; // delay times in beats: the echo stays in time with the beat
 /** One XY pad position (x, y in 0…1, y up) for one effect; on = false releases it. */
@@ -391,9 +395,15 @@ function fxApply(kind, x, y, on) {
   if (kind === 'filter') { S.fx.hp = on && x > 0.5 ? (x - 0.5) * 200 : 0; S.fx.lp = on && x < 0.5 ? x * 200 : 100; S.fx.res = on ? 10 + y * 80 : 10; applyFx(); return; }
   for (const f of [A.fx, ...(xrec ? xrec.fxs : [])]) fxTo(f, kind, x, y, on); // while recording, the Drums / Bass stems get the same effects
 }
+/** The two reverbs of the XY pad are convolutions, the most expensive thing in the graph: they are fed only while in use (the tail still rings out). */
+function feedReverb(f, on) {
+  clearTimeout(f.rvOff);
+  if (on) { if (!f.rvIn) { f.lp.connect(f.rs); f.rvIn = true; } }
+  else if (f.rvIn) f.rvOff = setTimeout(() => { try { f.lp.disconnect(f.rs); } catch { /* gone */ } f.rvIn = false; }, 300);
+}
 function fxTo(f, kind, x, y, on) {
   const t = A.ctx.currentTime, T = 0.025;
-  if (kind === 'reverb') { f.rs.gain.setTargetAtTime(on ? 0.15 + 0.85 * x : 0, t, T); f.oS.gain.setTargetAtTime(1 - y, t, T); f.oL.gain.setTargetAtTime(y, t, T); }
+  if (kind === 'reverb') { feedReverb(f, on); f.rs.gain.setTargetAtTime(on ? 0.15 + 0.85 * x : 0, t, T); f.oS.gain.setTargetAtTime(1 - y, t, T); f.oL.gain.setTargetAtTime(y, t, T); }
   else if (kind === 'echo') {
     f.es.gain.setTargetAtTime(on ? 0.8 : 0, t, T); f.dl.delayTime.setTargetAtTime((60 / S.bpm) * ECHO_DIV[Math.min(7, Math.floor(x * 8))], t, 0.05);
     f.fb.gain.setTargetAtTime(on ? 0.2 + 0.65 * y : 0.45, t, T);
@@ -426,12 +436,12 @@ function engine() {
 
 const noiseCache = new WeakMap();
 function noise(ctx) {
-  let b = noiseCache.get(ctx);
+  const real = ctx.real || ctx; let b = noiseCache.get(real);
   if (!b) { // seeded: the same noise every time, so waveforms can be compared
     const n = Math.round(ctx.sampleRate); b = ctx.createBuffer(1, n, ctx.sampleRate);
     const d = b.getChannelData(0); let s = 12345;
     for (let i = 0; i < n; i++) { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; d[i] = s / 2147483648 - 1; }
-    noiseCache.set(ctx, b);
+    noiseCache.set(real, b);
   }
   return b;
 }
@@ -465,12 +475,14 @@ function ksData(sr, f, t60, bright) {
     const j2 = j + 1 === N ? 0 : j + 1; ring[j] = g * 0.5 * (v + ring[j2]); j = j2;
   }
   for (let n = 0; n < len; n++) out[n] /= peak * 1.0;
-  if (ksCache.size > 300) ksCache.clear();
+  if (ksCache.size > 160) ksCache.clear();
   ksCache.set(key, out); return out;
 }
+const ksBuffers = new WeakMap(); // one AudioBuffer per computed string, shared by all the notes that play it (a new copy per note was hundreds of kB each time)
 function string(ctx, out, t, f, t60, bright, gain) {
-  const d = ksData(ctx.sampleRate, f, t60, bright), b = ctx.createBuffer(1, d.length, ctx.sampleRate);
-  b.getChannelData(0).set(d);
+  const d = ksData(ctx.sampleRate, f, t60, bright);
+  let b = ksBuffers.get(d);
+  if (!b) { b = ctx.createBuffer(1, d.length, ctx.sampleRate); b.getChannelData(0).set(d); ksBuffers.set(d, b); }
   const src = ctx.createBufferSource(); src.buffer = b;
   const g = ctx.createGain(); g.gain.value = gain; src.connect(g).connect(out); src.start(t);
 }
@@ -579,7 +591,7 @@ const VOICES = {
     const d = p.decay / 1000, o = ctx.createOscillator();
     o.frequency.setValueAtTime(p.f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, p.f1), t + p.sweep / 1000);
     let node = o.connect(env(ctx, t, 0.8, d));
-    if (p.drive > 0) { const sh = ctx.createWaveShaper(); sh.curve = driveCurve(p.drive); sh.oversample = '2x'; node.connect(sh); node = sh; }
+    if (p.drive > 0) { const sh = ctx.createWaveShaper(); sh.curve = driveCurve(p.drive); sh.oversample = ctx.real && LITE ? 'none' : '2x'; node.connect(sh); node = sh; }
     node.connect(out); o.start(t); o.stop(t + d + 0.06);
     if (p.sub > 0) { const so = ctx.createOscillator(); so.frequency.value = Math.max(20, p.f1); so.connect(env(ctx, t, 0.4 * p.sub / 100, d * 1.2)).connect(out); so.start(t); so.stop(t + d * 1.2 + 0.06); }
     if (p.click > 0) { const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2200; noiseSrc(ctx, t, 0.012).connect(hp).connect(env(ctx, t, 0.6 * p.click / 100, 0.01)).connect(out); }
@@ -651,7 +663,7 @@ const VOICES = {
   bass(ctx, out, t, p, row = 0, dur = 0.4, sh = 0) {
     const d = p.decay / 1000, sus = Math.max(0.001, p.sustain / 100), end = t + Math.max(0.03, dur), PK = 0.85 * (p.gain ?? 1), A0 = 0.004;
     const o = ctx.createOscillator(); setWave(ctx, o, p.wave); o.frequency.value = bassFreq(row, p.octave, sh);
-    const ws = ctx.createWaveShaper(); ws.curve = driveCurve(p.drive); ws.oversample = '2x';
+    const ws = ctx.createWaveShaper(); ws.curve = driveCurve(p.drive); ws.oversample = ctx.real && LITE ? 'none' : '2x';
     const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = p.reso;
     lp.frequency.setValueAtTime(Math.min(p.cutoff * 4, 18000), t); lp.frequency.exponentialRampToValueAtTime(Math.max(60, p.cutoff), t + Math.min(d, 0.25));
     const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(PK, t + A0);
@@ -665,10 +677,31 @@ const VOICES = {
 };
 VOICES.kchord = VOICES.arp; VOICES.klow = VOICES.arp;
 VOICES.ohat = VOICES.hat; // same noise, other parameters (longer decay)
+/** Every note builds its own little graph. A voice bag stands in for the AudioContext while the note is built, remembers the nodes and
+ *  disconnects them all when the last source has ended: the browser (on iPhone above all) does not have to find them by itself, so they cannot pile up. */
+function voiceBag(ctx) {
+  const nodes = [], sources = [];
+  const keep = (n) => { nodes.push(n); return n; }, source = (n) => { sources.push(n); return keep(n); };
+  return {
+    real: ctx, sampleRate: ctx.sampleRate, length: ctx.length,
+    get currentTime() { return ctx.currentTime; },
+    createGain: () => keep(ctx.createGain()), createBiquadFilter: () => keep(ctx.createBiquadFilter()), createWaveShaper: () => keep(ctx.createWaveShaper()),
+    createOscillator: () => source(ctx.createOscillator()), createBufferSource: () => source(ctx.createBufferSource()),
+    createBuffer: (...a) => ctx.createBuffer(...a), createPeriodicWave: (...a) => ctx.createPeriodicWave(...a),
+    arm() { // call once the note is fully built
+      let left = sources.length;
+      const free = () => { for (const n of nodes) { try { n.disconnect(); } catch { /* already free */ } } nodes.length = sources.length = 0; };
+      if (!left) return free();
+      for (const s of sources) s.addEventListener('ended', () => { if (--left === 0) free(); }, { once: true });
+    },
+  };
+}
 function playSound(ctx, out, id, t, row = 0, dur = 0.4, vel = 1, sh = 0, over = null) {
+  const bag = ctx === A?.ctx ? voiceBag(ctx) : null, c = bag || ctx; // offline renders (Lab) need no cleaning
   let dest = out;
-  if (vel !== 1) { dest = ctx.createGain(); dest.gain.value = vel; dest.connect(out); }
-  VOICES[id](ctx, dest, t, over ? { ...S.params[id], ...over } : S.params[id], row, dur, sh);
+  if (vel !== 1) { dest = c.createGain(); dest.gain.value = vel; dest.connect(out); }
+  VOICES[id](c, dest, t, over ? { ...S.params[id], ...over } : S.params[id], row, dur, sh);
+  bag?.arm();
 }
 
 /** How long (s) a sound lasts, for the Sound lab time axis. */
@@ -912,7 +945,9 @@ function patAt(ti, st, b) {
 function bassOf(b) { const sl = SL.bass; if (!sl.cur) return NOBASS; return sl.cur === 'mine' ? { b: S.bass, l: S.bl } : CLIP_BY_ID[sl.cur].bars[b % 4]; }
 
 // ---------------------------------------------------------------- scheduler (look-ahead)
-const LOOKAHEAD = 0.12, TICK_MS = 25;
+const LOOKAHEAD = 0.12, TICK_MS = 25, LATE = 0.05;
+// how far ahead the loop is scheduled: more in light mode (a busy phone), much more in a hidden page (its timers are slowed down)
+const ahead = () => (document.hidden ? 1.2 : LITE ? 0.2 : LOOKAHEAD);
 let playing = false, step = 0, nextT = 0, timer = 0;
 const queue = [];   // steps waiting to be shown by the playhead
 const hits = [];    // recent hits, for the triggered mix oscilloscope: { t, id, seg: {win: Float32Array|null} }
@@ -952,7 +987,7 @@ function arpNote(st, id) {
 }
 function tick() {
   const sd = 60 / S.bpm / 4;
-  while (nextT < A.ctx.currentTime + LOOKAHEAD) {
+  while (nextT < A.ctx.currentTime + ahead()) {
     if (step === 0) { // bar line: queued clips enter here, always on time
       if (bar === 0) cycleT0 = nextT; // start of the 4-bar cycle: the recorders measure positions from here
       if (xrec) recBar(nextT);
@@ -964,17 +999,18 @@ function tick() {
     }
     const tt = nextT + (step % 2 ? (S.swing / 100) * sd : 0), sh = S.prog[bar], idx = bar * STEPS + step;
     const kev = liveEv('lkeys'), pev = liveEv('lpads');
-    if (kev.length && audible('keys')) for (const e of kev) if (e.p >= idx && e.p < idx + 1) hit('keys', nextT + (e.p - idx) * sd, A.strips, e.m, 1, e.d * sd);
-    if (pev.length && !S.mute.pads) for (const e of pev) if (e.p >= idx && e.p < idx + 1) padHit(e.m, nextT + (e.p - idx) * sd, null, e.v);
+    const late = nextT < A.ctx.currentTime - LATE; // the page was busy: missed steps are skipped, never played all together in one burst
+    if (!late && kev.length && audible('keys')) for (const e of kev) if (e.p >= idx && e.p < idx + 1) hit('keys', nextT + (e.p - idx) * sd, A.strips, e.m, 1, e.d * sd);
+    if (!late && pev.length && !S.mute.pads) for (const e of pev) if (e.p >= idx && e.p < idx + 1) padHit(e.m, nextT + (e.p - idx) * sd, null, e.v);
     TRACKS.forEach((tr, ti) => {
       const v = patAt(ti, step, bar);
-      if (v && audible(tr.id)) for (const [k, vel] of ROLLS[v]) {
+      if (!late && v && audible(tr.id)) for (const [k, vel] of ROLLS[v]) {
         if (S.arps[tr.id] && S.arps[tr.id].mode === 'chord') { const ch = arpPool(rowAtP(step), tr.id === 'kchord' ? { ...S.arps[tr.id], n: 3 + S.ext } : S.arps[tr.id]); for (const r of ch) hit(tr.id, tt + k * sd, A.strips, r, (vel * 1.15) / Math.sqrt(ch.length), 0.4, sh); } // all the notes at once
         else hit(tr.id, tt + k * sd, A.strips, S.arps[tr.id] ? arpNote(step, tr.id) : rowAtP(step), vel, 0.4, sh);
       }
     });
-    if (curBass.b[step] >= 0 && audible('bass')) hit('bass', tt, A.strips, curBass.b[step], 1, noteLenOf(curBass.b, curBass.l, step) * sd, sh);
-    queue.push({ i: step, t: tt, bar });
+    if (!late && curBass.b[step] >= 0 && audible('bass')) hit('bass', tt, A.strips, curBass.b[step], 1, noteLenOf(curBass.b, curBass.l, step) * sd, sh);
+    queue.push({ i: step, t: tt, bar }); if (queue.length > 128) queue.shift();
     nextT += sd; step = (step + 1) % STEPS; if (step === 0) { bar = (bar + 1) % 4; resetArp(); }
   }
 }
@@ -986,7 +1022,17 @@ function play() {
   tick(); timer = setInterval(tick, TICK_MS);
   paintTransport();
 }
+/** Lets go of everything held: Note Repeat and keys whose “finger up” was lost (it happens on phones). */
+function releaseAll() { for (const who of [...repeats.keys()]) padUp(who); for (const m of [...held.keys()]) { held.get(m).n = 1; noteOff(m); } kbPtr.clear(); }
+document.addEventListener('visibilitychange', () => { if (document.hidden) releaseAll(); });
+/** Disconnects the channel strips of a finished loop session, Waveshaper inserts included: left connected they pile up at every Play. */
+function freeStrips(set, mon) {
+  const nodes = SOUNDS.flatMap((s) => [set[s.id].vol, set[s.id].send]);
+  for (const h of Object.values(set.$ins || {})) { dropInsert(h, mon); nodes.push(h.input, h.dry, h.drive, h.sh, h.dc, h.wet); }
+  for (const n of nodes) { try { n.disconnect(); } catch { /* already free */ } }
+}
 function stop() {
+  releaseAll();
   if (!playing) return;
   if (recording) stopRec();
   if (padRec) stopPadRec();
@@ -995,8 +1041,8 @@ function stop() {
   for (const k of LIVE_LANES) { SL[k].cur = 'live'; SL[k].next = undefined; } // after a Song the loops you recorded play again
   clearInterval(timer); playing = false; queue.length = 0; setCur(-1, -1);
   if (A?.sess) {
-    const { dry, wet } = A.sess, t = A.ctx.currentTime, ins = Object.values(A.strips.$ins || {}), mon = A.fx.ws;
-    dry.gain.setTargetAtTime(0, t, 0.01); wet.gain.setTargetAtTime(0, t, 0.01); setTimeout(() => { dry.disconnect(); wet.disconnect(); ins.forEach((h) => dropInsert(h, mon)); }, 400);
+    const { dry, wet } = A.sess, t = A.ctx.currentTime, strips = A.strips, mon = A.fx.ws;
+    dry.gain.setTargetAtTime(0, t, 0.01); wet.gain.setTargetAtTime(0, t, 0.01); setTimeout(() => { dry.disconnect(); wet.disconnect(); freeStrips(strips, mon); }, 400);
     A.sess = null; A.strips = null;
   }
   paintTransport();
@@ -1035,11 +1081,11 @@ const padGain = () => 1.7 * Math.pow(S.grp.pads / 80, 1.6);
 function padHit(n, t, set, vel = 1) {
   const pd = PADS[n]; if (!pd || !A || S.gmute.pads) return;
   const out = (set || A.aud)[pd.id].vol, sh = playing ? S.prog[Math.floor(posAt(t) / STEPS) % 4] : 0; // always at full level, follows the chord of the bar
-  const tap = A.ctx.createGain(); tap.gain.value = vel * padGain(); tap.connect(out); tap.connect(A.gan.pads); // velocity and Pads fader; the tap also feeds the Pads meter
-  if (pd.chord) { const c = pd.chord === true ? { ks: [0, 2, 4], base: 60, dur: 0.35, vel: 0.6 } : pd.chord; const ks = c.ks.length === 3 && c.ks[0] === 0 && c.ks[1] === 2 ? [0, 2, 4, 6, 8].slice(0, 3 + S.ext) : c.ks; for (const k of ks) playSound(A.ctx, tap, 'keys', t, c.base + S.key + shiftSemi(k, sh), c.dur, c.vel, 0, c.over || null); }
-  else if (pd.vox !== undefined) { S.vgest = pd.vox; playSound(A.ctx, tap, 'vox', t, S.vnote, 0.4, 1, sh, { gest: pd.vox }); }
-  else playSound(A.ctx, tap, pd.id, t, pd.fifth ? (Array.from({ length: ROWS }, (_, r) => r).find((r) => semis(r) % 12 === 7) ?? 2) : 0, pd.dur || 0.4, 1, sh, pd.over);
-  duck(t); hits.push({ t, id: pd.id, seg: {} }); if (hits.length > 40) hits.shift();
+  const bag = voiceBag(A.ctx), tap = bag.createGain(); tap.gain.value = vel * padGain(); tap.connect(out); tap.connect(A.gan.pads); // velocity and Pads fader; the tap also feeds the Pads meter
+  if (pd.chord) { const c = pd.chord === true ? { ks: [0, 2, 4], base: 60, dur: 0.35, vel: 0.6 } : pd.chord; const ks = c.ks.length === 3 && c.ks[0] === 0 && c.ks[1] === 2 ? [0, 2, 4, 6, 8].slice(0, 3 + S.ext) : c.ks; for (const k of ks) playSound(bag, tap, 'keys', t, c.base + S.key + shiftSemi(k, sh), c.dur, c.vel, 0, c.over || null); }
+  else if (pd.vox !== undefined) { S.vgest = pd.vox; playSound(bag, tap, 'vox', t, S.vnote, 0.4, 1, sh, { gest: pd.vox }); }
+  else playSound(bag, tap, pd.id, t, pd.fifth ? (Array.from({ length: ROWS }, (_, r) => r).find((r) => semis(r) % 12 === 7) ?? 2) : 0, pd.dur || 0.4, 1, sh, pd.over);
+  bag.arm(); duck(t); hits.push({ t, id: pd.id, seg: {} }); if (hits.length > 40) hits.shift();
 }
 let padRec = false, lastPad = 0, padFlash = () => {};
 const repeats = new Map(); let repTimer = 0; // pointer or key -> { n, vel, next }
@@ -1055,7 +1101,9 @@ function padDown(n, vel, who) {
 function padUp(who) { repeats.delete(who); if (!repeats.size && repTimer) { clearInterval(repTimer); repTimer = 0; } }
 function repTick() {
   if (!A) return; const iv = (60 / S.bpm / 4) * (S.rep || 1);
-  for (const r of repeats.values()) while (r.next < A.ctx.currentTime + LOOKAHEAD) { padHit(r.n, r.next, null, r.vel); padRecord(r.n, r.next, r.vel); padFlash(r.n, r.vel); r.next += iv; }
+  for (const r of repeats.values()) while (r.next < A.ctx.currentTime + LOOKAHEAD) {
+    if (r.next < A.ctx.currentTime - LATE) { r.next += iv; continue; } // missed repeats are dropped
+    padHit(r.n, r.next, null, r.vel); padRecord(r.n, r.next, r.vel); padFlash(r.n, r.vel); r.next += iv; }
 }
 function padRecord(n, t, vel) { if (padRec && playing) S.ploop.ev.push({ p: +posAt(t).toFixed(3), m: n, v: +vel.toFixed(2), s: S.ploop.ses }); }
 function startPadRec() { if (!playing) play(); padRec = true; S.mute.pads = false; S.ploop.ses += 1; paintPadsUi(); }
@@ -1312,8 +1360,9 @@ function capture() {
   }
 }
 function drawScope() {
-  capture();
-  if (UI.tab !== 'lab' || !$('#sec-scope').open) return;
+  const open = UI.tab === 'lab' && $('#sec-scope').open;
+  if (open || !LITE) capture(); // light mode: no samples are copied while the oscilloscope is out of sight
+  if (!open) return;
   const sr = A?.ctx.sampleRate || 48000, w = S.win;
   scr.divX = S.view === 'spec' ? 3 : 10; scr.divY = 8;
   if (S.view === 'wave') {
@@ -1461,7 +1510,7 @@ function renderLabPanel() {
 }
 // ---------------------------------------------------------------- Export · record: master + Drums + Bass, WAV and/or MP3 320 kbps, in one ZIP
 const EXP = { fmt: store.get('expFmt', 'wav'), trk: store.get('expTrk', ['master', 'drums', 'bass']), bars: store.get('expBars', 0) };
-const MAX_REC = 300; // seconds: the recording is kept in memory as 16-bit samples
+const MAX_REC = TOUCH ? 300 : 600; // seconds (10 minutes on a computer): the recording is kept in memory as 16-bit samples, about 11.5 MB per minute and track
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 /** A stem = the channel strips of one group (Drums or Bass) re-routed through its own copy of the master chain: master level, high-pass + low-pass, reverb and the XY effects. Only the final compressor is shared by the whole mix and cannot be split. */
 function buildStem(group, tapIn) {
@@ -1500,7 +1549,7 @@ function tickExp() {
   if (x.state === 'armed') { expMsg('Armed: it starts on the next bar line…'); return; }
   if (x.state !== 'rec') return;
   const sec = Math.max(0, (A.ctx.currentTime * x.sr - x.t0) / x.sr), mm = Math.floor(sec / 60), ss = Math.floor(sec % 60);
-  expMsg(`● ${mm}:${String(ss).padStart(2, '0')} · bar ${x.bar + 1}${x.n ? ' / ' + x.n : ''}`);
+  expMsg(`● ${mm}:${String(ss).padStart(2, '0')}${x.n ? '' : ` of ${MAX_REC / 60}:00 max`} · bar ${x.bar + 1}${x.n ? ' / ' + x.n : ''}`);
 }
 function recBar(T) { // called by the scheduler at every bar line, with the exact audio time of that bar
   const x = xrec; if (!x) return;
@@ -1540,7 +1589,7 @@ async function finishExport(manual, f1) {
     const d = new Date(), p2 = (n) => String(n).padStart(2, '0'), base = `groovebox_${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}_${S.bpm}bpm`, files = [];
     const names = { master: 'master', drums: 'drums', bass: 'bass' };
     for (const [id, tap] of Object.entries(taps)) {
-      const { L, R } = tap.slice(t0, t1);
+      const { L, R } = tap.slice(t0, t1); tap.chunks = []; // free the raw capture as soon as it has been copied
       if (x.fmt !== 'mp3') files.push({ name: `${base}_${names[id]}.wav`, data: encodeWav(L, R, sr) });
       if (x.fmt !== 'wav') { expMsg(`Encoding MP3 · ${names[id]}…`); files.push({ name: `${base}_${names[id]}.mp3`, data: await encodeMp3(L, R, sr, 320, (f) => expMsg(`Encoding MP3 · ${names[id]} ${Math.round(f * 100)} %`)) }); }
     }
@@ -1704,7 +1753,7 @@ const held = new Map();           // MIDI note -> { off, n }: voices sounding no
 function noteOn(m) {
   engine(); const h = held.get(m);
   if (h) { h.n += 1; return; }
-  const off = keyVoice(A.ctx, A.aud.keys.vol, A.ctx.currentTime + 0.005, S.params.keys, m, null);
+  const bag = voiceBag(A.ctx), off = keyVoice(bag, A.aud.keys.vol, A.ctx.currentTime + 0.005, S.params.keys, m, null); bag.arm();
   held.set(m, { off, n: 1 }); hits.push({ t: A.ctx.currentTime + 0.005, id: 'keys', seg: {} }); if (hits.length > 40) hits.shift();
   if (recording && playing) pend.set(m, { p: loopPos(), s: S.kloop.ses });
   paintKeyOn(m, true);
@@ -2127,12 +2176,14 @@ function drawXY() {
 }
 
 // ---------------------------------------------------------------- main loop
+let skipFrame = false;
 function frame() {
   requestAnimationFrame(frame);
   if (A && playing) { const now = A.ctx.currentTime; let q = null; while (queue.length && queue[0].t <= now) q = queue.shift(); if (q) setCur(q.i, q.bar); }
   if (loopsDirty) { loopsDirty = false; paintLoops(); }
   if (syncDirty) { syncDirty = false; syncAll(); }
   if (stepDirty) { stepDirty = false; paintGrid(); paintBass(); paintArp(); }
+  if (LITE && (skipFrame = !skipFrame)) return; // light mode: canvases and meters at half the frame rate
   drawScope();
   if (UI.tab === 'keys') drawRoll();
   if (UI.tab === 'fx') { drawXY(); paintMeters(); }
@@ -2190,7 +2241,12 @@ function startOver(withSongs) {
 {
   const dlg = $('#cfgDlg'), remS = $('#cfgRem'), remL = $('#cfgRemSong'), wipe = $('#cfgWipe'); let armed = 0;
   $('#cfgInst').innerHTML = SLOTS.map(([k, l]) => `<button data-rs="${k}">↺ ${l}</button>`).join('');
-  const paintCfg = () => { remS.checked = store.keep.settings; remL.checked = store.keep.songs; };
+  const paintCfg = () => { remS.checked = store.keep.settings; remL.checked = store.keep.songs; $('#cfgLite').checked = LITE; };
+  $('#cfgLite').addEventListener('change', (e) => {
+    LITE = e.target.checked; store.set('lite', LITE); setShaperQuality(LITE ? '2x' : '4x');
+    if (A) for (const h of [A.fx.ws, ...(xrec ? xrec.fxs.map((f) => f.ws) : []), ...[A.aud, A.strips].flatMap((set) => (set ? Object.values(set.$ins || {}) : []))]) setShaper(h, A.ctx, false, A.fx.ws);
+    $('#cfgNote').textContent = LITE ? 'Light mode on.' : 'Light mode off: full quality.';
+  });
   const disarm = () => { clearTimeout(armed); wipe.classList.remove('armed'); wipe.textContent = '↺ Start over'; };
   const setKeep = (kind, on) => {
     store.keep[kind] = on; store.set(kind === 'settings' ? 'remember' : 'rememberSong', on);

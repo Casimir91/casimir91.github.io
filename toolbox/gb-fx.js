@@ -33,11 +33,13 @@ function chebFill(a) {
   for (let i = 0; i < N; i++) { const x = xOf(i); let t0 = 1, t1 = x, y = a[0] * t1; for (let n = 2; n <= a.length; n++) { const t2 = 2 * x * t1 - t0; y += a[n - 1] * t2; t0 = t1; t1 = t2; } curve[i] = y / s; }
 }
 
+let OVERSAMPLE = '4x'; // lowered in light mode
+export function setShaperQuality(v) { OVERSAMPLE = v; }
 /** Builds the insert between `input` (the low-pass) and `out` (the compressor). It replaces the direct connection input → out. */
 export function buildShaper(ctx, input, out, withAnalyser, kind = 'master', grp = null) {  // kind: 'master' (the whole mix), 'stem' (a recorded stem of group grp), 'strip' (an insert before the bus)
   const G = (v) => { const g = ctx.createGain(); g.gain.value = v; return g; };
   const dry = G(1), drive = G(1), wet = G(0), sh = ctx.createWaveShaper(), dc = ctx.createBiquadFilter();
-  sh.oversample = '4x'; sh.curve = new Float32Array(curve);
+  sh.oversample = OVERSAMPLE; sh.curve = new Float32Array(curve);
   dc.type = 'highpass'; dc.frequency.value = 18; dc.Q.value = 0.5;        // asymmetric curves make a DC offset: it would only eat headroom
   input.connect(dry); dry.connect(out); input.connect(drive); drive.connect(sh); sh.connect(dc); dc.connect(wet); wet.connect(out);
   let an = null; if (withAnalyser) { an = ctx.createAnalyser(); an.fftSize = 4096; an.smoothingTimeConstant = 0.7; an.minDecibels = -100; an.maxDecibels = -10; }   // the analysers listen to the shapers that are ON (setShaper connects them)
@@ -54,6 +56,7 @@ const isActive = (h) => (h.kind === 'master' ? !!WS.targets.master : h.kind === 
 /** Level match: a curve with slope s at the origin, fed through the input trim, makes quiet signals TRIM·s times as loud. The shaped path is divided by TRIM·s, so that Mix changes the character and not the loudness. */
 const wetComp = (trim = TRIM) => { const m = (N - 1) >> 1, d = 8, sl = Math.abs((curve[m + d] - curve[m - d]) / ((2 * d * 2) / (N - 1))); return 1 / (trim * clamp(sl, 0.5, 6)); };
 export function setShaper(h, ctx, instant, mon) {
+  if (h.sh.oversample !== OVERSAMPLE) h.sh.oversample = OVERSAMPLE;
   const act = isActive(h), trim = h.kind === 'strip' ? WS_TRIM[h.grp] ?? 1 : TRIM;
   const t = ctx.currentTime, k = WS.on && act ? WS.mix : 0, T = 0.02, set = (p, v) => (instant ? (p.value = v) : p.setTargetAtTime(v, t, T));
   set(h.dry.gain, Math.cos((k * Math.PI) / 2)); set(h.wet.gain, Math.sin((k * Math.PI) / 2) * wetComp(trim)); set(h.drive.gain, trim * 10 ** (WS.drive / 20));
