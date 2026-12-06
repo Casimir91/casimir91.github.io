@@ -228,8 +228,23 @@ svg text{font-family:var(--sans)}
 <li class="fragment fade-up">Se <b>inverto</b> la corrente, l’ago ruota dall’altra parte</li>
 <li class="fragment fade-up">Se allontano la bussola, l’effetto <b>diminuisce</b></li>
 <li class="fragment fade-up" style="margin-bottom:0"><b>Una corrente elettrica genera un campo magnetico</b></li></ul></div></div>
-<div><svg viewBox="0 0 420 390" width="100%" aria-label="schema"><circle cx="210" cy="170" r="62" fill="#fff" stroke="#00302A" stroke-width="5"/><g transform="rotate(-50 210 170)"><path d="M210 118L221 170H199Z" fill="#D6336C"/><path d="M210 222L221 170H199Z" fill="#00302A"/></g><path d="M210 10V330" stroke="#00302A" stroke-width="14" opacity=".35"/><path d="M250 120L250.0 40.0" stroke="#004D43" stroke-width="7" fill="none"/><path d="M13 0L-9.1 -9.1L-9.1 9.1Z" fill="#004D43" transform="translate(250.0 42.0) rotate(-90.0)"/><text x="268" y="60" font-size="34" font-weight="700" text-anchor="start" fill="#00302A">I</text><text x="210" y="370" font-size="20" font-weight="700" text-anchor="middle" fill="#00302A">vista dall’alto</text></svg></div></div></div>
-<aside class="notes">Ørsted, Copenaghen, 1820: prima prova di un legame fra elettricità e magnetismo. Aggancio con il T1: l’ago è la sonda del campo B (lezione del 19/10 e dipolo). Qui la domanda nuova è da dove nasce il campo.</aside></section>
+<div class="w-oe" data-prevent-swipe>
+<svg viewBox="0 0 420 352" width="100%" aria-label="Esperimento di Ørsted, bussola e filo visti dall’alto">
+<circle cx="210" cy="170" r="62" fill="#fff" stroke="#00302A" stroke-width="5"/>
+<path d="M210 10V322" stroke="#00302A" stroke-width="14" opacity=".3"/>
+<path id="oe-dash" d="M210 322V10" stroke="#004D43" stroke-width="6" stroke-dasharray="16 20" fill="none" opacity="0"/>
+<g id="oe-needle" transform="rotate(0 210 170)"><path d="M210 118L221 170H199Z" fill="#D6336C"/><path d="M210 222L221 170H199Z" fill="#00302A"/><circle cx="210" cy="170" r="5" fill="#fff" stroke="#00302A" stroke-width="2"/></g>
+<g id="oe-up" opacity="0"><path d="M250 120V54" stroke="#004D43" stroke-width="7" fill="none"/><path d="M13 0L-9.1 -9.1L-9.1 9.1Z" fill="#004D43" transform="translate(250 42) rotate(-90)"/><text x="270" y="86" font-size="34" font-weight="700" fill="#00302A">I</text></g>
+<g id="oe-down" opacity="0"><path d="M250 30V88" stroke="#004D43" stroke-width="7" fill="none"/><path d="M13 0L-9.1 -9.1L-9.1 9.1Z" fill="#004D43" transform="translate(250 100) rotate(90)"/><text x="270" y="86" font-size="34" font-weight="700" fill="#00302A">I</text></g>
+<path d="M62 150V70" stroke="#00302A" stroke-width="5" fill="none" opacity=".55"/><path d="M13 0L-9.1 -9.1L-9.1 9.1Z" fill="#00302A" opacity=".55" transform="translate(62 62) rotate(-90)"/>
+<text x="62" y="42" font-size="30" font-weight="800" text-anchor="middle" fill="#00302A">N</text>
+<text x="62" y="186" font-size="22" font-weight="700" text-anchor="middle" fill="#00302A">campo</text><text x="62" y="210" font-size="22" font-weight="700" text-anchor="middle" fill="#00302A">terrestre</text>
+<text x="210" y="346" font-size="22" font-weight="700" text-anchor="middle" fill="#00302A">vista dall’alto</text></svg>
+<div class="small" id="oe-ro" style="margin-top:2px;font-weight:700;white-space:nowrap">Ago: verso Nord</div>
+<div style="display:flex;gap:10px;margin-top:8px"><button type="button" class="chip" id="oe-on" style="font-size:22px;padding:5px 16px">Corrente OFF</button><button type="button" class="btn" id="oe-rev" style="font-size:22px;padding:5px 16px">Inverti</button></div>
+<div class="ctl" style="margin-top:10px"><div class="cap" style="font-size:24px"><span>intensità</span><b id="oe-I">10 A</b></div><input type="range" id="oe-sl" min="1" max="20" step="1" value="10" style="width:100%"></div>
+</div></div></div>
+<aside class="notes">Ørsted, Copenaghen, 1820: prima prova di un legame fra elettricità e magnetismo. Aggancio con il T1: l’ago è la sonda del campo B (lezione del 19/10 e dipolo). Qui la domanda nuova è da dove nasce il campo. ANIMAZIONE: filo orientato Nord–Sud, bussola sotto il filo, vista dall’alto. Corrente OFF: l’ago segue il campo terrestre (Nord). Corrente ON: l’ago ruota e si dispone lungo il campo totale B = B_terra + B_filo. Con corrente verso Nord e bussola sotto il filo, B_filo punta a Ovest (mano destra) e l’ago devia verso Ovest; «Inverti verso» lo porta a Est. Modello: tan θ = B_filo/B_terra con B_filo = 2·10⁻⁷ I/d, d = 2 cm, B_terra orizzontale = 20 μT: 45° a 2 A, 79° a 10 A, 84° a 20 A. L’ago è perpendicolare al filo solo quando B_filo ≫ B_terra, e non esattamente: θ tende a 90° ma non ci arriva. Fai prevedere alla classe prima di accendere: quanto ruota? Poi il cursore mostra che dipende da I.</aside></section>
 <section data-background-color="#FFFFFF" class="m-st">
 <div class="s"><div class="topic">Magnetismo · Correnti e campo</div><h2>Le linee di campo sono circonferenze</h2><svg viewBox="0 0 760 390" height="470" aria-label="schema"><circle cx="180" cy="185" r="60" fill="none" stroke="#D6336C" stroke-width="4"/><path d="M15 0L-10.5 -10.5L-10.5 10.5Z" fill="#D6336C" transform="translate(180 125) rotate(180)"/><path d="M15 0L-10.5 -10.5L-10.5 10.5Z" fill="#D6336C" transform="translate(180 245) rotate(0)"/><circle cx="180" cy="185" r="105" fill="none" stroke="#D6336C" stroke-width="4"/><path d="M15 0L-10.5 -10.5L-10.5 10.5Z" fill="#D6336C" transform="translate(180 80) rotate(180)"/><path d="M15 0L-10.5 -10.5L-10.5 10.5Z" fill="#D6336C" transform="translate(180 290) rotate(0)"/><circle cx="180" cy="185" r="150" fill="none" stroke="#D6336C" stroke-width="4"/><path d="M15 0L-10.5 -10.5L-10.5 10.5Z" fill="#D6336C" transform="translate(180 35) rotate(180)"/><path d="M15 0L-10.5 -10.5L-10.5 10.5Z" fill="#D6336C" transform="translate(180 335) rotate(0)"/><circle cx="180" cy="185" r="24" fill="#fff" stroke="#00302A" stroke-width="4"/><circle cx="180" cy="185" r="6.720000000000001" fill="#00302A"/><text x="180" y="372" font-size="22" font-weight="700" text-anchor="middle" fill="#00302A">corrente uscente ⊙: antiorario</text><circle cx="580" cy="185" r="60" fill="none" stroke="#D6336C" stroke-width="4"/><path d="M15 0L-10.5 -10.5L-10.5 10.5Z" fill="#D6336C" transform="translate(580 125) rotate(0)"/><path d="M15 0L-10.5 -10.5L-10.5 10.5Z" fill="#D6336C" transform="translate(580 245) rotate(180)"/><circle cx="580" cy="185" r="105" fill="none" stroke="#D6336C" stroke-width="4"/><path d="M15 0L-10.5 -10.5L-10.5 10.5Z" fill="#D6336C" transform="translate(580 80) rotate(0)"/><path d="M15 0L-10.5 -10.5L-10.5 10.5Z" fill="#D6336C" transform="translate(580 290) rotate(180)"/><circle cx="580" cy="185" r="150" fill="none" stroke="#D6336C" stroke-width="4"/><path d="M15 0L-10.5 -10.5L-10.5 10.5Z" fill="#D6336C" transform="translate(580 35) rotate(0)"/><path d="M15 0L-10.5 -10.5L-10.5 10.5Z" fill="#D6336C" transform="translate(580 335) rotate(180)"/><circle cx="580" cy="185" r="24" fill="#fff" stroke="#00302A" stroke-width="4"/><path d="M566.8 171.8L593.2 198.2M593.2 171.8L566.8 198.2" stroke="#00302A" stroke-width="4"/><text x="580" y="372" font-size="22" font-weight="700" text-anchor="middle" fill="#00302A">corrente entrante ⊗: orario</text></svg></div>
 <aside class="notes">Filo perpendicolare allo schermo. Linee chiuse: coerente con il teorema di Gauss magnetico (28/10), flusso nullo. B è tangente alla circonferenza in ogni punto.</aside></section>
@@ -248,30 +263,17 @@ svg text{font-family:var(--sans)}
 <div class="z"><h1 class="display">Partita 1!</h1><p class="sub">Wayground · linee di campo e mano destra</p></div></div>
 <aside class="notes">20 domande, circa 15 minuti. Classic con Power-Ups e Strike &amp; Shield.</aside></section>
 <section data-background-color="#FFFFFF" class="m-st">
-<div class="s"><div class="topic">Magnetismo · Correnti e campo</div><h2>Biot–Savart: il campo di un pezzetto di filo</h2><div class="cols"><div class="l23"><div class="card formula" style="padding:22px 30px">
-<div class="tex block" style="font-size:46px">\htmlClass{c-dB}{dB}=\dfrac{\mu_0}{4\pi}\,\dfrac{\htmlClass{c-I}{I}\,\htmlClass{c-dl}{d\ell}\,\sin\htmlClass{c-th}{\theta}}{\htmlClass{c-r}{r}^2}</div>
-<div class="anat">
-<div class="chipf fragment fade-up" data-hl="dB"><span class="tex">dB</span><div>campo in P dovuto al pezzetto<span class="u"><span class="tex">\mathrm{T}</span></span></div></div>
-<div class="chipf fragment fade-up" data-hl="I"><span class="tex">I</span><div>corrente<span class="u"><span class="tex">\mathrm{A}</span></span></div></div>
-<div class="chipf fragment fade-up" data-hl="dl"><span class="tex">d\ell</span><div>lunghezza del pezzetto<span class="u"><span class="tex">\mathrm{m}</span></span></div></div>
-<div class="chipf fragment fade-up" data-hl="r"><span class="tex">r</span><div>distanza dal pezzetto a P<span class="u"><span class="tex">\mathrm{m}</span></span></div></div>
-<div class="chipf fragment fade-up" data-hl="th"><span class="tex">\theta</span><div>angolo fra corrente e r</div></div>
-<div class="chipf fragment fade-up"><span class="tex">\mu_0</span><div><span class="tex">4\pi\times10^{-7}\ \mathrm{T\,m/A}</span></div></div>
-</div></div></div><div><svg viewBox="0 0 400 420" width="100%" aria-label="schema"><path d="M60 390V30" stroke="#00302A" stroke-width="10" opacity=".35"/><path d="M60 290V220" stroke="#00302A" stroke-width="14"/><path d="M60 205L60.0 130.0" stroke="#004D43" stroke-width="7" fill="none"/><path d="M13 0L-9.1 -9.1L-9.1 9.1Z" fill="#004D43" transform="translate(60.0 132.0) rotate(-90.0)"/><text x="82" y="150" font-size="30" font-weight="700" text-anchor="start" fill="#00302A">I</text><text x="34" y="262" font-size="28" font-weight="700" text-anchor="end" fill="#00302A">dℓ</text><path d="M60 255L300 130" stroke="#00302A" stroke-width="3" stroke-dasharray="8 7" fill="none"/><text x="190" y="222" font-size="30" font-weight="700" text-anchor="middle" fill="#00302A">r</text><path d="M60 205A50 50 0 0 1 104 232" stroke="#00302A" stroke-width="3" fill="none"/><text x="104" y="200" font-size="30" font-weight="700" text-anchor="middle" fill="#00302A">θ</text><circle cx="300" cy="130" r="9" fill="#00302A"/><text x="320" y="122" font-size="30" font-weight="700" text-anchor="start" fill="#00302A">P</text><circle cx="300" cy="200" r="20" fill="#fff" stroke="#00302A" stroke-width="4"/><path d="M289.0 189.0L311.0 211.0M311.0 189.0L289.0 211.0" stroke="#00302A" stroke-width="4"/><text x="332" y="208" font-size="28" font-weight="700" text-anchor="start" fill="#D6336C">dB</text><text x="300" y="250" font-size="20" font-weight="700" text-anchor="middle" fill="#00302A">entrante in P</text></svg></div></div></div>
-<aside class="notes">Biot e Savart, 1820. Un pezzetto di filo non esiste da solo: serve il circuito intero, quindi dB si somma. Verso: mano destra, perpendicolare al piano che contiene dℓ e r.</aside></section>
-<section data-background-color="#FFFFFF" class="m-st">
-<div class="s"><div class="topic">Magnetismo · Correnti e campo</div><h2>Che cosa dice, a parole</h2><div class="card"><ul class="roomy" style="margin:0">
-<li class="fragment fade-up">Raddoppio la <b>corrente</b> → il campo raddoppia</li>
-<li class="fragment fade-up">Raddoppio la <b>distanza</b> dal pezzetto → il campo diventa <b>un quarto</b></li>
-<li class="fragment fade-up">Punto di lato, <span class="tex">\theta=90^\circ</span> → campo <b>massimo</b></li>
-<li class="fragment fade-up" style="margin-bottom:0">Punto sul prolungamento, <span class="tex">\theta=0</span> → campo <b>nullo</b></li></ul></div></div>
-<aside class="notes">Confronto con Coulomb: anche qui 1/r² per l’elemento. Differenza: dipende dall’angolo e dB è perpendicolare a r, non radiale.</aside></section>
-<section data-background-color="#FFFFFF" class="m-st">
-<div class="s"><div class="topic">Magnetismo · Correnti e campo</div><h2>Sommando tutti i pezzetti: filo rettilineo lungo</h2><div class="cols"><div class="l23"><div class="card" style="text-align:center">
+<div class="s"><div class="topic">Magnetismo · Correnti e campo</div><h2>Biot–Savart: il filo rettilineo lungo</h2><div class="cols"><div class="l23"><div class="card" style="text-align:center">
 <div class="f64 tex block">B=\dfrac{\mu_0\, I}{2\pi\, r}</div></div>
 <div class="card fragment fade-up" style="margin-top:18px"><b>Scorciatoia per i conti</b><div class="tex block" style="font-size:42px">B=2\times10^{-7}\,\dfrac{I}{r}</div><div class="small">I in ampere, r in <b>metri</b>, B in tesla</div></div></div>
 <div><svg viewBox="0 0 400 420" width="100%" aria-label="schema"><path d="M80 400V20" stroke="#00302A" stroke-width="12"/><path d="M80 160L80.0 50.0" stroke="#004D43" stroke-width="12" fill="none"/><path d="M13 0L-9.1 -9.1L-9.1 9.1Z" fill="#004D43" transform="translate(80.0 52.0) rotate(-90.0)"/><text x="105" y="60" font-size="32" font-weight="700" text-anchor="start" fill="#00302A">I</text><path d="M80 250H300" stroke="#00302A" stroke-width="3" stroke-dasharray="8 7"/><circle cx="300" cy="250" r="9" fill="#00302A"/><text x="190" y="236" font-size="32" font-weight="700" text-anchor="middle" fill="#00302A">r</text><text x="300" y="222" font-size="30" font-weight="700" text-anchor="middle" fill="#00302A">P</text><circle cx="300" cy="310" r="20" fill="#fff" stroke="#00302A" stroke-width="4"/><path d="M289.0 299.0L311.0 321.0M311.0 299.0L289.0 321.0" stroke="#00302A" stroke-width="4"/><text x="332" y="318" font-size="30" font-weight="700" text-anchor="start" fill="#D6336C">B</text></svg></div></div></div>
-<aside class="notes">La somma è un integrale: il risultato è 2/R al posto di dθ (derivazione nella traccia). Sottolinea: 1/r, non 1/r²: il filo lungo contiene pezzetti sempre più lontani.</aside></section>
+<aside class="notes">Biot e Savart, 1820: misure su un filo lungo. La formula si usa come risultato. r è la distanza di P dal filo, misurata in perpendicolare. Sottolinea: 1/r, non 1/r². Verso: mano destra.</aside></section>
+<section data-background-color="#FFFFFF" class="m-st">
+<div class="s"><div class="topic">Magnetismo · Correnti e campo</div><h2>Che cosa dice, a parole</h2><div class="card"><ul class="roomy" style="margin:0">
+<li class="fragment fade-up">Raddoppio la <b>corrente</b> → il campo <b>raddoppia</b></li>
+<li class="fragment fade-up">Raddoppio la <b>distanza dal filo</b> → il campo <b>dimezza</b> (non diventa un quarto)</li>
+<li class="fragment fade-up" style="margin-bottom:0">Filo <b>lungo</b>: molto più lungo di <span class="tex">r</span> → la lunghezza <b>non compare</b> nella formula</li></ul></div></div>
+<aside class="notes">Per un filo di lunghezza L, con P di fronte al centro, la formula esatta ha un fattore (L/2)/radice(r² + L²/4): vale 0,89 per L = 4r e 0,98 per L = 10r, cioè circa il 2% di scarto. Qui non si deriva.</aside></section>
 <section data-background-color="#FFFFFF" class="m-es">
 <div class="s"><div class="topic">Magnetismo · Correnti e campo</div><div class="cols" style="margin-top:14px"><div class="l23"><div class="stem"><div class="badge">1</div><div>Un filo lungo porta <span class="tex">10\ \mathrm{A}</span>. Quanto vale <span class="tex">B</span> a <span class="tex">5{,}0\ \mathrm{cm}</span>?</div></div>
 <div class="card dati"><span class="tex">I=10\ \mathrm{A}</span><br><span class="tex">r=0{,}050\ \mathrm{m}</span></div>
@@ -941,6 +943,42 @@ svg text{font-family:var(--sans)}
 })(window);
 </script>
 
+<script>/* Ørsted: bussola, filo, corrente on/off (slide 3) */
+Deck.onReady(function () {
+  var root = document.querySelector('.w-oe'); if (!root) return;
+  var $ = function (id) { return root.querySelector(id); };
+  var needle = $('#oe-needle'), dash = $('#oe-dash'), up = $('#oe-up'), down = $('#oe-down');
+  var bOn = $('#oe-on'), bRev = $('#oe-rev'), sl = $('#oe-sl'), lI = $('#oe-I'), ro = $('#oe-ro');
+  var BT = 20e-6, D = 0.02;            /* campo terrestre orizzontale (T), distanza filo-ago (m) */
+  var on = false, dir = 1, I = +sl.value, th = 0, w = 0, off = 0, last = null;
+  var OM = 2 * Math.PI * 1.1, ZE = 0.55;   /* oscillazioni smorzate dell'ago */
+  function target() { return on ? -dir * Math.atan(2e-7 * I / D / BT) * 180 / Math.PI : 0; }
+  function ui() {
+    bOn.textContent = on ? 'Corrente ON' : 'Corrente OFF'; bOn.classList.toggle('on', on);
+    lI.textContent = I + ' A';
+    dash.setAttribute('opacity', on ? 1 : 0);
+    up.setAttribute('opacity', on && dir > 0 ? 1 : 0); down.setAttribute('opacity', on && dir < 0 ? 1 : 0);
+  }
+  function tick(t) {
+    var dt = last == null ? 0 : Math.min(0.05, (t - last) / 1000); last = t;
+    var sec = root.closest('section');
+    if (dt > 0 && sec && sec.classList.contains('present')) {
+      var tg = target();
+      w += (-OM * OM * (th - tg) - 2 * ZE * OM * w) * dt; th += w * dt;
+      if (on) { off -= dir * 70 * dt; dash.setAttribute('stroke-dashoffset', off.toFixed(1)); }
+      needle.setAttribute('transform', 'rotate(' + th.toFixed(2) + ' 210 170)');
+      var a = Math.round(Math.abs(th)), side = th < 0 ? 'verso Ovest' : 'verso Est';
+      ro.textContent = a < 1 ? 'Ago: verso Nord' : 'Ago: ' + a + '° ' + side;
+    }
+    requestAnimationFrame(tick);
+  }
+  bOn.addEventListener('click', function () { on = !on; ui(); bOn.blur(); });
+  bRev.addEventListener('click', function () { dir = -dir; ui(); bRev.blur(); });
+  sl.addEventListener('input', function () { I = +sl.value; ui(); });
+  sl.addEventListener('pointerup', function () { sl.blur(); });
+  ui(); requestAnimationFrame(tick);
+});
+</script>
 <script>Deck.start({});</script>
 </body>
 </html>
