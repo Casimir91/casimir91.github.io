@@ -2,15 +2,11 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://ermesfrosi.it/libro/noise/index.html</loc>
-    <lastmod>2026-12-02T00:55:25.004Z</lastmod>
+    <lastmod>2026-12-05T12:27:39.028Z</lastmod>
   </url>
   <url>
     <loc>https://ermesfrosi.it/libro/index.html</loc>
     <lastmod>2026-11-03T22:53:30.750Z</lastmod>
-  </url>
-  <url>
-    <loc>https://ermesfrosi.it/toolbox/index.html</loc>
-    <lastmod>2026-12-03T09:37:34.126Z</lastmod>
   </url>
   <url>
     <loc>https://ermesfrosi.it/mosaicus/index.html</loc>
@@ -381,12 +377,8 @@
     <lastmod>2026-11-20T10:30:06.915Z</lastmod>
   </url>
   <url>
-    <loc>https://ermesfrosi.it/toolbox/python.html</loc>
-    <lastmod>2026-11-20T20:36:30.762Z</lastmod>
-  </url>
-  <url>
-    <loc>https://ermesfrosi.it/toolbox/python-noise.html</loc>
-    <lastmod>2026-11-20T07:30:06.403Z</lastmod>
+    <loc>https://ermesfrosi.it/toolbox/index.html</loc>
+    <lastmod>2026-12-06T19:38:51.542Z</lastmod>
   </url>
   <url>
     <loc>https://ermesfrosi.it/libro/energia/index.html</loc>

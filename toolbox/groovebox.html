@@ -378,13 +378,15 @@
     <a href="index.html">← Toolbox</a>
     <span class="status" id="status" aria-live="polite">Pick a drum loop to start</span>
     <button id="helpAll" class="toggle" aria-pressed="false" title="Show or hide all the descriptions" aria-label="Show or hide all the descriptions">ⓘ</button>
-    <button id="cfgBtn" title="Memory and reset" aria-label="Memory and reset" aria-haspopup="dialog">⚙</button>
+    <button id="cfgBtn" title="Settings: light mode, memory and reset" aria-label="Settings: light mode, memory and reset" aria-haspopup="dialog">⚙</button>
     <button id="pwaInstall" class="toggle" hidden title="Install Groovebox as an app (works offline)">⤓ Install</button>
     <div class="themebar" id="themebar"></div>
   </div>
 
   <dialog id="cfgDlg" aria-labelledby="cfgT">
-    <h2 id="cfgT">Memory &amp; reset</h2>
+    <h2 id="cfgT">Settings</h2>
+    <label class="sw"><input type="checkbox" id="cfgLite"><span><b>Light mode</b><small>Less work for the processor, for phones: if the sound stutters, keep it on. Saturation is computed less finely (a little more aliasing) and the graphics move at half rate. On by default on phones and tablets.</small></span></label>
+    <h3>Memory</h3>
     <label class="sw"><input type="checkbox" id="cfgRem"><span><b>Remember my settings</b><small>Sounds, patterns, mixer, effects: your browser keeps them on this device and gives them back at the next visit. Off: every visit starts clean and nothing is saved.</small></span></label>
     <label class="sw"><input type="checkbox" id="cfgRemSong"><span><b>Remember my Songs and recorded loops</b><small>The Song timeline and the loops you saved from Pads and Keys. Off: they are erased now and not kept.</small></span></label>
     <h3>Reset one instrument</h3>

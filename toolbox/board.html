@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ardesia · Toolbox</title>
+<meta name="description" content="A digital whiteboard for the classroom screen: pen, highlighter, thick vectors, grid, graphs, lasso copy and paste, PDF export.">
+<meta name="theme-color" content="#071d19">
+<link rel="stylesheet" href="toolbox.css">
+<link rel="stylesheet" href="vendor/mathlive/mathlive-fonts.css">
+<link rel="stylesheet" href="vendor/mathlive/mathlive-static.css">
+<link rel="stylesheet" href="board.css">
+<script src="toolbox.js"></script>
+</head>
+<body class="ard">
+  <div class="topbar">
+    <a href="index.html">← Toolbox</a>
+    <span class="status" id="hint">Ardesia · whiteboard</span>
+    <div class="themebar" id="themebar"></div>
+  </div>
+
+  <div class="stage" id="stage">
+    <nav class="rail" id="rail" aria-label="Tools">
+      <div class="grp" id="tools"></div>
+      <div class="grp" id="colors" aria-label="Colour"></div>
+      <div class="grp" id="sizes" aria-label="Size"></div>
+    </nav>
+
+    <div class="wrap" id="wrap">
+      <canvas id="cv" role="img" aria-label="Whiteboard"></canvas>
+      <div class="selbar" id="selbar" hidden>
+        <button type="button" id="sCopy">Copy</button>
+        <button type="button" id="sDup">Duplicate</button>
+        <button type="button" id="sDel" class="danger">Delete</button>
+      </div>
+      <div class="toast" id="toast" role="status" hidden></div>
+    </div>
+
+    <aside class="gpanel" id="gpanel" hidden aria-label="Graph">
+      <div class="gp-head">
+        <b>Graph</b>
+        <span class="angle" id="angle" role="group" aria-label="Angle unit"><button type="button" id="aRad">RAD</button><button type="button" id="aDeg">DEG</button></span>
+        <button type="button" id="gHome" title="Reset view" aria-label="Reset view">⌂</button>
+        <button type="button" id="gKb" aria-pressed="false" title="Keypad" aria-label="Keypad">⌨</button>
+        <button type="button" id="gDel" title="Remove this graph" aria-label="Remove graph">🗑</button>
+        <button type="button" id="gClose" title="Close" aria-label="Close">✕</button>
+      </div>
+      <div class="gp-body">
+        <div id="fnlist" class="fnlist"></div>
+        <div class="chips" id="chips"></div>
+        <button type="button" class="add" id="addFn">+ Function</button>
+        <div class="params" id="params"></div>
+        <div class="opts">
+          <label><input type="checkbox" id="oPoi"> Notable points</label>
+          <label><input type="checkbox" id="oAsym"> Asymptotes</label>
+        </div>
+        <p class="gp-tip">Graph tool: drag to move the view, pinch to zoom, tap a point to read it, drag a tangent dot. Lasso tool: move or resize the whole graph.</p>
+      </div>
+      <div class="keys" id="keys" hidden>
+        <div class="ktabs" id="ktabs" role="tablist"></div>
+        <div class="kpad" id="kpad"></div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="bar" id="bar">
+    <button type="button" id="bUndo" aria-label="Undo" title="Undo">↶</button>
+    <button type="button" id="bRedo" aria-label="Redo" title="Redo">↷</button>
+    <span class="sep"></span>
+    <button type="button" id="bPrev" aria-label="Previous page">◀</button>
+    <span class="pg" id="pgLabel">1 / 1</span>
+    <button type="button" id="bNext" aria-label="Next page">▶</button>
+    <button type="button" id="bAdd" aria-label="New page" title="New page">＋ Page</button>
+    <span class="sep"></span>
+    <button type="button" id="bGrid" aria-haspopup="true" aria-expanded="false">▦ Grid</button>
+    <button type="button" id="bPaste" aria-label="Paste" title="Paste the copied objects">Paste</button>
+    <span class="sep"></span>
+    <button type="button" id="bPdf" class="primary" title="Download every page as one PDF">⤓ PDF</button>
+    <button type="button" id="bMore" aria-haspopup="true" aria-expanded="false" aria-label="More">⋯</button>
+
+    <div class="pop" id="popGrid" hidden>
+      <div class="seg" id="gKind" role="group" aria-label="Background">
+        <button type="button" data-k="grid">Grid</button><button type="button" data-k="dots">Dots</button><button type="button" data-k="lines">Lines</button><button type="button" data-k="none">Blank</button>
+      </div>
+      <label class="row">Size <input type="range" id="gSize" min="24" max="120" step="4"><output id="gSizeOut"></output></label>
+      <label class="row"><input type="checkbox" id="gSnap"> Vectors snap to the grid</label>
+    </div>
+    <div class="pop" id="popMore" hidden>
+      <label class="row"><input type="checkbox" id="pLight" checked> PDF on white paper (easy to print)</label>
+      <button type="button" id="mClear">Clear this page</button>
+      <button type="button" id="mDelPage" class="danger">Delete this page</button>
+    </div>
+  </div>
+
+  <noscript><p class="status">This tool needs JavaScript.</p></noscript>
+  <script type="module" src="board.js"></script>
+</body>
+</html>

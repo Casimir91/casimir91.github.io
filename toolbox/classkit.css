@@ -146,6 +146,7 @@ textarea { resize: vertical; line-height: 1.45; }
 .file-btn:focus-within span { outline: 3px solid var(--accent); outline-offset: 2px; }
 .imp { border: 1px solid var(--primary); border-radius: var(--leaf-s); padding: .7rem; display: flex; flex-direction: column; gap: .6rem; }
 .imp-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.imp-row[hidden] { display: none; }
 .imp-row label { display: inline-flex; gap: .35rem; align-items: center; font-size: .9rem; }
 .imp-row select { max-width: 100%; }
 .dlg-actions { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
@@ -210,3 +211,7 @@ dialog.tourdlg iframe { display: block; width: 100%; aspect-ratio: 1000 / 730; m
   body.p-L .seat { font-size: 1.35rem; min-height: 3.6rem; }
   body.p-S .gname { font-size: .9rem; } body.p-M .gname { font-size: 1.1rem; } body.p-L .gname { font-size: 1.5rem; }
 }
+
+/* ---------- installed app ---------- */
+@media (max-width: 500px) { .pwa-word { display: none; } }
+html.app .topbar a { display: none; }          /* no browser around it: "← Toolbox" has nowhere to go */

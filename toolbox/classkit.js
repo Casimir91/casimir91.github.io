@@ -1,6 +1,7 @@
 /* Class Kit: one class list, three tools (Groups, Wheel, Seats).
    Data stay in localStorage ("classkit-v1") on this device only. */
 import { readFile, readText, readSheet, analyse, namesFrom } from "./classkit-import.js";
+import { pack, unpack, twin, merge } from "./classkit-backup.js";
 
 const $ = (id) => document.getElementById(id);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -670,6 +671,60 @@ $("tourDlg").addEventListener("click", (e) => { if (e.target === $("tourDlg")) c
 { let seen = ""; try { seen = localStorage.getItem("classkit-tour-seen") || ""; } catch (e) {}
   if (!seen) setTimeout(openTour, 700); }
 
+/* =====================================================================
+   backup: classes to a .json file and back
+   ===================================================================== */
+let bkList = null;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+function openBackup() {
+  bkList = null; $("bkFound").hidden = true; $("bkFile").value = "";
+  const n = Object.keys(db.classes).length;
+  $("bkExport").hidden = !n;
+  $("bkAll").textContent = `Export all classes (${n})`;
+  $("bkOne").hidden = n < 2 || !C();
+  if (C()) $("bkOne").textContent = `Export only “${C().name}”`;
+  $("backupDlg").showModal();
+}
+async function saveBackup(classes, label) {
+  const safe = label.replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "") || "classes";
+  const name = `classkit-${safe}-${today()}.json`;
+  const file = new File([pack(classes)], name, { type: "application/json" });
+  if (isIOS && navigator.canShare && navigator.canShare({ files: [file] })) {      // iPhone/iPad: "Save to Files", AirDrop, mail
+    try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === "AbortError") return; }
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  $("backupDlg").close(); toast(`Saved ${name}`, 4000);
+}
+$("backupBtn").onclick = openBackup;
+$("restoreBtn").onclick = () => { openBackup(); $("bkFile").click(); };
+$("bkAll").onclick = () => saveBackup(db.classes, "all");
+$("bkOne").onclick = () => saveBackup({ [db.current]: C() }, C().name);
+$("bkPick").onclick = () => $("bkFile").click();
+$("bkFile").addEventListener("change", async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  e.target.value = "";
+  try {
+    if (f.size > 2e6) throw new Error("This file is too big for a Class Kit backup");
+    bkList = unpack(await f.text(), uid);
+  } catch (err) { bkList = null; $("bkList").textContent = err.message; $("bkAdd").hidden = true; $("bkReplace").hidden = true; $("bkFound").hidden = false; return; }
+  $("bkAdd").hidden = false;
+  const here = bkList.filter((c) => twin(db.classes, c)).length;
+  $("bkList").innerHTML = "In this file: " + bkList.map((c) => `<b>${esc(c.name)}</b> (${c.students.length} name${c.students.length === 1 ? "" : "s"}${twin(db.classes, c) ? ", already here" : ""})`).join(", ");
+  $("bkAdd").textContent = here ? "Keep both" : "Import";
+  $("bkReplace").hidden = !here;
+  $("bkFound").hidden = false;
+});
+function doImport(replace) {
+  if (!bkList) return;
+  const ids = merge(db.classes, bkList, replace, uid);
+  db.current = ids[0]; bkList = null; persist(); clearSel();
+  $("backupDlg").close(); renderAll();
+  toast(`${ids.length} class${ids.length === 1 ? "" : "es"} imported`);
+}
+$("bkAdd").onclick = () => doImport(false);
+$("bkReplace").onclick = () => doImport(true);
 /* =====================================================================
    start
    ===================================================================== */
