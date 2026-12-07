@@ -150,6 +150,7 @@ function drawGridLines(ctx, r, g, th) {
   const s = g.size, kx0 = Math.floor(r.x0 / s), kx1 = Math.ceil(r.x1 / s), ky0 = Math.floor(r.y0 / s), ky1 = Math.ceil(r.y1 / s);
   ctx.save();
   if (g.kind === "dots") {
+    if ((kx1 - kx0) * (ky1 - ky0) > 9000) { ctx.restore(); return; }
     ctx.fillStyle = th.grid2;
     for (let kx = kx0; kx <= kx1; kx++) for (let ky = ky0; ky <= ky1; ky++) { ctx.beginPath(); ctx.arc(kx * s, ky * s, 2.6, 0, 7); ctx.fill(); }
   } else {
@@ -193,10 +194,21 @@ export function createBoard(canvas, opts = {}) {
   let sel = [], clip = null, active = null, label = null;      // selection, clipboard, active graph, tapped point
   let gesture = null, live = new Set();
   const ptrs = new Map();
-  let W = 0, H = 0, dpr = 1, PW = PAGE_W, PH = PAGE_H, view = { s: 1, ox: 0, oy: 0 }, fit = { ox: 0, oy: 0 };
-  const pans = [{ x: 0, y: 0 }];                                // per page: world point at the top-left of the window
+  let W = 0, H = 0, dpr = 1, PW = PAGE_W, PH = PAGE_H, view = { s: 1, ox: 0, oy: 0 }, fit = { ox: 0, oy: 0 }, baseS = 1;
+  const newPan = () => ({ x: 0, y: 0, z: 1 });
+  const pans = [newPan()];                                // per page: world point at the top-left of the window
   const base = document.createElement("canvas");
   let baseDirty = true, raf = 0, destroyed = false;
+  /* pen detection: once a pen is seen, fingers only move/zoom the board (palm rejection) */
+  const palmKey = "ardesia-palm", penKey = "ardesia-penseen";
+  let palmMode = "auto", penSeen = false, lastPen = 0, tempTool = null, hoverEr = false;
+  const penDown = new Set();
+  try { palmMode = localStorage.getItem(palmKey) || "auto"; penSeen = localStorage.getItem(penKey) === "1"; } catch (e) {}
+  const palmOn = () => palmMode === "on" || (palmMode === "auto" && penSeen);
+  const penBusy = () => penDown.size > 0 || performance.now() - lastPen < 600;
+  function markPen() { lastPen = performance.now(); if (!penSeen) { penSeen = true; try { localStorage.setItem(penKey, "1"); } catch (e) {} emit("state"); } }
+  const penBtn = (e) => e.pointerType === "pen" && (e.buttons & 34 || e.button === 5);         // barrel button (S Pen) or eraser end
+  const tt = () => tempTool || tool;
   let hover = null;                                              // eraser circle
 
   const page = () => doc.pages[doc.cur];
@@ -225,16 +237,18 @@ export function createBoard(canvas, opts = {}) {
   const redo = () => { if (hi < hist.length - 1) { hi++; restore(hi); save(); } };
 
   /* ---------- layout / render ---------- */
-  const fixPans = () => { while (pans.length < doc.pages.length) pans.push({ x: 0, y: 0 }); pans.length = doc.pages.length; };
-  function applyPan() { fixPans(); const p = pans[doc.cur] || { x: 0, y: 0 }; view = { s: view.s, ox: fit.ox - p.x * view.s, oy: fit.oy - p.y * view.s }; }
+  const fixPans = () => { while (pans.length < doc.pages.length) pans.push(newPan()); pans.length = doc.pages.length; };
+  function applyPan() { fixPans(); const p = pans[doc.cur], s = baseS * (p.z || 1); view = { s, ox: fit.ox - p.x * s, oy: fit.oy - p.y * s }; }
+  /* set the view (scale and screen offset of the page origin) and remember it for this page */
+  function setView(s, ox, oy) { const p = pans[doc.cur]; s = Math.max(baseS * 0.25, Math.min(baseS * 8, s)); view = { s, ox, oy }; p.z = s / baseS; p.x = (fit.ox - ox) / s; p.y = (fit.oy - oy) / s; baseDirty = true; }
   const isSel = () => tool === "lasso" || tool === "select";
   const cursorFor = (t) => (t === "eraser" ? "none" : t === "hand" ? "grab" : t === "lasso" || t === "select" || t === "graph" ? "default" : "crosshair");
   function resize() {
     const r = canvas.getBoundingClientRect();
     W = r.width; H = r.height; dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = base.width = Math.max(1, Math.round(W * dpr)); canvas.height = base.height = Math.max(1, Math.round(H * dpr));
-    if (virtual) { PW = PAGE_W; PH = PAGE_H; const s = Math.min(W / PW, H / PH) || 1; view = { s, ox: 0, oy: 0 }; fit = { ox: (W - PW * s) / 2, oy: (H - PH * s) / 2 }; applyPan(); }
-    else { PW = W; PH = H; view = { s: 1, ox: 0, oy: 0 }; fit = { ox: 0, oy: 0 }; }
+    if (virtual) { PW = PAGE_W; PH = PAGE_H; const s = Math.min(W / PW, H / PH) || 1; baseS = s; view = { s, ox: 0, oy: 0 }; fit = { ox: (W - PW * s) / 2, oy: (H - PH * s) / 2 }; applyPan(); }
+    else { PW = W; PH = H; baseS = 1; view = { s: 1, ox: 0, oy: 0 }; fit = { ox: 0, oy: 0 }; }
     baseDirty = true; requestRender(); emit("layout"); emit("selection");
   }
   function requestRender() { if (!raf && !destroyed) raf = requestAnimationFrame(render); }
@@ -270,7 +284,7 @@ export function createBoard(canvas, opts = {}) {
         ctx.beginPath(); ctx.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) ctx.lineTo(p[i], p[i + 1]); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
       }
     }
-    if (tool === "eraser" && hover) { ctx.strokeStyle = t.fg; ctx.lineWidth = 2 / view.s; ctx.beginPath(); ctx.arc(hover.x, hover.y, eraserR(), 0, 7); ctx.stroke(); }
+    if ((tt() === "eraser" || hoverEr) && hover) { ctx.strokeStyle = t.fg; ctx.lineWidth = 2 / view.s; ctx.beginPath(); ctx.arc(hover.x, hover.y, eraserR(), 0, 7); ctx.stroke(); }
     const b = selBox();
     if (b && isSel()) {
       const pad = 10 / view.s, hs = 15 / view.s;
@@ -291,7 +305,7 @@ export function createBoard(canvas, opts = {}) {
   }
 
   /* ---------- helpers ---------- */
-  const eraserR = () => ERASER_R[sizeIdx];
+  const eraserR = () => (ERASER_R[sizeIdx] * baseS) / view.s;      // constant on the screen, whatever the zoom
   const toPage = (e) => { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left - view.ox) / view.s, y: (e.clientY - r.top - view.oy) / view.s }; };
   const snapPt = (p) => (grid.kind !== "none" && grid.snap && opaque ? { x: Math.round(p.x / grid.size) * grid.size, y: Math.round(p.y / grid.size) * grid.size } : p);
   const dirty = () => { baseDirty = true; requestRender(); };
@@ -319,7 +333,7 @@ export function createBoard(canvas, opts = {}) {
   }
   function startGestureDown(e) {
     const p = toPage(e);
-    switch (tool) {
+    switch (tt()) {
       case "pen": case "hl": {
         const hl = tool === "hl", w = (hl ? HL_W : PEN_W)[sizeIdx];
         gesture = { kind: "draw", id: e.pointerId, obj: { t: "s", pts: [p.x, p.y], c: color, w, hl } };
@@ -381,26 +395,55 @@ export function createBoard(canvas, opts = {}) {
     gesture = ti >= 0 ? { kind: "gtan", id: e.pointerId, o, i: ti } : { kind: "gpan", id: e.pointerId, o, last: p, start: p, moved: false };
   }
 
+  function abortGesture() {
+    const g = gesture; if (!g) return; gesture = null; tempTool = null;
+    switch (g.kind) {
+      case "erase": if (g.erased) { selectObjs(sel); commit(); } break;
+      case "move": case "scale": case "endpt": case "rotate": live.clear(); dirty(); emit("selection"); commit(); break;
+      case "gmove": live.delete(g.o); dirty(); commit(); break;
+      case "gpan": case "gtan": live.delete(g.o); dirty(); break;
+      case "pan": case "zoom": save(); emit("state"); break;
+      default: requestRender();                                   // a stroke, vector or lasso in progress is dropped
+    }
+  }
+  const touchPtrs = () => [...ptrs.values()].filter((q) => q.touch);
+  function startZoom() {
+    const [a, b] = touchPtrs();
+    gesture = { kind: "zoom", touch: true, d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, mid0: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } };
+  }
   function onDown(e) {
-    if (e.button > 0 && e.pointerType === "mouse") return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
-    canvas.setPointerCapture(e.pointerId);
-    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (gesture) {                                                // a second finger on a graph = pinch
-      if (gesture.kind === "gpan" && ptrs.size === 2) {
+    const touch = e.pointerType === "touch";
+    if (e.pointerType === "pen") { markPen(); penDown.add(e.pointerId); if (gesture && gesture.touch) abortGesture(); }
+    if (touch && palmOn() && (penBusy() || Math.max(e.width || 0, e.height || 0) > 90 || !virtual)) return;      // palm, sleeve: ignored
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, touch });
+    if (gesture) {
+      if (gesture.kind === "gpan" && ptrs.size === 2) {           // a second finger on a graph = pinch the graph
         const [a, b] = [...ptrs.values()];
         gesture = { kind: "pinch", o: gesture.o, d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, mid0: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } };
-      }
+      } else if (virtual && touch && touchPtrs().length === 2 && gesture.kind !== "zoom" && gesture.kind !== "pinch") { abortGesture(); startZoom(); }   // two fingers: zoom the board
       return;
     }
     e.preventDefault();
     label = null;
+    if (touch && palmOn()) { gesture = { kind: "pan", touch: true, id: e.pointerId, cx: e.clientX, cy: e.clientY }; return; }   // fingers only move the board
+    tempTool = penBtn(e) ? "eraser" : null;
     startGestureDown(e);
   }
   function onMove(e) {
-    if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (tool === "eraser") { hover = toPage(e); if (!gesture) requestRender(); }
+    if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, { ...ptrs.get(e.pointerId), x: e.clientX, y: e.clientY });
+    if (e.pointerType === "pen") { markPen(); if (gesture && gesture.touch) abortGesture(); const he = !gesture && !!penBtn(e); if (he !== hoverEr) { hoverEr = he; if (!he) hover = null; requestRender(); } }
+    if (gesture && gesture.kind === "draw" && !tempTool && penBtn(e)) { gesture = { kind: "erase", id: gesture.id, last: toPage(e) }; tempTool = "eraser"; requestRender(); }   // barrel button pressed during a stroke: the stroke becomes an erase
+    if (tt() === "eraser" || hoverEr) { hover = toPage(e); if (!gesture) requestRender(); }
     if (!gesture) return;
+    if (gesture.kind === "zoom") {
+      const ts = touchPtrs(); if (ts.length < 2) return;
+      const [a, b] = ts, d = Math.hypot(a.x - b.x, a.y - b.y) || 1, mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, r = canvas.getBoundingClientRect(), g = gesture;
+      const wx = (g.mid0.x - r.left - view.ox) / view.s, wy = (g.mid0.y - r.top - view.oy) / view.s, s2 = Math.max(baseS * 0.25, Math.min(baseS * 8, view.s * (d / g.d0)));
+      setView(s2, mid.x - r.left - wx * s2, mid.y - r.top - wy * s2);
+      g.d0 = d; g.mid0 = mid; dirty(); emit("selection"); return;
+    }
     if (gesture.kind === "pinch") {
       if (ptrs.size < 2) return;
       const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y) || 1, mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
@@ -441,11 +484,13 @@ export function createBoard(canvas, opts = {}) {
   }
   function onUp(e) {
     ptrs.delete(e.pointerId);
+    if (e.pointerType === "pen") { penDown.delete(e.pointerId); lastPen = performance.now(); }
     const g = gesture;
     if (!g) return;
+    if (g.kind === "zoom") { if (touchPtrs().length < 2) { gesture = null; save(); emit("state"); emit("selection"); } return; }
     if (g.kind === "pinch") { if (ptrs.size < 2) { live.delete(g.o); gesture = null; dirty(); commit(); emit("graphEdit", g.o); } return; }
     if (e.pointerId !== g.id) return;
-    gesture = null;
+    gesture = null; tempTool = null;
     const p = toPage(e);
     switch (g.kind) {
       case "draw": {
@@ -462,7 +507,7 @@ export function createBoard(canvas, opts = {}) {
         else selectObjs(page().objs.filter((o) => { const sp = samplePts(o), need = o.t === "g" || g.rect ? 1 : Math.ceil(sp.length * 0.6); let n = 0; for (const [x, y] of sp) if (inPoly(x, y, pts)) n++; return n >= need; }));
         requestRender(); break;
       }
-      case "pan": canvas.style.cursor = "grab"; save(); emit("state"); break;
+      case "pan": canvas.style.cursor = cursorFor(tool); save(); emit("state"); break;
       case "gmove": live.delete(g.o); canvas.style.cursor = "grab"; dirty(); commit(); emit("graphEdit", g.o); break;
       case "move": case "scale": case "endpt": case "rotate":
         live.clear(); dirty(); emit("selection"); if (g.kind !== "move" || g.moved) commit(); else if (sel.length === 1) setActive(sel[0].t === "g" ? sel[0] : null);
@@ -478,7 +523,15 @@ export function createBoard(canvas, opts = {}) {
   }
   function onWheel(e) {
     const p = toPage(e), o = graphAt(p.x, p.y);
-    if (!o) return;
+    if (!o || e.ctrlKey || e.metaKey) {
+      if (!virtual) return;
+      e.preventDefault();
+      const r = canvas.getBoundingClientRect(), f = e.ctrlKey || e.metaKey ? Math.exp(-e.deltaY * 0.01) : e.deltaY < 0 ? 1.12 : 1 / 1.12;
+      const s2 = Math.max(baseS * 0.25, Math.min(baseS * 8, view.s * f));
+      setView(s2, e.clientX - r.left - p.x * s2, e.clientY - r.top - p.y * s2); dirty(); emit("selection");
+      clearTimeout(onWheel.t2); onWheel.t2 = setTimeout(() => { save(); emit("state"); }, 300);
+      return;
+    }
     e.preventDefault();
     G.zoomGraph(o, p.x - o.x, p.y - o.y, e.deltaY < 0 ? 1.12 : 1 / 1.12); label = null; setActive(o); dirty();
     clearTimeout(onWheel.t); onWheel.t = setTimeout(() => { commit(); emit("graphEdit", o); }, 400);
@@ -512,7 +565,7 @@ export function createBoard(canvas, opts = {}) {
   mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-mode", "data-theme", "data-palette"] });
 
   /* ---------- public API ---------- */
-  const state = () => ({ tool, color, size: sizeIdx, grid: { ...grid }, opaque, page: doc.cur, pages: doc.pages.length, canUndo: hi > 0, canRedo: hi < hist.length - 1, hasClip: !!clip, selCount: sel.length, pw: PW, ph: PH });
+  const state = () => ({ tool, color, size: sizeIdx, grid: { ...grid }, opaque, page: doc.cur, pages: doc.pages.length, canUndo: hi > 0, canRedo: hi < hist.length - 1, hasClip: !!clip, selCount: sel.length, pw: PW, ph: PH, zoom: Math.round((view.s / baseS) * 100), palm: palmOn(), palmMode, penSeen });
   const api = {
     state, tools,
     get active() { return active; }, get label() { return label; },
@@ -529,7 +582,9 @@ export function createBoard(canvas, opts = {}) {
     undo, redo, resize,
     commit, changed(o, { commit: c = false } = {}) { dirty(); if (c) commit(); else save(); },
     redraw: dirty,
-    addPage() { doc.pages.splice(doc.cur + 1, 0, { objs: [] }); pans.splice(doc.cur + 1, 0, { x: 0, y: 0 }); doc.cur++; applyPan(); selectObjs([]); dirty(); commit(); },
+    resetView() { pans[doc.cur] = newPan(); applyPan(); baseDirty = true; dirty(); save(); emit("selection"); emit("state"); },
+    setPalm(m) { palmMode = m; try { localStorage.setItem(palmKey, m); } catch (e) {} emit("state"); },
+    addPage() { doc.pages.splice(doc.cur + 1, 0, { objs: [] }); pans.splice(doc.cur + 1, 0, newPan()); doc.cur++; applyPan(); selectObjs([]); dirty(); commit(); },
     goPage(i) { if (i < 0 || i >= doc.pages.length || i === doc.cur) return; doc.cur = i; sel = []; live.clear(); label = null; applyPan(); selectObjs([]); dirty(); save(); emit("state"); },
     deletePage() { if (doc.pages.length === 1) { page().objs = []; } else { doc.pages.splice(doc.cur, 1); pans.splice(doc.cur, 1); doc.cur = Math.min(doc.cur, doc.pages.length - 1); applyPan(); } selectObjs([]); dirty(); commit(); },
     clearPage() { page().objs = []; selectObjs([]); dirty(); commit(); },
@@ -567,7 +622,7 @@ export function createBoard(canvas, opts = {}) {
       const d = JSON.parse(localStorage.getItem(opts.storageKey) || "null");
       if (d && Array.isArray(d.pages) && d.pages.length) {
         doc = { pages: d.pages, cur: Math.min(d.cur || 0, d.pages.length - 1) };
-        if (Array.isArray(d.pans)) d.pans.forEach((q, i) => { pans[i] = { x: +q.x || 0, y: +q.y || 0 }; });
+        if (Array.isArray(d.pans)) d.pans.forEach((q, i) => { pans[i] = { x: +q.x || 0, y: +q.y || 0, z: Math.max(0.25, Math.min(8, +q.z || 1)) }; });
         if (d.grid && ["grid", "dots", "lines", "none"].includes(d.grid.kind)) grid = { kind: d.grid.kind, size: Math.max(16, Math.min(160, d.grid.size || 48)), snap: d.grid.snap !== false };
         if (INK_NAMES.includes(d.color)) color = d.color;
         if ([0, 1, 2].includes(d.size)) sizeIdx = d.size;

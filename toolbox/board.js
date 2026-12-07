@@ -52,7 +52,8 @@ function paintState() {
   $("pgLabel").textContent = s.page + 1 + " / " + s.pages;
   document.querySelectorAll("#gKind button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === s.grid.kind)));
   $("gSize").value = s.grid.size; $("gSizeOut").textContent = s.grid.size; $("gSnap").checked = s.grid.snap;
-  $("hint").textContent = ({
+  $("bZoom").textContent = "⤢ " + s.zoom + "%"; $("pPalm").value = s.palmMode;
+  $("hint").textContent = (s.palm ? "Pen mode · " : "") + ({
     pen: "Pen", hl: "Highlighter", eraser: "Eraser: rub out only the part you touch; size = button below", select: "Arrow: tap or drag a box to select; drag to move; ⟳ handle rotates", hand: "Hand: drag to move the board, or drag a graph to move it", lasso: "Lasso: circle objects to select them, or tap one",
     vector: "Vector: drag from the tail to the tip", graph: "Graph: tap an empty spot to place one; drag to move the view",
   })[s.tool];
@@ -91,14 +92,24 @@ function buildBar() {
   $("pLight").onchange = (e) => store.set("ardesia-pdf-light", e.target.checked ? "1" : "0");
   $("mClear").onclick = () => { closeAll(); board.clearPage(); };
   $("mDelPage").onclick = () => { closeAll(); board.deletePage(); };
-  $("bPdf").onclick = exportPdf;
+  $("bPdf").onclick = () => exportPdf(false);
+  $("bShare").onclick = () => exportPdf(true);
+  $("bZoom").onclick = () => board.resetView();
+  $("pPalm").onchange = (e) => board.setPalm(e.target.value);
+  try { if (navigator.canShare && navigator.canShare({ files: [new File(["%PDF"], "a.pdf", { type: "application/pdf" })] })) $("bShare").hidden = false; } catch (e) {}
 }
-async function exportPdf() {
-  const b = $("bPdf"); b.disabled = true; const old = b.textContent; b.textContent = "…";
+async function exportPdf(share) {
+  const b = share ? $("bShare") : $("bPdf"); b.disabled = true; const old = b.textContent; b.textContent = "…";
   try {
     const blob = await board.exportPdf({ light: $("pLight").checked });
     const d = new Date(), p = (n) => String(n).padStart(2, "0");
     const name = `ardesia-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.pdf`;
+    if (share) {                                                  // Android share sheet: pick Drive and the folder there
+      const file = new File([blob], name, { type: "application/pdf" });
+      try { await navigator.share({ files: [file], title: name }); toast("Shared: " + name); }
+      catch (e) { if (e && e.name !== "AbortError") { toast("Could not open the share sheet: " + (e.message || e) + ". Use ⤓ PDF instead."); } }
+      b.disabled = false; b.textContent = old; return;
+    }
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
     toast(`${name} saved in Downloads (${Math.max(1, Math.round(blob.size / 1024))} KB)`);
@@ -154,7 +165,7 @@ function makeRow(fn, i) {
   vis.onclick = () => { fn.vis = !fn.vis; paintPanel(); board.changed(gObj, { commit: true }); };
   tg.onclick = () => { const i2 = gObj.fns.indexOf(fn); G.setTangent(gObj, i2, !(i2 in gObj.tans)); paintPanel(); board.changed(gObj, { commit: true }); };
   del.onclick = () => { const i2 = gObj.fns.indexOf(fn); gObj.fns.splice(i2, 1); const t = {}; for (const k in gObj.tans) { const kk = +k; if (kk < i2) t[kk] = gObj.tans[kk]; else if (kk > i2) t[kk - 1] = gObj.tans[kk]; } gObj.tans = t; if (!gObj.fns.length) gObj.fns.push({ src: "", vis: true, ci: 0 }); buildRows(); paintPanel(); board.changed(gObj, { commit: true }); };
-  mf.addEventListener("focus", () => { activeRow = row; paintPanel(); });
+  mf.addEventListener("focus", () => { activeRow = row; paintPanel(); try { el.scrollIntoView({ block: "nearest" }); } catch (e) {} });
   mf.addEventListener("input", () => { fn.src = mf.value; paintPanel(); touched(); });
   mf.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addFn(); } });
   return el;
