@@ -26,33 +26,29 @@
     "items": []
   },
   {
-    "listing": "/didattica/seconda/fisica/index.html",
-    "items": []
-  },
-  {
-    "listing": "/didattica/prima/fisica/index.html",
-    "items": []
-  },
-  {
-    "listing": "/edtech/index.html",
+    "listing": "/didattica/seconda/index.html",
     "items": [
-      "/edtech/numero-11.html",
-      "/edtech/numero-10.html",
-      "/edtech/numero-08.html",
-      "/edtech/numero-06.html",
-      "/edtech/numero-03.html",
-      "/edtech/numero-02.html",
-      "/edtech/numero-01.html",
-      "/edtech/numero-12.html",
-      "/edtech/numero-09.html",
-      "/edtech/numero-05.html",
-      "/edtech/numero-04.html"
+      "/didattica/seconda/lezioni/2026-09-11-motion-speed/index.html",
+      "/didattica/seconda/lezioni/2026-09-21-energy-work/index.html",
+      "/didattica/seconda/lezioni/2026-10-02-energy-work-exercises/index.html",
+      "/didattica/seconda/lezioni/2026-10-05-mock-midterm/index.html",
+      "/didattica/seconda/lezioni/2026-10-06-midterm-test/index.html",
+      "/didattica/seconda/lezioni/2026-10-12-power-efficiency/index.html",
+      "/didattica/seconda/lezioni/2026-10-30-examination-practice/index.html",
+      "/didattica/seconda/lezioni/2026-11-09-mock-exam-week/index.html",
+      "/didattica/seconda/lezioni/2026-11-18-exam-week-T1/index.html",
+      "/didattica/seconda/lezioni/2026-12-03-temperature/index.html",
+      "/didattica/seconda/lezioni/2026-12-10-particles/index.html"
     ]
   },
   {
-    "listing": "/didattica/igcse/index.html",
+    "listing": "/didattica/index.html",
     "items": [
-      "/didattica/igcse/sets.html"
+      "/didattica/prima/index.html",
+      "/didattica/seconda/index.html",
+      "/didattica/terza/index.html",
+      "/didattica/quarta/index.html",
+      "/didattica/tolc/index.html"
     ]
   },
   {
@@ -72,29 +68,34 @@
     ]
   },
   {
-    "listing": "/didattica/index.html",
+    "listing": "/didattica/igcse/index.html",
     "items": [
-      "/didattica/prima/index.html",
-      "/didattica/seconda/index.html",
-      "/didattica/terza/index.html",
-      "/didattica/quarta/index.html",
-      "/didattica/tolc/index.html"
+      "/didattica/igcse/sets.html"
     ]
   },
   {
-    "listing": "/didattica/seconda/index.html",
+    "listing": "/edtech/index.html",
     "items": [
-      "/didattica/seconda/lezioni/2026-09-11-motion-speed/index.html",
-      "/didattica/seconda/lezioni/2026-09-21-energy-work/index.html",
-      "/didattica/seconda/lezioni/2026-10-02-energy-work-exercises/index.html",
-      "/didattica/seconda/lezioni/2026-10-05-mock-midterm/index.html",
-      "/didattica/seconda/lezioni/2026-10-06-midterm-test/index.html",
-      "/didattica/seconda/lezioni/2026-10-12-power-efficiency/index.html",
-      "/didattica/seconda/lezioni/2026-10-30-examination-practice/index.html",
-      "/didattica/seconda/lezioni/2026-11-09-mock-exam-week/index.html",
-      "/didattica/seconda/lezioni/2026-11-18-exam-week-T1/index.html",
-      "/didattica/seconda/lezioni/2026-12-03-temperature/index.html"
+      "/edtech/numero-11.html",
+      "/edtech/numero-10.html",
+      "/edtech/numero-08.html",
+      "/edtech/numero-06.html",
+      "/edtech/numero-03.html",
+      "/edtech/numero-02.html",
+      "/edtech/numero-01.html",
+      "/edtech/numero-12.html",
+      "/edtech/numero-09.html",
+      "/edtech/numero-05.html",
+      "/edtech/numero-04.html"
     ]
+  },
+  {
+    "listing": "/didattica/prima/fisica/index.html",
+    "items": []
+  },
+  {
+    "listing": "/didattica/seconda/fisica/index.html",
+    "items": []
   },
   {
     "listing": "/didattica/quarta/index.html",
