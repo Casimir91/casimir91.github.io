@@ -409,11 +409,11 @@ table.wt.gas{margin:10px 0 14px;font-size:27px}table.wt tr.qrow td{background:#F
       <div class="l23">
         <div class="stem"><div class="badge">4</div><div>A sensor gives a reading with no units: <b>312</b> in melting ice, <b>596</b> in boiling water, <b>440</b> in a mug of tea. The reading changes in equal steps. Find the temperature of the tea.</div></div>
         <div class="ex4">
-          <div class="fragment fade-up" data-fragment-index="1"><b>Idea:</b> the temperature is <b>how far along the way</b> from ice to boiling water you are.</div>
-          <div class="fragment fade-up" data-fragment-index="2"><span class="n4">1</span>Whole way: 596 − 312 = <b>284</b> units = 100&nbsp;°C</div>
-          <div class="fragment fade-up" data-fragment-index="3"><span class="n4">2</span>Tea, above ice: 440 − 312 = <b>128</b> units</div>
-          <div class="fragment fade-up" data-fragment-index="4"><span class="n4">3</span>128 ÷ 284 = 0.45 of the way → 0.45 × 100 = <b>45&nbsp;°C</b></div>
-          <div class="fragment fade-up" data-fragment-index="5"><b>Check:</b> halfway would be 454. 440 is a bit below, so a bit below 50&nbsp;°C ✓</div>
+          <div class="fragment fade-up" data-fragment-index="1"><b>Idea:</b> slide the scale so that ice reads 0, then find how many units make 1&nbsp;°C.</div>
+          <div class="fragment fade-up" data-fragment-index="2"><span class="n4">1</span>Take away 312: ice <b>0</b>, boiling <b>284</b>, tea <b>128</b></div>
+          <div class="fragment fade-up" data-fragment-index="3"><span class="n4">2</span>284 units = 100&nbsp;°C, so <b>1&nbsp;°C = 2.84 units</b></div>
+          <div class="fragment fade-up" data-fragment-index="4"><span class="n4">3</span>Tea: 128 ÷ 2.84 = <b>45&nbsp;°C</b></div>
+          <div class="fragment fade-up" data-fragment-index="5"><b>Check:</b> 45 × 2.84 ≈ 128, and 128 + 312 = 440 ✓</div>
         </div>
       </div>
       <div class="schema" style="height:380px"><svg viewBox="0 0 330 360" width="330" height="360" font-family="inherit">
@@ -428,7 +428,7 @@ table.wt.gas{margin:10px 0 14px;font-size:27px}table.wt tr.qrow td{background:#F
 </svg></div>
     </div>
   </div>
-  <aside class="notes">Two-point calibration, as in the lab. Idea in one line: temperature = fraction of the way from ice (0 °C) to boiling water (100 °C). Step 1: the whole way is 596 − 312 = 284 units, and it is worth 100 °C. Step 2: the tea is 440 − 312 = 128 units above ice. Step 3: 128/284 = 0.4507, so 45 % of the way, 45 °C. Check: halfway between 312 and 596 is 454; 440 is slightly below, so the answer must be slightly below 50 °C. Expected error: dividing 440 by 596 (forgetting to start from the ice reading), which gives 74 °C. Assumption: equal steps (a straight line), the choice made on the Celsius slide.</aside>
+  <aside class="notes">Taratura a due punti, ragionamento lineare in due mosse: traslare e poi riscalare. Idea: spostiamo la scala del sensore in modo che il ghiaccio legga 0, poi troviamo quante unità fanno 1 °C. Passo 1 (traslazione): togliamo 312 a ogni lettura, perché il ghiaccio deve stare a 0: ghiaccio 312 − 312 = 0, acqua che bolle 596 − 312 = 284, tè 440 − 312 = 128. Passo 2 (scala): da 0 a 284 sul sensore è come da 0 a 100 °C, quindi 284 ÷ 100 = 2,84 unità per grado. Passo 3: il tè è a 128 unità dal ghiaccio, 128 ÷ 2,84 = 45,07, cioè 45 °C. Controllo all'indietro: 45 × 2,84 = 127,8, circa 128; più 312 fa 440, la lettura del tè. Se qualcuno lo vede come frazione del percorso (128 su 284 = 0,45 del tratto ghiaccio–ebollizione, quindi 45 °C) è lo stesso conto: dividere per 2,84 equivale a dividere per 284 e moltiplicare per 100. Errore atteso: 440 ÷ 5,96 = 74 °C, cioè dimenticare la traslazione (il ghiaccio non sta a 0). Ipotesi: passi uguali (scala lineare), la scelta fatta per la scala Celsius.</aside>
 </section>
 
 <section data-background-color="#FFFFFF" class="m-ra">
