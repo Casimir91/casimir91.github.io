@@ -211,6 +211,33 @@ svg text{font-family:var(--sans)}
 .w-bars>div.visible .seg,.present .w-bars>div:not(.fragment) .seg,html.print-pdf .w-bars .seg{width:var(--sw);left:var(--sl)}
 .w-bars .note{font-size:21px;opacity:.8;margin-top:-6px}
 </style>
+<style id="v2-css">
+.wt-wrap{display:flex;gap:26px;align-items:flex-start}
+.wt-svg svg{display:block}
+.wt-cap{font-size:24px;font-weight:700;margin:6px 0 10px}
+table.wt{border-collapse:collapse;font-size:26px}
+table.wt th{background:var(--green);color:#fff;font-weight:700;padding:8px 18px;text-align:left;white-space:nowrap}
+table.wt td{padding:5px 18px;border-bottom:2px solid var(--grid)}
+table.wt tr.hi td{background:#FFE1EE;font-weight:800}
+table.wt.gas{margin:10px 0 14px;font-size:27px}table.wt tr.qrow td{background:#FFE1EE;font-weight:800}
+.rooms{display:flex;gap:44px;margin-top:10px}
+.room-h{font-size:25px;font-weight:700;margin-bottom:6px;min-height:34px}
+.concl{margin-top:16px;font-size:28px;line-height:1.3;background:#FFF4D1;border-radius:18px;padding:14px 24px}
+.lead17{font-size:28px;margin:8px 0 0}
+.ask17{font-size:28px;line-height:1.3;margin:0;max-width:640px}
+.steps17>div{margin-bottom:14px}
+.n17{display:inline-block;width:38px;height:38px;border-radius:50%;background:var(--rosa);color:var(--ink);font-weight:800;text-align:center;line-height:38px;margin-right:10px;font-size:24px}
+.ex4{font-size:27px;line-height:1.3;margin-top:14px}.ex4>div{margin-bottom:10px}
+.cmp16{font-size:25px}.cmp16 .c-head{margin:0 0 16px;line-height:1.3}
+.cmp16 .c-tab{border-collapse:collapse;width:100%;font-size:24px}
+.cmp16 .c-tab th{font-weight:500;font-size:20px;text-align:left;padding:0 6px 6px;opacity:.8}
+.cmp16 .c-tab td{white-space:nowrap;padding:8px 6px;border-top:2px solid var(--ink);font-weight:500}
+.cmp16 .c-tab td:first-child{font-weight:800}
+.cmp16 .c-tab td.big{font-size:38px;font-weight:800;white-space:nowrap}
+.cmp16 .c-st td.big{color:var(--rosa-d)}
+.cmp16 .c-end{margin:14px 0 0;line-height:1.3;font-weight:600}
+.n4{display:inline-block;width:38px;height:38px;border-radius:50%;background:var(--lime);color:var(--ink);font-weight:800;text-align:center;line-height:38px;margin-right:10px;font-size:24px}
+</style>
 </head>
 <body>
 <div class="reveal"><div class="slides">
@@ -229,25 +256,15 @@ svg text{font-family:var(--sans)}
 <section data-background-color="#FFC531" class="m-ap">
   <div class="s ap">
     <div class="motif" data-motivo="griglia-punti" data-colore="ink" data-opacity=".55" data-scale=".42" data-w="1.6"></div>
-    <svg viewBox="0 0 350 400" width="330" aria-label="four cubes: glass, metal, wood, plastic" style="position:absolute;right:70px;top:48px"><polygon points="95,42 150,70 95,97 40,70" fill="#fff" fill-opacity=".70" stroke="#00302A" stroke-width="3" stroke-linejoin="round"/><polygon points="40,70 95,97 95,152 40,125" fill="#fff" fill-opacity=".38" stroke="#00302A" stroke-width="3" stroke-linejoin="round"/><polygon points="150,70 95,97 95,152 150,125" fill="#00302A" fill-opacity=".18" stroke="#00302A" stroke-width="3" stroke-linejoin="round"/><path d="M60 118l30 16M60 134l30 16" stroke="#00302A" stroke-width="2" fill="none"/><text x="95" y="184" font-size="24" font-weight="700" fill="#00302A" text-anchor="middle">glass</text><polygon points="255,42 310,70 255,97 200,70" fill="#fff" fill-opacity=".70" stroke="#00302A" stroke-width="3" stroke-linejoin="round"/><polygon points="200,70 255,97 255,152 200,125" fill="#fff" fill-opacity=".38" stroke="#00302A" stroke-width="3" stroke-linejoin="round"/><polygon points="310,70 255,97 255,152 310,125" fill="#00302A" fill-opacity=".18" stroke="#00302A" stroke-width="3" stroke-linejoin="round"/><path d="M222 98l22 12" stroke="#00302A" stroke-width="5" fill="none" stroke-linecap="round"/><text x="255" y="184" font-size="24" font-weight="700" fill="#00302A" text-anchor="middle">metal</text><polygon points="95,202 150,230 95,257 40,230" fill="#fff" fill-opacity=".70" stroke="#00302A" stroke-width="3" stroke-linejoin="round"/><polygon points="40,230 95,257 95,312 40,285" fill="#fff" fill-opacity=".38" stroke="#00302A" stroke-width="3" stroke-linejoin="round"/><polygon points="150,230 95,257 95,312 150,285" fill="#00302A" fill-opacity=".18" stroke="#00302A" stroke-width="3" stroke-linejoin="round"/><path d="M60 278q16 6 30 16M60 294q16 6 30 16" stroke="#00302A" stroke-width="2" fill="none"/><text x="95" y="344" font-size="24" font-weight="700" fill="#00302A" text-anchor="middle">wood</text><polygon points="255,202 310,230 255,257 200,230" fill="#fff" fill-opacity=".70" stroke="#00302A" stroke-width="3" stroke-linejoin="round"/><polygon points="200,230 255,257 255,312 200,285" fill="#fff" fill-opacity=".38" stroke="#00302A" stroke-width="3" stroke-linejoin="round"/><polygon points="310,230 255,257 255,312 310,285" fill="#00302A" fill-opacity=".18" stroke="#00302A" stroke-width="3" stroke-linejoin="round"/><circle cx="290" cy="280" r="4" fill="#00302A"/><circle cx="305" cy="296" r="4" fill="#00302A"/><text x="255" y="344" font-size="24" font-weight="700" fill="#00302A" text-anchor="middle">plastic</text></svg>
-    <p class="bigq z" style="max-width:800px;font-size:68px">Four cubes spent the night in this room. Which one is the coldest?</p>
+    <svg viewBox="0 0 360 300" width="330" aria-label="a desk with a wooden top and metal legs, and a plastic chair" style="position:absolute;right:60px;top:56px"><rect x="8" y="90" width="200" height="22" rx="3" fill="#fff" stroke="#00302A" stroke-width="3"/><path d="M30 101h50M110 101h40M60 97h70" stroke="#00302A" stroke-width="2" fill="none"/><rect x="20" y="112" width="12" height="130" fill="#00302A" fill-opacity=".30" stroke="#00302A" stroke-width="3"/><rect x="184" y="112" width="12" height="130" fill="#00302A" fill-opacity=".30" stroke="#00302A" stroke-width="3"/><rect x="238" y="160" width="100" height="16" rx="6" fill="#DDF1FF" stroke="#00302A" stroke-width="3"/><rect x="326" y="74" width="12" height="100" rx="6" fill="#DDF1FF" stroke="#00302A" stroke-width="3"/><path d="M250 176V242M326 176V242" stroke="#00302A" stroke-width="6" fill="none" stroke-linecap="round"/><g font-size="24" font-weight="700" fill="#00302A"><text x="108" y="76" text-anchor="middle">wooden top</text><text x="18" y="276">metal leg</text><text x="352" y="276" text-anchor="end">plastic chair</text></g></svg>
+    <p class="bigq z" style="max-width:790px;font-size:58px">The desk leg, the desk top and the chair have been here all night. Which one is the coldest?</p>
     <div class="z">
       <ul class="w-poll" data-poll="cubes" data-prevent-swipe>
-        <li>A · Metal</li><li>B · Glass</li><li>C · Wood or plastic</li><li>D · All equal</li>
+        <li>A · Metal leg</li><li>B · Wooden top</li><li>C · Plastic chair</li><li>D · All equal</li>
       </ul>
     </div>
   </div>
-  <aside class="notes">If you have objects of different materials (glass, metal, wood, plastic), pass them around; if not, describe four cubes of those materials that have been in this room since last night. Ask for a show of hands and click the buttons to count (Shift+click undoes). DO NOT resolve now: the vote stays and we come back to it after the measurements. Typical prediction: the metal. Expected answer: D, all equal (they have been in the room all night, so they are in thermal equilibrium with the room). The answer is deliberately not marked on the recap slide: it comes from the measurement, which we do on the real furniture of the room (slides 3 and 16).</aside>
-</section>
-
-<section data-background-color="#FFC531" class="m-ap">
-  <div class="s ap">
-    <div class="motif" data-motivo="griglia-punti" data-colore="ink" data-opacity=".55" data-scale=".42" data-w="1.6"></div>
-    <svg viewBox="0 0 360 300" width="330" aria-label="a desk with a wooden top and metal legs, and a plastic chair" style="position:absolute;right:60px;top:56px"><rect x="8" y="90" width="200" height="22" rx="3" fill="#fff" stroke="#00302A" stroke-width="3"/><path d="M30 101h50M110 101h40M60 97h70" stroke="#00302A" stroke-width="2" fill="none"/><rect x="20" y="112" width="12" height="130" fill="#00302A" fill-opacity=".30" stroke="#00302A" stroke-width="3"/><rect x="184" y="112" width="12" height="130" fill="#00302A" fill-opacity=".30" stroke="#00302A" stroke-width="3"/><rect x="238" y="160" width="100" height="16" rx="6" fill="#DDF1FF" stroke="#00302A" stroke-width="3"/><rect x="326" y="74" width="12" height="100" rx="6" fill="#DDF1FF" stroke="#00302A" stroke-width="3"/><path d="M250 176V242M326 176V242" stroke="#00302A" stroke-width="6" fill="none" stroke-linecap="round"/><g font-size="24" font-weight="700" fill="#00302A"><text x="108" y="76" text-anchor="middle">wooden top</text><text x="18" y="276">metal leg</text><text x="352" y="276" text-anchor="end">plastic chair</text></g></svg>
-    <p class="bigq z" style="max-width:790px;font-size:58px">And in this room, for real: the desk leg, the desk top and the chair. Which one is the coldest?</p>
-    <div class="z"></div>
-  </div>
-  <aside class="notes">Same question, but now with the real objects in the room: let them touch the metal leg, the wooden top and the plastic chair. No vote this time: a show of hands is enough, or just let them answer aloud. The point is to bring them back from the imagined cubes to what they can touch and, later, measure. We will measure these three on slide 16.</aside>
+  <aside class="notes">Use the real furniture: let them touch the metal leg, the wooden top and the plastic chair. Ask for a show of hands and click the buttons to count (Shift+click undoes). The answer is deliberately not marked on the recap slide: it comes from the measurement. DO NOT resolve now: the vote stays and we come back to it at the end of the lesson. Typical prediction: the metal. Expected answer: D, all equal (they have been in the room all night, so they are in thermal equilibrium with the room), but we only 'prove' it by measuring, on slide 15. Caution: if one object is in the sun, next to a radiator or a draught, it will not match: choose parts of the room that are away from windows and heaters, and report whatever you measure.</aside>
 </section>
 
 <section data-background-color="#FFFFFF" class="m-st">
@@ -345,14 +362,14 @@ svg text{font-family:var(--sans)}
     <div class="topic">Thermal physics · Temperature</div>
     <div class="cols" style="margin-top:14px">
       <div class="l23">
-        <div class="stem"><div class="badge">1</div><div>Read the thermometer. Give the temperature <b>and its reading uncertainty</b>.</div></div>
-        <div class="card dati">One division = 1&nbsp;°C &nbsp;·&nbsp; numbers every 2&nbsp;°C<br>Reading uncertainty = ± half a division</div>
-        <div class="sol"><div class="swork fragment fade-up" data-fragment-index="1">The top of the liquid is halfway between the 23 and the 24 marks. The smallest division is 1&nbsp;°C, so the uncertainty is half of it.</div><div class="fragment fade-up" data-fragment-index="2"><span class="sres">23.5 ± 0.5&nbsp;°C</span></div></div>
+        <div class="stem"><div class="badge">1</div><div>Read the thermometer. Each division is 1&nbsp;°C. Give the temperature to the nearest 0.5&nbsp;°C.</div></div>
+        <div class="card dati">One division = 1&nbsp;°C<br>Numbers every 2&nbsp;°C</div>
+        <div class="sol"><div class="swork fragment fade-up" data-fragment-index="1">The top of the liquid is halfway between the 23 and the 24 marks.</div><div class="fragment fade-up" data-fragment-index="2"><span class="sres">23.5&nbsp;°C</span></div></div>
       </div>
       <div class="schema"><svg viewBox="0 0 300 340" width="92%" aria-label="thermometer scale from 20 to 30 degrees, divisions of 1 degree"><g fill="none" stroke="#00302A" stroke-width="3"><rect x="112" y="22" width="34" height="292" rx="17" fill="#fff"/></g><rect x="120" y="209.0" width="18" height="99.0" fill="#D6336C"/><path d="M150 300.0h22" stroke="#00302A" stroke-width="2"/><text x="182" y="308.0" font-size="22" fill="#00302A">20</text><path d="M150 274.0h14" stroke="#00302A" stroke-width="2"/><path d="M150 248.0h22" stroke="#00302A" stroke-width="2"/><text x="182" y="256.0" font-size="22" fill="#00302A">22</text><path d="M150 222.0h14" stroke="#00302A" stroke-width="2"/><path d="M150 196.0h22" stroke="#00302A" stroke-width="2"/><text x="182" y="204.0" font-size="22" fill="#00302A">24</text><path d="M150 170.0h14" stroke="#00302A" stroke-width="2"/><path d="M150 144.0h22" stroke="#00302A" stroke-width="2"/><text x="182" y="152.0" font-size="22" fill="#00302A">26</text><path d="M150 118.0h14" stroke="#00302A" stroke-width="2"/><path d="M150 92.0h22" stroke="#00302A" stroke-width="2"/><text x="182" y="100.0" font-size="22" fill="#00302A">28</text><path d="M150 66.0h14" stroke="#00302A" stroke-width="2"/><path d="M150 40.0h22" stroke="#00302A" stroke-width="2"/><text x="182" y="48.0" font-size="22" fill="#00302A">30</text><text x="240" y="170" font-size="22" font-weight="700" fill="#00302A">°C</text></svg></div>
     </div>
   </div>
-  <aside class="notes">Teacher does this one. The liquid ends exactly halfway between 23 and 24: reading 23.5 °C. Read at eye level, at the top of the liquid column. Expected errors: reading 23 or 24 (ignoring the half division), or reading the labelled tick (22 or 24) instead of counting ticks. Reading uncertainty: the usual school convention is half of the smallest division, here ±0.5 °C, so the true value lies between 23.0 and 24.0 °C. (Cambridge does not ask for formal uncertainties in the written paper; in the lab we will treat them properly.) Click 1: the working; click 2: the answer.</aside>
+  <aside class="notes">Teacher does this one. The liquid ends exactly halfway between 23 and 24: reading 23.5 °C. Read at eye level, at the top of the liquid column. Expected errors: reading 23 or 24 (ignoring the half division), or reading the labelled tick (22 or 24) instead of counting ticks. Uncertainty: half a division (±0.5 °C). Click 1: the working; click 2: the answer.</aside>
 </section>
 
 <section class="m-es">
@@ -390,14 +407,28 @@ svg text{font-family:var(--sans)}
     <div class="topic">Thermal physics · Temperature</div>
     <div class="cols" style="margin-top:14px">
       <div class="l23">
-        <div class="stem"><div class="badge">4</div><div>A sensor gives a raw reading with no units: 312 in melting ice, 596 in boiling water, 440 in a mug of tea. Assume the reading changes in equal steps with temperature. Find the temperature of the tea.</div></div>
-        <div class="card dati"><span class="tex">\text{ice: }312\quad\text{boiling water: }596</span><br><span class="tex">\text{tea: }440</span></div>
-        <div class="sol"><div class="swork fragment fade-up" data-fragment-index="1">Fraction of the way from ice to boiling water: (440 − 312) / (596 − 312) = 128 / 284 = 0.45. Multiply by 100&nbsp;°C.</div><div class="fragment fade-up" data-fragment-index="2"><span class="sres">45&nbsp;°C</span></div></div>
+        <div class="stem"><div class="badge">4</div><div>A sensor gives a reading with no units: <b>312</b> in melting ice, <b>596</b> in boiling water, <b>440</b> in a mug of tea. The reading changes in equal steps. Find the temperature of the tea.</div></div>
+        <div class="ex4">
+          <div class="fragment fade-up" data-fragment-index="1"><b>Idea:</b> the temperature is <b>how far along the way</b> from ice to boiling water you are.</div>
+          <div class="fragment fade-up" data-fragment-index="2"><span class="n4">1</span>Whole way: 596 − 312 = <b>284</b> units = 100&nbsp;°C</div>
+          <div class="fragment fade-up" data-fragment-index="3"><span class="n4">2</span>Tea, above ice: 440 − 312 = <b>128</b> units</div>
+          <div class="fragment fade-up" data-fragment-index="4"><span class="n4">3</span>128 ÷ 284 = 0.45 of the way → 0.45 × 100 = <b>45&nbsp;°C</b></div>
+          <div class="fragment fade-up" data-fragment-index="5"><b>Check:</b> halfway would be 454. 440 is a bit below, so a bit below 50&nbsp;°C ✓</div>
+        </div>
       </div>
-      <div class="schema" style="height:330px"><svg viewBox="0 0 300 300" width="92%" aria-label="calibration line: reading against temperature"><g fill="none" stroke="#00302A" stroke-width="3"><path d="M90 30V230H284"/></g><path d="M90.0 222.0L280.0 32.7" stroke="#00302A" stroke-width="3"/><g fill="#00302A"><circle cx="90.0" cy="222.0" r="7"/><circle cx="280.0" cy="32.7" r="7"/></g><path d="M90 136.7H175.6V230" stroke="#D6336C" stroke-width="3" stroke-dasharray="7 6" fill="none"/><circle cx="175.6" cy="136.7" r="7" fill="#D6336C"/><g font-size="22" fill="#00302A"><text x="82" y="230.0" text-anchor="end">312</text><text x="82" y="40.7" text-anchor="end">596</text><text x="82" y="144.7" text-anchor="end" fill="#D6336C" font-weight="700">440</text><text x="90.0" y="256" text-anchor="middle">0</text><text x="280.0" y="256" text-anchor="middle">100</text><text x="175.6" y="256" text-anchor="middle" fill="#D6336C" font-weight="700">?</text><text x="187" y="284" text-anchor="middle">temperature / °C</text><text x="22" y="130" text-anchor="middle" transform="rotate(-90 22 130)">reading</text></g></svg></div>
+      <div class="schema" style="height:380px"><svg viewBox="0 0 330 360" width="330" height="360" font-family="inherit">
+<rect x="170" y="30" width="34" height="300" rx="17" fill="#fff" stroke="#00302A" stroke-width="4"/>
+<g font-size="24" fill="#00302A">
+<line x1="160" y1="300" x2="214" y2="300" stroke="#00302A" stroke-width="4"/><text x="152" y="308" text-anchor="end" font-weight="800">312</text><text x="224" y="308">0 °C</text>
+<line x1="160" y1="60" x2="214" y2="60" stroke="#00302A" stroke-width="4"/><text x="152" y="68" text-anchor="end" font-weight="800">596</text><text x="224" y="68">100 °C</text>
+<line x1="160" y1="191.8" x2="214" y2="191.8" stroke="#D6336C" stroke-width="4"/><text x="152" y="200" text-anchor="end" font-weight="800" fill="#D6336C">440</text><text x="224" y="200" fill="#D6336C" font-weight="800">tea · ?</text>
+</g>
+<g class="fragment fade-up" data-fragment-index="2"><path d="M48 60 H36 V300 H48" fill="none" stroke="#004D43" stroke-width="4"/><text x="26" y="185" font-size="22" font-weight="800" fill="#004D43" text-anchor="middle" transform="rotate(-90 26 185)">284 units</text></g>
+<g class="fragment fade-up" data-fragment-index="3"><path d="M98 191.8 H86 V300 H98" fill="none" stroke="#D6336C" stroke-width="4"/><text x="76" y="250" font-size="22" font-weight="800" fill="#D6336C" text-anchor="middle" transform="rotate(-90 76 250)">128 units</text></g>
+</svg></div>
     </div>
   </div>
-  <aside class="notes">Two-point calibration (the same idea as the lab). Fraction of the way from ice to boiling water: (440 − 312)/(596 − 312) = 128/284 = 0.4507. Temperature = 0.4507 × 100 = 45 °C (45.07 °C, two significant figures: 45 °C). Expected error: dividing by 596 instead of by the interval 284. Remind them of the assumption: equal steps, i.e. a straight line (the choice we made on the Celsius slide). Click 1: working; click 2: answer.</aside>
+  <aside class="notes">Two-point calibration, as in the lab. Idea in one line: temperature = fraction of the way from ice (0 °C) to boiling water (100 °C). Step 1: the whole way is 596 − 312 = 284 units, and it is worth 100 °C. Step 2: the tea is 440 − 312 = 128 units above ice. Step 3: 128/284 = 0.4507, so 45 % of the way, 45 °C. Check: halfway between 312 and 596 is 454; 440 is slightly below, so the answer must be slightly below 50 °C. Expected error: dividing 440 by 596 (forgetting to start from the ice reading), which gives 74 °C. Assumption: equal steps (a straight line), the choice made on the Celsius slide.</aside>
 </section>
 
 <section data-background-color="#FFFFFF" class="m-ra">
@@ -416,7 +447,7 @@ svg text{font-family:var(--sans)}
     </div>
     <div class="src">Simulation: first-order response, illustrative time constant 8 s, sensor noise ±0.15 °C. Click the plot to replay.</div>
   </div>
-  <aside class="notes">Predict first: 'a thermometer at 20 °C is dipped into water at 60 °C: what does it read after 5 seconds?' Then play. On the left the instrument is drawn: the red column is the reading. Model: T(t) = 60 − 40 e^(−t/8 s), plus random noise (like an Arduino serial plotter). At 5 s it reads about 39 °C (true 60): too early. At 40 s about 60 °C. The thermometer never 'sees' the water: it reads itself; we trust it only once it has stopped changing. This is why in the lab we wait for a steady reading. LEAVE THIS QUESTION OPEN, to be answered later with particles: 'when equilibrium is reached, what exactly has become equal?' (it is not the energy: slide 4).</aside>
+  <aside class="notes">Predict first: 'a thermometer at 20 °C is dipped into water at 60 °C: what does it read after 5 seconds?' Then play. On the left the instrument is drawn: the red column is the reading. Model: T(t) = 60 − 40 e^(−t/8 s), plus random noise (like an Arduino serial plotter). At 5 s it reads about 39 °C (true 60): too early. At 40 s about 60 °C. The thermometer never 'sees' the water: it reads itself; we trust it only once it has stopped changing. This is why in the lab we wait for a steady reading. LEAVE THIS QUESTION OPEN, to be answered later with particles: 'when equilibrium is reached, what exactly has become equal?' (it is not the energy: slide 3).</aside>
 </section>
 
 <section data-background-color="#FFFFFF" class="m-ra">
@@ -431,7 +462,7 @@ svg text{font-family:var(--sans)}
       <div style="font-size:24px;margin-top:6px">No contact, so no equilibrium with the object. It measures the infrared radiation <b>emitted</b> and needs the surface's <b>emissivity</b>.</div>
     </div>
   </div>
-  <aside class="notes">Details if asked. Bimetallic strip: two metals bonded together, e.g. brass (α ≈ 19·10⁻⁶ /K) and steel (≈ 12·10⁻⁶ /K); heated, brass lengthens more, so the strip bends towards the steel side; curvature grows with the temperature rise, and a pointer reads it (oven dials, thermostats). Liquid crystal strip: cholesteric liquid crystals, molecules in helical layers whose pitch p changes with temperature; the layers reflect a colour λ ≈ n·p, so the colour changes (typically red to blue as it warms); the strip carries several mixtures, each working in its own range, and the lit segment is the reading; it is a contact thermometer, so slow (equilibrium with the skin). Infrared thermometer: every object emits thermal radiation, power per area = ε σ T⁴; a lens focuses it onto a detector (a thermopile in a thermometer, a microbolometer array in a camera) that warms up by absorbing it; electronics convert the signal to a temperature using the emissivity ε set by the manufacturer (often 0.95) and the detector's own temperature. Shiny surfaces have low ε and reflect the surroundings: wrong reading. Six contact thermometers: each reads a property OF THE THERMOMETER itself (not of the object), and that property reflects the object's temperature only after thermal equilibrium: liquid-in-glass (volume of liquid → column length), bimetallic strip (two metals expanding differently → bending), gas thermometer (pressure at constant volume: we will meet this relation soon), thermistor (resistance: the kind of sensor we use with Arduino), thermocouple (voltage between two metals), liquid-crystal strip (colour). Then the exception: the infrared thermometer does NOT touch the object, so there is no thermal equilibrium: it measures the infrared radiation emitted by the surface and converts it to a temperature assuming an emissivity (shiny metal has low emissivity and can mislead it). This is exactly how it differs from the six above. The school infrared camera (if the batteries work) can be used on slide 16, but warn about shiny metal.</aside>
+  <aside class="notes">Details if asked. Bimetallic strip: two metals bonded together, e.g. brass (α ≈ 19·10⁻⁶ /K) and steel (≈ 12·10⁻⁶ /K); heated, brass lengthens more, so the strip bends towards the steel side; curvature grows with the temperature rise, and a pointer reads it (oven dials, thermostats). Liquid crystal strip: cholesteric liquid crystals, molecules in helical layers whose pitch p changes with temperature; the layers reflect a colour λ ≈ n·p, so the colour changes (typically red to blue as it warms); the strip carries several mixtures, each working in its own range, and the lit segment is the reading; it is a contact thermometer, so slow (equilibrium with the skin). Infrared thermometer: every object emits thermal radiation, power per area = ε σ T⁴; a lens focuses it onto a detector (a thermopile in a thermometer, a microbolometer array in a camera) that warms up by absorbing it; electronics convert the signal to a temperature using the emissivity ε set by the manufacturer (often 0.95) and the detector's own temperature. Shiny surfaces have low ε and reflect the surroundings: wrong reading. Six contact thermometers: each reads a property OF THE THERMOMETER itself (not of the object), and that property reflects the object's temperature only after thermal equilibrium: liquid-in-glass (volume of liquid → column length), bimetallic strip (two metals expanding differently → bending), gas thermometer (pressure at constant volume: we will meet this relation soon), thermistor (resistance: the kind of sensor we use with Arduino), thermocouple (voltage between two metals), liquid-crystal strip (colour). Then the exception: the infrared thermometer does NOT touch the object, so there is no thermal equilibrium: it measures the infrared radiation emitted by the surface and converts it to a temperature assuming an emissivity (shiny metal has low emissivity and can mislead it). This is exactly how it differs from the six above. The school infrared camera (if the batteries work) can be used on slide 15, but warn about shiny metal.</aside>
 </section>
 
 <section data-background-color="#FFFFFF" class="m-ra">
@@ -442,25 +473,48 @@ svg text{font-family:var(--sans)}
       <div class="l23"><div class="scope" data-prevent-swipe><canvas id="cv-water" data-w="737" data-h="430" aria-label="Height of the water column in a thermometer as the water is cooled from 10 to 0 degrees Celsius"></canvas></div></div>
       <div class="card side">
         <ul>
-          <li class="fragment fade-up">Cool liquid water from 10&nbsp;°C: the column <b>falls</b>…</li>
-          <li class="fragment fade-up">…but below 4&nbsp;°C it <b>rises</b> again</li>
-          <li class="fragment fade-up">One height, <b>two</b> temperatures</li>
-          <li class="fragment fade-up">A thermometer needs a property that changes <b>steadily</b></li>
+          <li><b>Predict:</b> cool from 10&nbsp;°C to 0&nbsp;°C. Does the column keep falling?</li>
+          <li class="fragment fade-up">Left: the column. Right: <b>height</b> against <b>temperature</b></li>
+          <li class="fragment fade-up">Right to left: down to 4&nbsp;°C, then <b>up</b></li>
+          <li class="fragment fade-up"><b>Maths:</b> not monotonic, so not one-to-one</li>
         </ul>
       </div>
     </div>
-    <div class="src">Model: ideal bulb of 2 cm³ with a 0.3 mm wide tube, glass expansion ignored; Kell (1975) density of air-free water, computed. Heights from the level at 4 °C. Click to replay.</div>
+    <div class="src">Computed from the density of water (Kell, 1975), 2 cm³ bulb, 0.3 mm tube. Click the picture to replay.</div>
   </div>
-  <aside class="notes">Predict first: 'we cool a water thermometer from 10 °C down to 0 °C, always liquid: does the column keep falling?' (no ice here: water at 0 °C is still liquid). Then play. The column falls until 4 °C, where water is densest, then RISES again towards 0 °C. Reason: below 4 °C, hydrogen bonds favour open, ice-like arrangements that take more room; warming breaks them up and the volume shrinks (anomaly), while the normal thermal expansion takes over above 4 °C. Real numbers: with a 2 cm³ bulb and a 0.3 mm tube (glass expansion ignored) the column at 0 °C stands 3.7 mm above its 4 °C level, the same as at 8.1 °C; at 10 °C it stands 7.7 mm up. So one height means two temperatures and a water thermometer is useless between 0 and about 8 °C. (The volume change is 132 parts per million, 0.013 %, from 4 °C to 0 °C: this is why the effect only shows in a thin tube.) Key sentence: a good thermometric property must change steadily (monotonic) with temperature. Real glass also expands: ignored here on purpose. Do not compare alcohol and mercury.</aside>
+  <aside class="notes">This slide shows the phenomenon; the next one explains it with simple numbers. Ask the prediction first, then let the animation run (click on the picture to replay). How to read it: the bar on the left is the water column, magnified; the graph on the right is its height (mm above the level at 4 °C) against the water temperature. As the water cools (move from 10 °C to the left) the height falls to a minimum at 4 °C, then rises: at 0 °C it is as high as at 8.1 °C. Maths link: a function that goes down and then up is not monotonic, so it is not injective (one-to-one): the same output (height) comes from two inputs (temperatures), so you cannot go back from the reading to the temperature. A thermometer needs a monotonic (strictly increasing or decreasing) property. Real numbers: 2 cm³ bulb, 0.3 mm tube, glass expansion ignored; the volume change from 4 to 0 °C is only 0.013 %.</aside>
+</section>
+
+<section data-background-color="#FFFFFF" class="m-ra">
+  <div class="s">
+    <div class="topic">Thermal physics · Temperature</div>
+    <h2>One height, two temperatures</h2>
+    <div class="cols wide">
+      <div class="l23 wt-wrap">
+        <div class="wt-svg"><svg viewBox="0 0 330 450" width="300" height="409" font-family="inherit"><rect x="50.0" y="60" width="20" height="310" rx="10" fill="#fff" stroke="#00302A" stroke-width="4"/><circle cx="60" cy="370" r="34" fill="#8FD3FF" stroke="#00302A" stroke-width="4"/><rect x="55.0" y="190" width="10" height="180" fill="#8FD3FF"/><circle cx="60" cy="370" r="30" fill="#8FD3FF"/><text x="60" y="444" text-anchor="middle" font-size="27" font-weight="800" fill="#00302A">6 °C</text><rect x="160.0" y="60" width="20" height="310" rx="10" fill="#fff" stroke="#00302A" stroke-width="4"/><circle cx="170" cy="370" r="34" fill="#8FD3FF" stroke="#00302A" stroke-width="4"/><rect x="165.0" y="190" width="10" height="180" fill="#8FD3FF"/><circle cx="170" cy="370" r="30" fill="#8FD3FF"/><text x="170" y="444" text-anchor="middle" font-size="27" font-weight="800" fill="#00302A">2 °C</text><g class="fragment fade-up" data-fragment-index="3"><line x1="15" y1="190" x2="215" y2="190" stroke="#D6336C" stroke-width="4" stroke-dasharray="10 8"/><text x="225" y="186" font-size="25" font-weight="800" fill="#D6336C">same</text><text x="225" y="216" font-size="25" font-weight="800" fill="#D6336C">height</text></g></svg></div>
+        <div><div class="wt-cap">Cooling the water</div><table class="wt"><thead><tr><th>water</th><th>column</th></tr></thead><tbody><tr><td>10 °C</td><td>7.7 mm</td></tr><tr><td>8 °C</td><td>3.5 mm</td></tr><tr class="hi"><td>6 °C</td><td>0.9 mm</td></tr><tr><td>4 °C</td><td>0.0 mm</td></tr><tr class="hi"><td>2 °C</td><td>0.9 mm</td></tr><tr><td>0 °C</td><td>3.8 mm</td></tr></tbody></table></div>
+      </div>
+      <div class="card side">
+        <ul>
+          <li class="fragment fade-up" data-fragment-index="1">From 10&nbsp;°C to 4&nbsp;°C the column <b>falls</b></li>
+          <li class="fragment fade-up" data-fragment-index="2">From 4&nbsp;°C to 0&nbsp;°C it <b>rises</b> again</li>
+          <li class="fragment fade-up" data-fragment-index="3">6&nbsp;°C and 2&nbsp;°C: <b>same height</b>. Which one is it?</li>
+          <li class="fragment fade-up" data-fragment-index="4">A thermometer needs a property that always changes <b>the same way</b></li>
+        </ul>
+      </div>
+    </div>
+    <div class="src">Heights above the level at 4 °C, for a 2 cm³ bulb and a 0.3 mm tube (glass expansion ignored), computed from the density of water (Kell, 1975). Drawing not to scale.</div>
+  </div>
+  <aside class="notes">Predict first: 'we cool a water thermometer from 10 °C to 0 °C, the water stays liquid: does the column keep falling?' Read the table top to bottom: 7.7, 3.5, 0.9, 0.0 mm (falls), then 0.9, 3.8 mm (rises). The lowest point is at 4 °C, where water is densest. 6 °C and 2 °C give the same height: looking at the column you cannot tell which temperature it is. So water is a bad thermometric liquid between 0 and about 8 °C. Key sentence: a thermometric property must change steadily (always the same way) with temperature. Why water does this (only if asked): below 4 °C the molecules start to form open, ice-like arrangements that take more room. Numbers: the volume change from 4 to 0 °C is only 0.013 %, that is why you need a very thin tube to see it.</aside>
 </section>
 
 <section data-background-color="#FFC531" class="m-ri">
   <div class="s">
     <div class="motif" data-motivo="griglia-punti" data-colore="ink" data-opacity=".55" data-scale=".42" data-w="1.6"></div>
-    <p class="ri-top z">Four cubes spent the night in this room. Which one is the coldest?</p>
+    <p class="ri-top z">The desk leg, the desk top and the chair have been here all night. Which one is the coldest?</p>
     <div class="z" style="margin-top:46px"><div class="w-recap" data-poll="cubes"></div></div>
   </div>
-  <aside class="notes">Recount the predictions from slide 2 (predict). Do not give the answer yet: first we measure. We cannot measure the cubes, but we can measure the same kinds of material in this room: the next slide.</aside>
+  <aside class="notes">Recount the predictions from slide 2 (predict). Do not give the answer yet: first we measure.</aside>
 </section>
 
 <section data-background-color="#FFFFFF" class="m-ri">
@@ -483,7 +537,7 @@ svg text{font-family:var(--sans)}
       </div>
     </div>
   </div>
-  <aside class="notes">Hand the thermometers to the students: groups of three or four, each group measures one part of the room (leg, top, chair, air) and writes the reading on the board. Instrument: contact probe (digital thermometer or thermocouple, tape the probe against the surface and cover it with a bit of insulating foam, wait for a steady reading), or the infrared camera/thermometer if it works. Infrared caveat: shiny metal has a low emissivity and reflects the surroundings, so the reading is wrong; trick: stick a small piece of masking tape (emissivity about 0.95) on the metal, wait a minute so the tape reaches the temperature of the metal, and measure the tape. This is also the exception from slide 13. Expected: all equal to the room temperature within the instrument's uncertainty. If one part is not (sun on it, near a heater or a draught), that is a result too: report it honestly and use it (it is not in equilibrium with the room). Don't invent numbers.</aside>
+  <aside class="notes">Measure the three parts and the air (a student can read, another can write on the board). Instrument: contact probe (digital thermometer or thermocouple, tape the probe against the surface and cover it with a bit of insulating foam, wait for a steady reading), or the infrared camera/thermometer if it works. Infrared caveat: shiny metal has a low emissivity and reflects the surroundings, so the reading is wrong; trick: stick a small piece of masking tape (emissivity about 0.95) on the metal, wait a minute so the tape reaches the temperature of the metal, and measure the tape. This is also the exception from slide 12. Expected: all equal to the room temperature within the instrument's uncertainty. If one part is not (sun on it, near a heater or a draught), that is a result too: report it honestly and use it (it is not in equilibrium with the room). Don't invent numbers.</aside>
 </section>
 
 <section data-background-color="#FFFFFF" class="m-ri">
@@ -492,17 +546,39 @@ svg text{font-family:var(--sans)}
     <h2>So why does metal feel colder?</h2>
     <div class="cols wide">
       <div class="l23"><div class="scope" data-prevent-swipe><canvas id="cv-contact" data-w="737" data-h="430" aria-label="False-colour cross-sections of skin touching steel, glass, plastic and wood, all at 20 degrees Celsius, after 10 seconds of contact"></canvas></div></div>
-      <div class="card side">
-        <ul>
-          <li class="fragment fade-up">Skin (33&nbsp;°C) touches objects at 20&nbsp;°C</li>
-          <li class="fragment fade-up">Steel pulls energy out of the skin <b>fastest</b>: the skin cools the most</li>
-          <li class="fragment fade-up"><b>You feel that, not the object's temperature</b></li>
-        </ul>
+      <div class="card side cmp16">
+        <p class="c-head">Skin above the line, object below. All at 20&nbsp;°C.</p>
+        <table class="c-tab fragment fade-up">
+          <tr><th></th><th>your skin</th><th>change</th></tr>
+          <tr class="c-st"><td>Steel</td><td>33 → 21&nbsp;°C</td><td class="big">−12&nbsp;°C</td></tr>
+          <tr class="c-wd"><td>Wood</td><td>33 → 30&nbsp;°C</td><td class="big">−3&nbsp;°C</td></tr>
+        </table>
+        <p class="c-end fragment fade-up">Same 20&nbsp;°C, but steel takes energy from your skin <b>faster</b>.</p>
       </div>
     </div>
-    <div class="src">Simulation (thermal-camera colours, not a photograph): skin on top, object below, 6 mm shown on each side; typical material values (to be double-checked). Click to replay.</div>
+    <div class="src">Simulation in thermal-camera colours, not a photograph; typical material values. Click the picture to replay.</div>
   </div>
-  <aside class="notes">WHAT TO SAY ALOUD: 'Each picture is a slice through a fingertip (top) touching an object (bottom), after ten seconds. Colour is temperature: light is warm, dark is cold, scale at the bottom. At the start the boundary is sharp: warm skin, cold object. After touching, the contact surface takes a temperature in between, and the skin layer next to it cools. With steel the surface goes almost as cold as the object and the cold goes deep into the skin: a lot of energy has left the finger. With wood the surface stays warm: very little energy leaves. Your nerves report how much your skin cools, not the temperature of the object. All of them were at 20 °C.' Link to the vote: the three parts of the room are at the same temperature (slide 16: 'as we measured'), so the metal feels colder for another reason. Read the picture: each panel is a cross-section, skin on top (starts at 33 °C, light colours), object below (starts at 20 °C, dark colours); colour bar at the bottom. Play it: in a second or two the contact surface settles at a temperature between the two, and the number under each panel is the skin-surface temperature: steel 21.0 °C (the skin gets almost as cold as the object, a thick dark layer), glass 25.6, plastic 28.9, wood 29.7 (the skin barely cools). Metal moves energy away from the skin much faster than wood: that, not its temperature, is what the nerve endings in the skin report. Model (not needed in class): exact solution for two semi-infinite solids in perfect contact; contact temperature T = (e_skin·33 + e_object·20)/(e_skin + e_object) with effusivity e = √(kρc). Material properties are typical values, to be double-checked before quoting. If the school infrared camera works, you can show a real one: a hand placed on the desk leaves a warm print on wood but not on metal.</aside>
+  <aside class="notes">È l'immagine «vera»: quello che mostrerebbe una termocamera tagliando un polpastrello che tocca quattro oggetti, tutti a temperatura ambiente (20 °C). L'animazione mostra i primi 10 secondi di contatto; un clic sull'immagine la fa ripartire.
+Come si legge: in ogni riquadro la metà superiore è pelle (parte da 33 °C, gialla), quella inferiore è l'oggetto (parte da 20 °C, viola). La linea bianca tratteggiata («touch») è la superficie di contatto; il righello a sinistra segna i millimetri (6 mm di pelle sopra, 6 mm di oggetto sotto). Il numero sotto ogni colonna è la temperatura della pelle al contatto: resta la stessa per tutti i 10 secondi, cambia solo la profondità della zona che cambia colore.
+Il messaggio è nella card: stessi 20 °C, ma con l'acciaio la pelle scende di 12 °C, con il legno di 3 °C. Il dito sente la temperatura della propria pelle, non quella dell'oggetto.
+Attenzione a una frase sbagliata che può uscire: «sentiamo freddo perché il dito scalda il metallo». È il contrario: l'acciaio porta via energia dal dito molto in fretta, ed è la pelle che si raffredda (da 33 a 21 °C).
+Domanda probabile: «ma allora dove finisce l'energia, se l'acciaio resta viola?». Nell'acciaio, ma va in profondità e si distribuisce. L'acciaio conduce circa 100 volte meglio del legno: in 10 secondi l'energia arriva a circa un centimetro di profondità, oltre i 6 mm disegnati. Divisa su tanto metallo, scalda ogni pezzetto pochissimo: la superficie passa da 20 a 21 °C, per questo è tutto viola. Nel legno l'energia resta intrappolata in uno strato di circa un millimetro, e quel sottile strato si scalda molto, fino a circa 30 °C: per questo il giallo scende nell'oggetto. Vetro e plastica stanno in mezzo (nel vetro cambiano entrambi i lati).
+Il punto controintuitivo: l'acciaio prende più energia del legno, non meno. Dalle temperature di contatto, in 10 secondi ne porta via circa 3,6 volte tanto (calo della pelle 12 °C contro 3,3 °C). Solo che la sparpaglia, quindi la sua temperatura quasi non cambia. Analogia: un bicchiere d'acqua calda versato in un lago o in una tazzina.
+Dopo, la slide seguente spiega lo stesso fatto con le frecce e mostra il caso opposto (una stanza a 43 °C, dove il metallo sembra più caldo).
+Per te: due solidi semi-infiniti a contatto; temperatura di contatto T = (e_pelle·33 + e_ogg·20)/(e_pelle + e_ogg), con effusività e = √(kρc); spessore della zona che cambia ≈ √(αt), con α = k/(ρc). Valori dei materiali tipici, da ricontrollare prima di citarli.</aside>
+</section>
+
+<section data-background-color="#FFFFFF" class="m-ri">
+  <div class="s">
+    <div class="topic">Thermal physics · Temperature</div>
+    <h2>Same metal: cold or hot?</h2>
+    <div class="rooms">
+      <div class="room"><div class="room-h">Room at 20&nbsp;°C: everything is at 20&nbsp;°C</div><svg viewBox="0 0 540 330" width="540" height="330" font-family="inherit"><rect x="40" y="20" width="460" height="64" rx="32" fill="#FFE1EE" stroke="#D6336C" stroke-width="3"/><text x="270" y="62" text-anchor="middle" font-size="25" font-weight="800" fill="#00302A">your skin · 33 °C</text><rect x="60" y="190" width="180" height="90" rx="10" fill="#DCE6E3" stroke="#00302A" stroke-width="3"/><text x="150" y="232" text-anchor="middle" font-size="26" font-weight="800" fill="#00302A">metal</text><text x="150" y="264" text-anchor="middle" font-size="23" fill="#00302A">20 °C</text><rect x="300" y="190" width="180" height="90" rx="10" fill="#FFE7A6" stroke="#00302A" stroke-width="3"/><text x="390" y="232" text-anchor="middle" font-size="26" font-weight="800" fill="#00302A">wood</text><text x="390" y="264" text-anchor="middle" font-size="23" fill="#00302A">20 °C</text><g class=""><line x1="150" y1="92" x2="150" y2="154" stroke="#D6336C" stroke-width="26"/><polygon points="114,154 186,154 150,180" fill="#D6336C"/><text x="150" y="318" text-anchor="middle" font-size="25" font-weight="800" fill="#B0124A">feels COLD</text><line x1="390" y1="92" x2="390" y2="154" stroke="#D6336C" stroke-width="7"/><polygon points="370,154 410,154 390,180" fill="#D6336C"/><text x="390" y="318" text-anchor="middle" font-size="25" font-weight="800" fill="#00302A">feels fine</text></g></svg></div>
+      <div class="room fragment fade-up"><div class="room-h">Now the room is at 43&nbsp;°C. Which feels <b>hotter</b>?</div><svg viewBox="0 0 540 330" width="540" height="330" font-family="inherit"><rect x="40" y="20" width="460" height="64" rx="32" fill="#FFE1EE" stroke="#D6336C" stroke-width="3"/><text x="270" y="62" text-anchor="middle" font-size="25" font-weight="800" fill="#00302A">your skin · 33 °C</text><rect x="60" y="190" width="180" height="90" rx="10" fill="#DCE6E3" stroke="#00302A" stroke-width="3"/><text x="150" y="232" text-anchor="middle" font-size="26" font-weight="800" fill="#00302A">metal</text><text x="150" y="264" text-anchor="middle" font-size="23" fill="#00302A">43 °C</text><rect x="300" y="190" width="180" height="90" rx="10" fill="#FFE7A6" stroke="#00302A" stroke-width="3"/><text x="390" y="232" text-anchor="middle" font-size="26" font-weight="800" fill="#00302A">wood</text><text x="390" y="264" text-anchor="middle" font-size="23" fill="#00302A">43 °C</text><g class="fragment fade-up"><line x1="150" y1="180" x2="150" y2="118" stroke="#D6336C" stroke-width="26"/><polygon points="114,118 186,118 150,92" fill="#D6336C"/><text x="150" y="318" text-anchor="middle" font-size="25" font-weight="800" fill="#B0124A">feels HOT</text><line x1="390" y1="180" x2="390" y2="118" stroke="#D6336C" stroke-width="7"/><polygon points="370,118 410,118 390,92" fill="#D6336C"/><text x="390" y="318" text-anchor="middle" font-size="25" font-weight="800" fill="#00302A">feels warm</text></g></svg></div>
+    </div>
+    <div class="concl fragment fade-up">The arrow is <b>energy</b> flowing. Metal moves it <b>fast</b>. Your skin feels <b>how fast energy flows</b>, not the temperature of the object.</div>
+  </div>
+  <aside class="notes">Link to the vote and to the measurement: metal leg, wooden top and chair were all at room temperature. Left picture: the skin (33 °C) is warmer than both blocks, so energy flows OUT of the skin; metal takes it away much faster (thick arrow), so the skin cools fast and the metal feels cold; wood takes it slowly (thin arrow). Ask the second question before clicking: in a room at 43 °C (a hot car, a sauna) which feels hotter? Click: now both blocks are warmer than the skin, energy flows INTO the skin, and again metal does it fastest: metal feels HOTTER. Same metal, same rule, opposite feeling. Conclusion: the skin is not a thermometer; it senses the rate of energy flow. Arrow thickness shows how fast, qualitatively (not to scale). Metal is a good thermal conductor: this anticipates conduction.</aside>
 </section>
 
 <section data-background-color="#FFFFFF" class="m-ra">
@@ -510,18 +586,44 @@ svg text{font-family:var(--sans)}
     <div class="topic">Thermal physics · A question to keep</div>
     <h2>How cold can it get?</h2>
     <div class="cols wide">
-      <div class="l23"><div class="scope" data-prevent-swipe><canvas id="cv-gas" data-w="737" data-h="430" aria-label="Pressure of three samples of gas in rigid containers against temperature, with straight lines extrapolated to zero pressure near minus 273 degrees Celsius"></canvas></div></div>
+      <div class="l23">
+        <p class="lead17">A gas is kept at constant pressure. We measure its volume.</p>
+        <table class="wt gas"><thead><tr><th>temperature</th><th>volume</th></tr></thead><tbody>
+          <tr><td>150 °C</td><td>155 cm³</td></tr><tr><td>100 °C</td><td>137 cm³</td></tr>
+          <tr><td>50 °C</td><td>118 cm³</td></tr><tr><td>0 °C</td><td>100 cm³</td></tr><tr class="qrow"><td>? °C</td><td>0 cm³</td></tr></tbody></table>
+        <p class="ask17">Keep going down. At what temperature is the volume <b>zero</b>? Work it out with your neighbour.</p>
+      </div>
+      <div class="card side steps17 fragment fade-up">
+        <div><b>Idea:</b> every 50&nbsp;°C down, the volume drops by the same amount.</div>
+        <div class="fragment fade-up"><span class="n17">1</span>Each 50&nbsp;°C down: about 18&nbsp;cm³ less</div>
+        <div class="fragment fade-up"><span class="n17">2</span>To lose all 100&nbsp;cm³: 100&nbsp;÷&nbsp;18 ≈ 5.5 steps</div>
+        <div class="fragment fade-up"><span class="n17">3</span>5.5 × 50&nbsp;°C ≈ 275&nbsp;°C <b>below</b> 0&nbsp;°C</div>
+        <div class="fragment fade-up"><b>Check:</b> the exact answer is −273&nbsp;°C</div>
+      </div>
+    </div>
+    <div class="src">Volumes calculated for an ideal gas, rounded to 1 cm³; not real measurements.</div>
+  </div>
+  <aside class="notes">The table runs from hot to cold, so the pattern points downwards; the last row is the question. Give 2 minutes in pairs BEFORE clicking: the pink card is hidden until the first click. Expected answers: '−150 °C' (they stop at the table), '−100 °C' (they think the volume halves), 'there is no limit'. Then click through the steps: the differences are 18, 19, 18 cm³, so about 18 cm³ every 50 °C; 100 cm³ to lose means about 5.5 steps of 50 °C, that is about 275 °C below zero. With more precise data the answer is −273 °C (exactly −273.15). Real gases turn into liquids long before: this is an extrapolation, a 'what if the pattern went on'. Next slide shows why −273 is special.</aside>
+</section>
+
+<section data-background-color="#FFFFFF" class="m-ra">
+  <div class="s">
+    <div class="topic">Thermal physics · A question to keep</div>
+    <h2>Every gas points to the same place</h2>
+    <div class="cols wide">
+      <div class="l23"><div class="schema17"><svg viewBox="0 0 737 440" width="100%" font-family="inherit"><line x1="90.0" y1="370.0" x2="710.0" y2="370.0" stroke="#DCE6E3" stroke-width="2"/><text x="78.0" y="378.0" text-anchor="end" font-size="22" fill="#00302A">0</text><line x1="90.0" y1="260.625" x2="710.0" y2="260.625" stroke="#DCE6E3" stroke-width="2"/><text x="78.0" y="268.625" text-anchor="end" font-size="22" fill="#00302A">50</text><line x1="90.0" y1="151.25" x2="710.0" y2="151.25" stroke="#DCE6E3" stroke-width="2"/><text x="78.0" y="159.25" text-anchor="end" font-size="22" fill="#00302A">100</text><line x1="90.0" y1="41.875" x2="710.0" y2="41.875" stroke="#DCE6E3" stroke-width="2"/><text x="78.0" y="49.875" text-anchor="end" font-size="22" fill="#00302A">150</text><text x="90.0" y="402.0" text-anchor="middle" font-size="22" fill="#00302A">-300</text><text x="214.0" y="402.0" text-anchor="middle" font-size="22" fill="#00302A">-200</text><text x="338.0" y="402.0" text-anchor="middle" font-size="22" fill="#00302A">-100</text><text x="462.0" y="402.0" text-anchor="middle" font-size="22" fill="#00302A">0</text><text x="586.0" y="402.0" text-anchor="middle" font-size="22" fill="#00302A">100</text><text x="710.0" y="402.0" text-anchor="middle" font-size="22" fill="#00302A">200</text><line x1="462.0" y1="370.0" x2="462.0" y2="20.0" stroke="#00302A" stroke-width="2"/><line x1="90.0" y1="370.0" x2="710.0" y2="370.0" stroke="#00302A" stroke-width="3"/><text x="710.0" y="430.0" text-anchor="end" font-size="22" fill="#00302A">temperature / °C</text><text x="30.0" y="16.0" font-size="22" fill="#00302A">volume / cm³</text><line x1="462.0" y1="151.25" x2="648.0" y2="31.123695771554026" stroke="#004D43" stroke-width="3"/><circle cx="462.0" cy="151.25" r="7" fill="#004D43"/><circle cx="524.0" cy="111.875" r="7" fill="#004D43"/><circle cx="586.0" cy="70.3125" r="7" fill="#004D43"/><circle cx="648.0" cy="30.9375" r="7" fill="#004D43"/><text x="662.0" y="39.123695771554026" font-size="22" font-weight="800" fill="#004D43">gas A</text><line x1="462.0" y1="238.75" x2="648.0" y2="166.67421746293243" stroke="#004D43" stroke-width="3"/><circle cx="462.0" cy="238.75" r="7" fill="#004D43"/><circle cx="524.0" cy="214.6875" r="7" fill="#004D43"/><circle cx="586.0" cy="190.625" r="7" fill="#004D43"/><circle cx="648.0" cy="166.5625" r="7" fill="#004D43"/><text x="662.0" y="174.67421746293243" font-size="22" font-weight="800" fill="#004D43">gas B</text><line x1="462.0" y1="304.375" x2="648.0" y2="268.33710873146623" stroke="#004D43" stroke-width="3"/><circle cx="462.0" cy="304.375" r="7" fill="#004D43"/><circle cx="524.0" cy="293.4375" r="7" fill="#004D43"/><circle cx="586.0" cy="280.3125" r="7" fill="#004D43"/><circle cx="648.0" cy="269.375" r="7" fill="#004D43"/><text x="662.0" y="276.33710873146623" font-size="22" font-weight="800" fill="#004D43">gas C</text><g class="fragment fade-up" data-fragment-index="1"><line x1="123.29400000000003" y1="370.0" x2="462.0" y2="151.25" stroke="#D6336C" stroke-width="3" stroke-dasharray="9 7"/><line x1="123.29400000000003" y1="370.0" x2="462.0" y2="238.75" stroke="#D6336C" stroke-width="3" stroke-dasharray="9 7"/><line x1="123.29400000000003" y1="370.0" x2="462.0" y2="304.375" stroke="#D6336C" stroke-width="3" stroke-dasharray="9 7"/><circle cx="123.29400000000003" cy="370.0" r="9" fill="#D6336C"/><text x="115.29400000000003" y="300.0" font-size="26" stroke="#fff" stroke-width="6" paint-order="stroke" font-weight="800" fill="#D6336C">−273 °C</text></g></svg></div></div>
       <div class="card side">
         <ul>
-          <li class="fragment fade-up">Rigid, sealed container: the pressure <b>falls</b> as the gas cools</li>
-          <li class="fragment fade-up">Extrapolated lines all reach <b>p = 0</b> near −273&nbsp;°C</li>
-          <li class="fragment fade-up">That is where the kelvin scale starts: <b>0&nbsp;K</b></li>
+          <li>Three different gases, different amounts</li>
+          <li class="fragment fade-up" data-fragment-index="1">Extend the lines: <b>all</b> reach zero at −273&nbsp;°C</li>
+          <li class="fragment fade-up" data-fragment-index="2">Nothing can be colder: this is <b>absolute zero</b></li>
+          <li class="fragment fade-up" data-fragment-index="3">The kelvin scale starts here: <b>−273&nbsp;°C = 0&nbsp;K</b></li>
         </ul>
       </div>
     </div>
-    <div class="src">Simulated measurements (ideal-gas model plus 0.5 % scatter), not real data. Click to replay.</div>
+    <div class="src">Points calculated for an ideal gas at constant pressure; dashed lines are extrapolations: real gases turn liquid long before.</div>
   </div>
-  <aside class="notes">OPTIONAL, two minutes, cut if late. A spark, not a topic; no exam content. WHAT TO SAY ALOUD: 'A gas in a sealed rigid container, cooled in baths of different temperatures: we measure the pressure at each temperature. For any gas, any amount, the points lie on a straight line. If we extend the line backwards the pressure reaches zero at about minus 273 degrees Celsius, always, whatever the gas. Pressure cannot be negative, so there seems to be a lowest temperature: the zero of the kelvin scale. Honest caveat: nobody measured down there, real gases liquefy first; this is an extrapolation.' Predict: 'a gas in a sealed rigid container is cooled: what happens to the pressure?' Play: points for three different samples, straight lines, extended backwards until the pressure would be zero: all lines hit zero near −273 °C, whatever the gas or the amount. That is the origin of the kelvin zero. For you (epistemic or ontological?): the number −273 first comes from an extrapolation of data (the epistemic part: real gases liquefy long before, so nobody measured down there); but the zero of the kelvin scale is not an arbitrary choice like the zero of Celsius: thermodynamics fixes it (the ratio of two temperatures has a meaning), and the third law says it cannot be reached. Do particles stop at 0 K? No: a system at 0 K is in its lowest-energy state, not at zero energy (zero-point energy; helium stays liquid at absolute zero at normal pressure). If asked: negative absolute temperatures exist for systems with bounded energy and are HOTTER than any positive one, not colder than 0 K. The question 'what is left to remove?' is for the particle model, next lessons. Links forward: the gas thermometer (slide 13) and the p–T law of the pressure lesson.</aside>
+  <aside class="notes">Show the three green data sets first (different gases, different starting volumes). Ask: 'where will each line hit zero?' Click: the dashed extensions all meet the axis at the same point, −273 °C, whatever the gas or the amount. That is why −273 °C is special and not a convention like 0 °C: it is where the gas would have no volume left, the coldest possible temperature, absolute zero. Kelvin (seen in slide 6) starts there. If asked whether particles stop at 0 K: no, there is a tiny motion left (quantum physics), but nothing colder is possible. Question to keep for next time: what is getting smaller as the gas cools? Answer with the particle model.</aside>
 </section>
 
 <section data-background-color="#004D43" class="m-cv">
@@ -1187,7 +1289,7 @@ svg text{font-family:var(--sans)}
     return {g: g, w: w, h: h};
   }
   function anim(id, dur, draw) {
-    var cv = document.getElementById(id), S = setup(cv), raf = 0, t0 = 0;
+    var cv = document.getElementById(id); if (!cv) return; var S = setup(cv), raf = 0, t0 = 0;
     function tick(now) { if (!t0) t0 = now; var p = Math.min(1, (now - t0) / dur); draw(S.g, S, p); if (p < 1) raf = requestAnimationFrame(tick); }
     var o = {
       sec: cv.closest('section'),
@@ -1370,7 +1472,7 @@ svg text{font-family:var(--sans)}
       bg(g, S);
       var t = 0.05 + 9.95 * p;
       txt(g, 'after ' + t.toFixed(1) + ' s of contact', S.w / 2, 22, DK.txt, 'center');
-      txt(g, 'skin', 4, 130, DK.axis); txt(g, 'object', 4, 260, DK.axis);
+      txt(g, 'skin', 4, 130, DK.axis); txt(g, 'object', 4, 260, DK.axis); txt(g, 'touch', 4, 193, DK.txt); txt(g, '6 mm', 4, 76, DK.axis); txt(g, '6 mm', 4, 308, DK.axis); g.strokeStyle = DK.axis; g.lineWidth = 1.5; g.beginPath(); g.moveTo(74, 62); g.lineTo(74, 312); for (var mmk = 0; mmk <= 12; mmk++) { var yk = 62 + mmk * 250 / 12; g.moveTo(mmk === 6 ? 64 : 69, yk); g.lineTo(74, yk); } g.stroke();
       mats.forEach(function (m, i) {
         var x0 = 80 + i * 165, w = 150, yi = 62 + 125, em = Math.sqrt(m.k * m.rc), am = m.k / m.rc, Tc = (es * Ts + em * Tb) / (es + em);
         for (var r = 0; r < 125; r++) {
@@ -1380,7 +1482,7 @@ svg text{font-family:var(--sans)}
           g.fillStyle = heat(Tsk, 18, 34); g.fillRect(x0, yi - 1 - r, w, 1.6);
           g.fillStyle = heat(Tob, 18, 34); g.fillRect(x0, yi + r, w, 1.6);
         }
-        g.strokeStyle = DK.axis; g.lineWidth = 1.5; g.strokeRect(x0, 62, w, 250);
+        g.strokeStyle = DK.axis; g.lineWidth = 1.5; g.strokeRect(x0, 62, w, 250); g.save(); g.setLineDash([7, 5]); g.strokeStyle = '#FFFFFF'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x0 - 6, yi); g.lineTo(x0 + w + 6, yi); g.stroke(); g.restore();
         txt(g, m.name, x0 + w / 2, 50, DK.txt, 'center');
         txt(g, Tc.toFixed(1) + ' °C', x0 + w / 2, 342, DK.zaf, 'center');
       });

@@ -9,7 +9,7 @@ categories: [Fisica]
 ::: {.callout-note appearance="simple" icon=false}
 Un termometro non legge la temperatura «in sé»: legge una proprietà di sé stesso, e coincide con quella dell'oggetto solo quando i due sono in equilibrio termico. Dalla tazza di tè al metallo che «sembra» più freddo del legno, tutto parte da una domanda: che cosa diventa uguale quando due oggetti sono in equilibrio?
 
-**Percorso:** equilibrio termico · scale Celsius e Kelvin · errore di zero, incertezza di lettura, taratura · termometri e proprietà termometriche · perché il metallo sembra più freddo · quanto freddo può fare.
+**Percorso:** equilibrio termico · scale Celsius e Kelvin · errore di zero, incertezza di lettura, taratura a due punti · termometri e proprietà termometriche · perché l'acqua non è un buon liquido termometrico · perché il metallo sembra più freddo · quanto freddo può fare: lo zero assoluto.
 :::
 
 ## Slide della lezione
