@@ -1,0 +1,21 @@
+---
+title: "The laws of refraction"
+subtitle: "Un catadiottro di bicicletta non ha specchi: come fa a rimandare indietro la luce?"
+date: 2026-12-11
+tipo: "Lecture"
+categories: [Fisica]
+---
+
+::: {.callout-note appearance="simple" icon=false}
+Si riprende la rifrazione vista la volta scorsa e si cerca la regola che lega l'angolo di incidenza a quello di rifrazione: il rapporto fra i seni resta costante, ed è l'indice di rifrazione. Si capisce perché la luce rallenta e si piega, si guarda la luce che esce da un blocco di Perspex fino all'angolo critico e alla riflessione totale interna, e si chiude con le fibre ottiche e con il catadiottro della bicicletta.
+
+**Percorso:** rifrazione al confine fra due mezzi · legge di Snell, n₁ sin θ₁ = n₂ sin θ₂ · la luce rallenta: la gara fra due creste · fronti d'onda · luce che esce dal blocco · angolo critico · esercizi dal libro · fibre ottiche · catadiottro.
+:::
+
+## Slide della lezione
+
+::: {style="position: relative; padding-top: 56.25%;"}
+<iframe src="slides.html" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" allowfullscreen></iframe>
+:::
+
+[Apri le slide a schermo intero ↗](slides.html){target="_blank" .btn .btn-primary}
