@@ -1,0 +1,21 @@
+---
+title: "Spira e solenoide"
+subtitle: "Stesso filo, stessa corrente: dritto, ad anello o arrotolato. Dove il campo è più forte?"
+date: 2026-12-11
+tipo: "Lecture"
+categories: [Fisica]
+---
+
+::: {.callout-note appearance="simple" icon=false}
+Si chiude il filo ad anello: al centro tutti i pezzi danno un campo nello stesso verso. Si guardano le linee di campo della spira e del solenoide in due modelli 3D, si ricava quale faccia è il polo nord e si arriva al campo dentro un solenoide. Alla fine si confrontano i tre casi della domanda iniziale e si vede come funzionano alcuni elettromagneti.
+
+**Percorso:** campo al centro di una spira · linee di campo e facce nord e sud · campo sull'asse · solenoide e formula del solenoide ideale · esercizi · lontano dalla spira · i tre casi a confronto · elettromagneti: gru, campanello e relè, risonanza magnetica.
+:::
+
+## Slide della lezione
+
+::: {style="position: relative; padding-top: 56.25%;"}
+<iframe src="slides.html" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" allowfullscreen></iframe>
+:::
+
+[Apri le slide a schermo intero ↗](slides.html){target="_blank" .btn .btn-primary}
