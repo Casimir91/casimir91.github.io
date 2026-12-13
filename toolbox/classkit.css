@@ -215,3 +215,6 @@ dialog.tourdlg iframe { display: block; width: 100%; aspect-ratio: 1000 / 730; m
 /* ---------- installed app ---------- */
 @media (max-width: 500px) { .pwa-word { display: none; } }
 html.app .topbar a { display: none; }          /* no browser around it: "← Toolbox" has nowhere to go */
+
+/* Reset buttons (Groups, Seats): dimmed when there is nothing to clear */
+#gReset:disabled, #sReset:disabled { opacity: .35; cursor: default; }

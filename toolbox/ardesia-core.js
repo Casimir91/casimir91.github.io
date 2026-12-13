@@ -1,7 +1,8 @@
 /* Ardesia core: a vector whiteboard on one <canvas>.
    Used by board.html (full page, virtual 1920×1080 pages, PDF export) and by ardesia-mini.js
    (transparent layer over a slide, page = the window).
-   Objects live in page units:  stroke {t:"s",pts:[x,y,…],c,w,hl}  ·  vector {t:"v",x1,y1,x2,y2,c,w}  ·  graph {t:"g",…} (ardesia-graph.js).
+   Objects live in page units:  stroke {t:"s",pts:[x,y,…],c,w,hl}  ·  vector {t:"v",x1,y1,x2,y2,c,w,d} (nh:1 = a plain line, no arrow head; d = 0 solid, 1 dashed, 2 dotted)
+   ·  shape {t:"h",k,x,y,bw,bh,a,c,w,d} (2D and 3D, see SHAPES)  ·  fill {t:"f",rings:[[x,y,…],…],c} (bucket, always drawn behind the rest)  ·  graph {t:"g",…} (ardesia-graph.js).
    Every change takes a JSON snapshot (undo/redo) and is saved to localStorage. */
 import * as G from "./ardesia-graph.js";
 import { buildPdf, canvasToPdfPage } from "./ardesia-pdf.js";
@@ -38,6 +39,82 @@ export function cssTheme() {
 }
 const inkColor = (th, c) => th.ink[c] || c;
 
+/* ---------- shapes: 2D figures and 3D solids (fixed oblique view, hidden edges dashed) ---------- */
+export const SHAPES = [
+  { k: "square", n: "Square", g: 2, r: 1 }, { k: "rect", n: "Rectangle", g: 2 }, { k: "circle", n: "Circle", g: 2, r: 1 }, { k: "ellipse", n: "Ellipse", g: 2 },
+  { k: "tri", n: "Triangle", g: 2 }, { k: "rtri", n: "Right triangle", g: 2 }, { k: "rhomb", n: "Rhombus", g: 2 }, { k: "para", n: "Parallelogram", g: 2 }, { k: "trap", n: "Trapezoid", g: 2 },
+  { k: "pent", n: "Pentagon", g: 2 }, { k: "hex", n: "Hexagon", g: 2 },
+  { k: "cube", n: "Cube", g: 3, r: 1 }, { k: "cuboid", n: "Cuboid", g: 3 }, { k: "prism", n: "Triangular prism", g: 3 }, { k: "pyr", n: "Pyramid", g: 3 },
+  { k: "cyl", n: "Cylinder", g: 3 }, { k: "cone", n: "Cone", g: 3 }, { k: "sphere", n: "Sphere", g: 3, r: 1 },
+];
+const SHAPE_BY = Object.fromEntries(SHAPES.map((S) => [S.k, S]));
+const arcPts = (cx, cy, rx, ry, a0, a1) => {
+  const n = Math.max(24, Math.min(160, Math.ceil((Math.abs(a1 - a0) / 6.2832) * Math.max(24, Math.max(rx, ry) / 2.5)))), out = [];
+  for (let i = 0; i <= n; i++) { const t = a0 + ((a1 - a0) * i) / n; out.push(cx + rx * Math.cos(t), cy + ry * Math.sin(t)); }
+  return out;
+};
+/* the lines of a shape in its own frame (centre at 0,0, size w×h): [{ p: [x,y,…], c: closed, h: hidden edge }] */
+export function shapeLines(k, w, h) {
+  const P = (x, y) => [(x - 0.5) * w, (y - 0.5) * h];
+  const poly = (pts, closed, hid) => ({ p: pts.flatMap(([x, y]) => P(x, y)), c: !!closed, h: !!hid });
+  const pl = (p, closed, hid) => ({ p, c: !!closed, h: !!hid });
+  const D = 0.3, PI = Math.PI;
+  switch (k) {
+    case "square": case "rect": return [poly([[0, 0], [1, 0], [1, 1], [0, 1]], 1)];
+    case "circle": case "ellipse": return [pl(arcPts(0, 0, w / 2, h / 2, 0, 2 * PI), 1)];
+    case "tri": return [poly([[0.5, 0], [1, 1], [0, 1]], 1)];
+    case "rtri": return [poly([[0, 0], [0, 1], [1, 1]], 1)];
+    case "rhomb": return [poly([[0.5, 0], [1, 0.5], [0.5, 1], [0, 0.5]], 1)];
+    case "para": return [poly([[0.25, 0], [1, 0], [0.75, 1], [0, 1]], 1)];
+    case "trap": return [poly([[0.25, 0], [0.75, 0], [1, 1], [0, 1]], 1)];
+    case "pent": return [poly([0, 1, 2, 3, 4].map((i) => { const a = -PI / 2 + i * 1.2566371; return [0.5 + (0.5 * Math.cos(a)) / 0.9511, (Math.sin(a) + 1) / 1.809]; }), 1)];
+    case "hex": return [poly([0, 1, 2, 3, 4, 5].map((i) => { const a = i * (PI / 3); return [0.5 + 0.5 * Math.cos(a), 0.5 + (0.5 * Math.sin(a)) / 0.866]; }), 1)];
+    case "cube": case "cuboid": {
+      const Ftl = [0, D], Ftr = [1 - D, D], Fbr = [1 - D, 1], Fbl = [0, 1], Btl = [D, 0], Btr = [1, 0], Bbr = [1, 1 - D], Bbl = [D, 1 - D];
+      return [poly([Ftl, Ftr, Fbr, Fbl], 1), poly([Ftl, Btl, Btr, Bbr, Fbr]), poly([Ftr, Btr]), poly([Btl, Bbl, Bbr], 0, 1), poly([Fbl, Bbl], 0, 1)];
+    }
+    case "prism": {
+      const a = [(1 - D) / 2, D], bl = [0, 1], br = [1 - D, 1], A = [(1 - D) / 2 + D, 0], BL = [D, 1 - D], BR = [1, 1 - D];
+      return [poly([a, br, bl], 1), poly([a, A, BR, br]), poly([A, BL, BR], 0, 1), poly([bl, BL], 0, 1)];
+    }
+    case "pyr": {
+      const A = [0.5, 0], Fbl = [0, 1], Fbr = [1 - D, 1], Bbr = [1, 1 - D], Bbl = [D, 1 - D];
+      return [poly([Fbl, Fbr, Bbr]), poly([A, Fbl]), poly([A, Fbr]), poly([A, Bbr]), poly([Fbl, Bbl, Bbr], 0, 1), poly([A, Bbl], 0, 1)];
+    }
+    case "cyl": {
+      const rx = w / 2, ry = Math.max(4, Math.min(w * 0.16, h * 0.2)), yt = -h / 2 + ry, yb = h / 2 - ry;
+      return [pl(arcPts(0, yt, rx, ry, 0, 2 * PI), 1), pl(arcPts(0, yb, rx, ry, 0, PI)), pl(arcPts(0, yb, rx, ry, PI, 2 * PI), 0, 1), pl([-rx, yt, -rx, yb]), pl([rx, yt, rx, yb])];
+    }
+    case "cone": {
+      const rx = w / 2, ry = Math.max(4, Math.min(w * 0.16, h * 0.2)), yb = h / 2 - ry;
+      return [pl(arcPts(0, yb, rx, ry, 0, PI)), pl(arcPts(0, yb, rx, ry, PI, 2 * PI), 0, 1), pl([0, -h / 2, -rx, yb]), pl([0, -h / 2, rx, yb])];
+    }
+    case "sphere": {
+      const rx = w / 2, ry = h / 2, e = Math.min(w, h) * 0.14;
+      return [pl(arcPts(0, 0, rx, ry, 0, 2 * PI), 1), pl(arcPts(0, 0, rx, e, 0, PI)), pl(arcPts(0, 0, rx, e, PI, 2 * PI), 0, 1)];
+    }
+  }
+  return [];
+}
+function lineDash(ctx, w, d, hidden) {
+  if (hidden) { ctx.setLineDash([w * 2.4 + 5, w * 2 + 5]); ctx.lineCap = "butt"; }
+  else if (d === 1) { ctx.setLineDash([Math.max(14, w * 3.4), Math.max(9, w * 2.3)]); ctx.lineCap = "butt"; }
+  else if (d === 2) { ctx.setLineDash([0.01, Math.max(9, w * 2.5)]); ctx.lineCap = "round"; }
+  else { ctx.setLineDash([]); ctx.lineCap = "round"; }
+}
+const shapeLocal = (o, x, y) => { const c = Math.cos(-(o.a || 0)), s = Math.sin(-(o.a || 0)), dx = x - o.x, dy = y - o.y; return [dx * c - dy * s, dx * s + dy * c]; };
+function hitShape(o, x, y, tol) {
+  const [lx, ly] = shapeLocal(o, x, y), r = tol + o.w / 2;
+  for (const L of shapeLines(o.k, o.bw, o.bh)) {
+    const p = L.p, n = p.length;
+    for (let i = 0; i + 3 < n; i += 2) if (distSeg(lx, ly, p[i], p[i + 1], p[i + 2], p[i + 3]) <= r) return true;
+    if (L.c && distSeg(lx, ly, p[n - 2], p[n - 1], p[0], p[1]) <= r) return true;
+  }
+  return false;
+}
+const inRings = (x, y, rings) => { let c = false; for (const r of rings) if (inPoly(x, y, r)) c = !c; return c; };
+const ringArea = (r) => { let a = 0; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) a += (r[j] + r[i]) * (r[j + 1] - r[i + 1]); return Math.abs(a) / 2; };
+
 /* ---------- geometry ---------- */
 const distSeg = (px, py, x1, y1, x2, y2) => {
   const dx = x2 - x1, dy = y2 - y1, l2 = dx * dx + dy * dy;
@@ -46,6 +123,8 @@ const distSeg = (px, py, x1, y1, x2, y2) => {
 };
 function bbox(o) {
   if (o.t === "g") return { x0: o.x, y0: o.y, x1: o.x + o.w, y1: o.y + o.h };
+  if (o.t === "h") { const c = Math.abs(Math.cos(o.a || 0)), s = Math.abs(Math.sin(o.a || 0)), hw = (o.bw * c + o.bh * s) / 2 + o.w / 2, hh = (o.bw * s + o.bh * c) / 2 + o.w / 2; return { x0: o.x - hw, y0: o.y - hh, x1: o.x + hw, y1: o.y + hh }; }
+  if (o.t === "f") { let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const r of o.rings) for (let i = 0; i < r.length; i += 2) { x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); y0 = Math.min(y0, r[i + 1]); y1 = Math.max(y1, r[i + 1]); } return { x0, y0, x1, y1 }; }
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   const add = (x, y) => { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; };
   if (o.t === "s") for (let i = 0; i < o.pts.length; i += 2) add(o.pts[i], o.pts[i + 1]);
@@ -55,6 +134,8 @@ function bbox(o) {
 }
 function hitObj(o, x, y, tol) {
   if (o.t === "g") return G.graphHit(o, x, y);
+  if (o.t === "h") return hitShape(o, x, y, tol);
+  if (o.t === "f") return inRings(x, y, o.rings);
   if (o.t === "v") return distSeg(x, y, o.x1, o.y1, o.x2, o.y2) <= tol + o.w * 0.9;
   const p = o.pts, r = tol + o.w / 2;
   if (p.length <= 2) return Math.hypot(x - p[0], y - p[1]) <= r;
@@ -64,17 +145,22 @@ function hitObj(o, x, y, tol) {
 function moveObj(o, dx, dy) {
   if (o.t === "s") for (let i = 0; i < o.pts.length; i += 2) { o.pts[i] += dx; o.pts[i + 1] += dy; }
   else if (o.t === "v") { o.x1 += dx; o.y1 += dy; o.x2 += dx; o.y2 += dy; }
+  else if (o.t === "f") { for (const r of o.rings) for (let i = 0; i < r.length; i += 2) { r[i] += dx; r[i + 1] += dy; } }
   else { o.x += dx; o.y += dy; }
 }
 function scaleObj(o, k, ax, ay) {
   if (o.t === "s") { for (let i = 0; i < o.pts.length; i += 2) { o.pts[i] = ax + (o.pts[i] - ax) * k; o.pts[i + 1] = ay + (o.pts[i + 1] - ay) * k; } o.w = Math.max(1.5, o.w * k); }
   else if (o.t === "v") { o.x1 = ax + (o.x1 - ax) * k; o.y1 = ay + (o.y1 - ay) * k; o.x2 = ax + (o.x2 - ax) * k; o.y2 = ay + (o.y2 - ay) * k; o.w = Math.max(2, o.w * k); }
+  else if (o.t === "f") { for (const r of o.rings) for (let i = 0; i < r.length; i += 2) { r[i] = ax + (r[i] - ax) * k; r[i + 1] = ay + (r[i + 1] - ay) * k; } }
+  else if (o.t === "h") { o.x = ax + (o.x - ax) * k; o.y = ay + (o.y - ay) * k; o.bw *= k; o.bh *= k; o.w = Math.max(1.5, o.w * k); }
   else G.scaleGraph(o, k, ax, ay);
 }
 function rotateObj(o, a, cx, cy) {
   const c = Math.cos(a), sn = Math.sin(a), rx = (x, y) => cx + (x - cx) * c - (y - cy) * sn, ry = (x, y) => cy + (x - cx) * sn + (y - cy) * c;
   if (o.t === "s") for (let i = 0; i < o.pts.length; i += 2) { const x = o.pts[i], y = o.pts[i + 1]; o.pts[i] = rx(x, y); o.pts[i + 1] = ry(x, y); }
   else if (o.t === "v") { const a1 = [rx(o.x1, o.y1), ry(o.x1, o.y1)], a2 = [rx(o.x2, o.y2), ry(o.x2, o.y2)]; o.x1 = a1[0]; o.y1 = a1[1]; o.x2 = a2[0]; o.y2 = a2[1]; }
+  else if (o.t === "f") for (const r of o.rings) for (let i = 0; i < r.length; i += 2) { const x = r[i], y = r[i + 1]; r[i] = rx(x, y); r[i + 1] = ry(x, y); }
+  else if (o.t === "h") { const x = o.x, y = o.y; o.x = rx(x, y); o.y = ry(x, y); o.a = (o.a || 0) + a; }
 }
 /* Eraser: cut the part of a stroke inside the circle (cx, cy, r). Returns the remaining pieces
    (arrays of points), or null if the circle does not touch the stroke. */
@@ -103,6 +189,8 @@ function splitStroke(o, cx, cy, r) {
 function samplePts(o) {
   if (o.t === "g") return [[o.x + o.w / 2, o.y + o.h / 2]];
   if (o.t === "v") return [[o.x1, o.y1], [o.x2, o.y2], [(o.x1 + o.x2) / 2, (o.y1 + o.y2) / 2]];
+  if (o.t === "h") { const c = Math.cos(o.a || 0), s = Math.sin(o.a || 0), hw = o.bw / 2, hh = o.bh / 2; return [[o.x, o.y], ...[[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].map(([x, y]) => [o.x + x * c - y * s, o.y + x * s + y * c])]; }
+  if (o.t === "f") { const r = o.rings[0], n = r.length / 2, step = Math.max(1, Math.floor(n / 40)), out = []; for (let i = 0; i < n; i += step) out.push([r[2 * i], r[2 * i + 1]]); return out; }
   const n = o.pts.length / 2, step = Math.max(1, Math.floor(n / 40)), out = [];
   for (let i = 0; i < n; i += step) out.push([o.pts[2 * i], o.pts[2 * i + 1]]);
   return out;
@@ -129,19 +217,42 @@ function drawStroke(ctx, o, th) {
   }
   ctx.restore();
 }
-function drawVector(ctx, o, th) {
+function drawVector(ctx, o, th, mask) {
   const dx = o.x2 - o.x1, dy = o.y2 - o.y1, L = Math.hypot(dx, dy);
   if (L < 1) return;
+  const col = mask ? "#000" : inkColor(th, o.c), d = mask ? 0 : o.d;
+  if (o.nh) {                                                        // a plain line
+    ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = mask ? Math.max(o.w, 2.5) : o.w; lineDash(ctx, o.w, d);
+    ctx.beginPath(); ctx.moveTo(o.x1, o.y1); ctx.lineTo(o.x2, o.y2); ctx.stroke(); ctx.restore(); return;
+  }
   const ux = dx / L, uy = dy / L, hl = Math.min(Math.max(o.w * 3.6, 26), L * 0.85), hw = hl * 0.46;
-  const bx = o.x2 - ux * hl, by = o.y2 - uy * hl, col = inkColor(th, o.c);
-  ctx.save(); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = o.w; ctx.lineCap = "round";
+  const bx = o.x2 - ux * hl, by = o.y2 - uy * hl;
+  ctx.save(); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = o.w; lineDash(ctx, o.w, d);
   ctx.beginPath(); ctx.moveTo(o.x1, o.y1); ctx.lineTo(bx + ux * 3, by + uy * 3); ctx.stroke();
+  ctx.setLineDash([]); ctx.lineCap = "round";
   ctx.beginPath(); ctx.moveTo(o.x2, o.y2); ctx.lineTo(bx - uy * hw, by + ux * hw); ctx.lineTo(bx + uy * hw, by - ux * hw); ctx.closePath(); ctx.fill();
   ctx.restore();
+}
+function drawShape(ctx, o, th, mask) {
+  const col = mask ? "#000" : inkColor(th, o.c), w = mask ? Math.max(o.w, 2.5) : o.w;
+  ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(o.a || 0); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineJoin = "round";
+  for (const L of shapeLines(o.k, o.bw, o.bh)) {
+    if (mask && L.h) continue;                                       // a hidden edge does not close an area
+    lineDash(ctx, w, mask ? 0 : o.d, L.h);
+    ctx.beginPath(); ctx.moveTo(L.p[0], L.p[1]); for (let i = 2; i < L.p.length; i += 2) ctx.lineTo(L.p[i], L.p[i + 1]); if (L.c) ctx.closePath(); ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawFill(ctx, o, th) {
+  ctx.save(); ctx.fillStyle = inkColor(th, o.c); ctx.beginPath();
+  for (const r of o.rings) { ctx.moveTo(r[0], r[1]); for (let i = 2; i < r.length; i += 2) ctx.lineTo(r[i], r[i + 1]); ctx.closePath(); }
+  ctx.fill("evenodd"); ctx.restore();
 }
 function drawObj(ctx, o, th, ev) {
   if (o.t === "s") drawStroke(ctx, o, th);
   else if (o.t === "v") drawVector(ctx, o, th);
+  else if (o.t === "h") drawShape(ctx, o, th);
+  else if (o.t === "f") drawFill(ctx, o, th);
   else G.drawGraph(ctx, o, th, ev);
 }
 const mod5 = (k) => ((k % 5) + 5) % 5;
@@ -181,18 +292,81 @@ function contentRect(pg) {
   return { x0, y0, x1, y1 };
 }
 
+/* ---------- bucket: flood fill of a closed area, turned into polygons ---------- */
+const MASK_TH = { ink: { fg: "#000", red: "#000", blue: "#000", green: "#000", orange: "#000", purple: "#000" } };
+function dilate(a, w, h, r) {                                         // grow the set pixels by r (square)
+  const t = new Uint8Array(a.length), o = new Uint8Array(a.length);
+  for (let y = 0; y < h; y++) {
+    const row = y * w; let d = r + 1;
+    for (let x = 0; x < w; x++) { if (a[row + x]) { d = 0; t[row + x] = 1; } else if (++d <= r) t[row + x] = 1; }
+    d = r + 1;
+    for (let x = w - 1; x >= 0; x--) { if (a[row + x]) d = 0; else d++; if (d <= r) t[row + x] = 1; }
+  }
+  for (let x = 0; x < w; x++) {
+    let d = r + 1;
+    for (let y = 0; y < h; y++) { const i = y * w + x; if (t[i]) { d = 0; o[i] = 1; } else if (++d <= r) o[i] = 1; }
+    d = r + 1;
+    for (let y = h - 1; y >= 0; y--) { const i = y * w + x; if (t[i]) d = 0; else d++; if (d <= r) o[i] = 1; }
+  }
+  return o;
+}
+function traceRings(m, w, h) {                                        // outlines (outer and holes) of a pixel mask, along the pixel edges
+  const W1 = w + 1, out = new Uint8Array(W1 * (h + 1));
+  const on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && m[y * w + x] === 1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (m[y * w + x]) {
+    if (!on(x, y - 1)) out[y * W1 + x] |= 1;
+    if (!on(x + 1, y)) out[y * W1 + x + 1] |= 2;
+    if (!on(x, y + 1)) out[(y + 1) * W1 + x + 1] |= 4;
+    if (!on(x - 1, y)) out[(y + 1) * W1 + x] |= 8;
+  }
+  const rings = [];
+  for (let v = 0; v < out.length; v++) {
+    while (out[v]) {
+      let cur = v, d = out[cur] & 1 ? 0 : out[cur] & 2 ? 1 : out[cur] & 4 ? 2 : 3;
+      const pts = [];
+      for (;;) {
+        const x = cur % W1; pts.push(x, (cur - x) / W1);
+        out[cur] &= ~(1 << d);
+        cur += d === 0 ? 1 : d === 1 ? W1 : d === 2 ? -1 : -W1;
+        if (cur === v) break;
+        const q = out[cur]; if (!q) break;
+        if (!(q & (1 << d))) d = q & 1 ? 0 : q & 2 ? 1 : q & 4 ? 2 : 3;
+      }
+      rings.push(pts);
+    }
+  }
+  return rings;
+}
+function simplifyRing(p, eps) {                                       // Douglas-Peucker on a closed ring (flat [x,y,…])
+  const n = p.length / 2; if (n < 4) return p;
+  const keep = new Uint8Array(n); let far = 0, fd = -1;
+  for (let i = 1; i < n; i++) { const d = Math.hypot(p[2 * i] - p[0], p[2 * i + 1] - p[1]); if (d > fd) { fd = d; far = i; } }
+  keep[0] = 1; keep[far] = 1;
+  const stack = [[0, far], [far, n]];
+  while (stack.length) {
+    const [a, b] = stack.pop(); if (b - a < 2) continue;
+    const ax = p[2 * a], ay = p[2 * a + 1], bx = p[(2 * b) % (2 * n)], by = p[(2 * b + 1) % (2 * n)];
+    let md = -1, mi = -1;
+    for (let i = a + 1; i < b; i++) { const d = distSeg(p[2 * i], p[2 * i + 1], ax, ay, bx, by); if (d > md) { md = d; mi = i; } }
+    if (md > eps) { keep[mi] = 1; stack.push([a, mi], [mi, b]); }
+  }
+  const out = []; for (let i = 0; i < n; i++) if (keep[i]) out.push(p[2 * i], p[2 * i + 1]);
+  return out;
+}
+
 /* ====================================================================== */
 export function createBoard(canvas, opts = {}) {
   const virtual = opts.virtual !== false;
-  const tools = opts.tools || ["select", "hand", "pen", "hl", "eraser", "lasso", "vector", "graph"];
+  const tools = opts.tools || ["select", "hand", "pen", "hl", "eraser", "lasso", "vector", "line", "shape", "fill", "graph"];
   const getTheme = opts.theme || cssTheme;
   const emit = (type, data) => { try { opts.onChange && opts.onChange(type, data); } catch (e) { console.error(e); } };
 
   let doc = { pages: [{ objs: [] }], cur: 0 };
   let grid = { kind: opts.grid || "grid", size: 48, snap: true };
-  let tool = opts.tool || "pen", color = "fg", sizeIdx = 1, opaque = !opts.transparent;
+  let tool = opts.tool || "pen", color = "fg", sizeIdx = 1, opaque = !opts.transparent, dash = 0, shapeKind = "square";
   let sel = [], clip = null, active = null, label = null;      // selection, clipboard, active graph, tapped point
-  let gesture = null, live = new Set();
+  class LiveSet extends Set { add(o) { return o && o.t === "f" ? this : super.add(o); } }      // a fill stays in the base layer (it must stay behind the lines)
+  let gesture = null, live = new LiveSet();
   const ptrs = new Map();
   let W = 0, H = 0, dpr = 1, PW = PAGE_W, PH = PAGE_H, view = { s: 1, ox: 0, oy: 0 }, fit = { ox: 0, oy: 0 }, baseS = 1;
   const newPan = () => ({ x: 0, y: 0, z: 1 });
@@ -221,7 +395,7 @@ export function createBoard(canvas, opts = {}) {
   function save() {
     if (!opts.storageKey) return;
     clearTimeout(saveT);
-    saveT = setTimeout(() => { try { localStorage.setItem(opts.storageKey, JSON.stringify({ v: 1, pages: doc.pages, cur: doc.cur, pans, grid, color, size: sizeIdx, tool }, G.replacer)); } catch (e) {} }, 400);
+    saveT = setTimeout(() => { try { localStorage.setItem(opts.storageKey, JSON.stringify({ v: 1, pages: doc.pages, cur: doc.cur, pans, grid, color, size: sizeIdx, tool, dash, shape: shapeKind }, G.replacer)); } catch (e) {} }, 400);
   }
   function commit() {
     const s = snap();
@@ -279,6 +453,7 @@ export function createBoard(canvas, opts = {}) {
     if (gesture) {
       if (gesture.kind === "draw") drawStroke(ctx, gesture.obj, t);
       else if (gesture.kind === "vec") drawVector(ctx, gesture.obj, t);
+      else if (gesture.kind === "shape") { if (gesture.obj.bw > 2 && gesture.obj.bh > 2) drawShape(ctx, gesture.obj, t); }
       else if (gesture.kind === "lasso" && gesture.pts.length > 3) {
         const p = gesture.pts; ctx.save(); ctx.strokeStyle = t.acc; ctx.lineWidth = 3 / view.s; ctx.setLineDash([10 / view.s, 7 / view.s]); ctx.fillStyle = rgba(hexRgb(t.acc) ? t.acc : "#888888", 0.1);
         ctx.beginPath(); ctx.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) ctx.lineTo(p[i], p[i + 1]); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
@@ -318,12 +493,66 @@ export function createBoard(canvas, opts = {}) {
     requestRender();
   }
 
+  /* ---------- fills ---------- */
+  const addObj = (o) => {                                         // a fill goes behind everything, the rest on top
+    const ob = page().objs;
+    if (o.t === "f") { let i = 0; while (i < ob.length && ob[i].t === "f") i++; ob.splice(i, 0, o); } else ob.push(o);
+  };
+  function bucketFill(p) {
+    const objs = page().objs.filter((o) => o.t !== "f" && o.t !== "g");
+    if (!objs.length) { emit("toast", "Nothing to fill yet: draw a closed shape first."); return; }
+    let ux0 = Infinity, uy0 = Infinity, ux1 = -Infinity, uy1 = -Infinity;
+    for (const o of objs) { const b = bbox(o); ux0 = Math.min(ux0, b.x0); uy0 = Math.min(uy0, b.y0); ux1 = Math.max(ux1, b.x1); uy1 = Math.max(uy1, b.y1); }
+    if (p.x < ux0 || p.x > ux1 || p.y < uy0 || p.y > uy1) { emit("toast", "This area is not closed: tap inside a closed outline."); return; }
+    const M = 30, x0 = ux0 - M, y0 = uy0 - M, wU = ux1 - ux0 + 2 * M, hU = uy1 - uy0 + 2 * M;
+    const sc = Math.min(2, 2600 / Math.max(wU, hU)), bw = Math.ceil(wU * sc), bh = Math.ceil(hU * sc);
+    const cv2 = document.createElement("canvas"); cv2.width = bw; cv2.height = bh;
+    const cx = cv2.getContext("2d", { willReadFrequently: true });
+    cx.setTransform(sc, 0, 0, sc, -x0 * sc, -y0 * sc);
+    for (const o of objs) { if (o.t === "s") drawStroke(cx, o, MASK_TH); else if (o.t === "v") drawVector(cx, o, MASK_TH, true); else if (o.t === "h") drawShape(cx, o, MASK_TH, true); }
+    const px = cx.getImageData(0, 0, bw, bh).data; let wall = new Uint8Array(bw * bh);
+    for (let i = 0; i < wall.length; i++) wall[i] = px[i * 4 + 3] > 24 ? 1 : 0;
+    const r = Math.max(1, Math.round(3 * sc));                       // gaps up to about 6 units in an outline do not leak
+    wall = dilate(wall, bw, bh, r);
+    const sx = Math.max(0, Math.min(bw - 1, Math.floor((p.x - x0) * sc))), sy = Math.max(0, Math.min(bh - 1, Math.floor((p.y - y0) * sc)));
+    let seed = sy * bw + sx;
+    if (wall[seed]) {                                                // pressed on a line: take the nearest free pixel
+      let found = -1; const R = r + Math.ceil(4 * sc);
+      for (let d = 1; d <= R && found < 0; d++) for (let dy = -d; dy <= d && found < 0; dy++) for (let dx = -d; dx <= d; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== d) continue;
+        const xx = sx + dx, yy = sy + dy; if (xx < 0 || yy < 0 || xx >= bw || yy >= bh) continue;
+        if (!wall[yy * bw + xx]) { found = yy * bw + xx; break; }
+      }
+      if (found < 0) { emit("toast", "Tap inside an area, not on a line."); return; }
+      seed = found;
+    }
+    const reg = new Uint8Array(bw * bh), stack = new Int32Array(bw * bh); let sp = 0, open = false;
+    reg[seed] = 1; stack[sp++] = seed;
+    while (sp) {
+      const i = stack[--sp], x = i % bw, y = (i - x) / bw;
+      if (x === 0 || y === 0 || x === bw - 1 || y === bh - 1) { open = true; break; }
+      let n = i - 1; if (!wall[n] && !reg[n]) { reg[n] = 1; stack[sp++] = n; }
+      n = i + 1; if (!wall[n] && !reg[n]) { reg[n] = 1; stack[sp++] = n; }
+      n = i - bw; if (!wall[n] && !reg[n]) { reg[n] = 1; stack[sp++] = n; }
+      n = i + bw; if (!wall[n] && !reg[n]) { reg[n] = 1; stack[sp++] = n; }
+    }
+    if (open) { emit("toast", "The area is not closed (a gap is bigger than about 6 px), so the colour would spill out."); return; }
+    const full = dilate(reg, bw, bh, r);                             // back to the middle of the lines
+    let rings = traceRings(full, bw, bh).map((q) => ({ q, a: ringArea(q) }));
+    rings.sort((u, v) => v.a - u.a);
+    const minA = 40 * sc * sc;
+    rings = rings.filter((u, i) => i === 0 || u.a >= minA).map((u) => simplifyRing(u.q, 0.8).map((v, i) => (i % 2 ? y0 + v / sc : x0 + v / sc)));
+    const fill = { t: "f", rings, c: color }, area = ringArea(rings[0]);
+    page().objs = page().objs.filter((o) => !(o.t === "f" && inRings(p.x, p.y, o.rings) && ringArea(o.rings[0]) <= area * 1.25));   // same area painted again: replace
+    addObj(fill); sel = []; dirty(); commit();
+  }
+
   /* ---------- tools ---------- */
   function eraseAt(x, y) {
     const r = eraserR(), out = []; let changed = false;
     for (const o of page().objs) {
-      if (o.t === "g" || !hitObj(o, x, y, r)) { out.push(o); continue; }
-      if (o.t === "v") { changed = true; continue; }                 // an arrow goes away whole
+      if (o.t === "g" || o.t === "f" || !hitObj(o, x, y, r)) { out.push(o); continue; }
+      if (o.t === "v" || o.t === "h") { changed = true; continue; }  // an arrow, a line or a shape goes away whole
       const pieces = splitStroke(o, x, y, r + o.w / 2);
       if (!pieces) { out.push(o); continue; }
       changed = true;
@@ -340,7 +569,10 @@ export function createBoard(canvas, opts = {}) {
         break;
       }
       case "eraser": gesture = { kind: "erase", id: e.pointerId, last: p }; eraseAt(p.x, p.y); break;
-      case "vector": { const q = snapPt(p); gesture = { kind: "vec", id: e.pointerId, obj: { t: "v", x1: q.x, y1: q.y, x2: q.x, y2: q.y, c: color, w: VEC_W[sizeIdx] } }; break; }
+      case "vector": { const q = snapPt(p); gesture = { kind: "vec", id: e.pointerId, obj: { t: "v", x1: q.x, y1: q.y, x2: q.x, y2: q.y, c: color, w: VEC_W[sizeIdx], d: dash } }; break; }
+      case "line": { const q = snapPt(p); gesture = { kind: "vec", id: e.pointerId, obj: { t: "v", nh: 1, x1: q.x, y1: q.y, x2: q.x, y2: q.y, c: color, w: PEN_W[sizeIdx], d: dash } }; break; }
+      case "shape": { const q = snapPt(p); gesture = { kind: "shape", id: e.pointerId, x0: q.x, y0: q.y, obj: { t: "h", k: shapeKind, x: q.x, y: q.y, bw: 0, bh: 0, a: 0, c: color, w: PEN_W[sizeIdx], d: dash } }; break; }
+      case "fill": gesture = { kind: "fill", id: e.pointerId, start: p, moved: false }; break;
       case "lasso": case "select": return downLasso(e, p);
       case "graph": return downGraph(e, p);
       case "hand": return downHand(e, p);
@@ -458,7 +690,14 @@ export function createBoard(canvas, opts = {}) {
   }
   function stepMove(e) {
     const p = toPage(e), g = gesture;
+    if ((g.kind === "move" || g.kind === "scale" || g.kind === "rotate") && sel.some((o) => o.t === "f")) baseDirty = true;
     switch (g.kind) {
+      case "shape": {
+        const q = snapPt(p); let dx = q.x - g.x0, dy = q.y - g.y0;
+        if (SHAPE_BY[g.obj.k].r || e.shiftKey) { const m = Math.max(Math.abs(dx), Math.abs(dy)); dx = (dx < 0 ? -1 : 1) * m; dy = (dy < 0 ? -1 : 1) * m; }
+        g.obj.bw = Math.abs(dx); g.obj.bh = Math.abs(dy); g.obj.x = g.x0 + dx / 2; g.obj.y = g.y0 + dy / 2; requestRender(); break;
+      }
+      case "fill": if (Math.hypot(p.x - g.start.x, p.y - g.start.y) > 12 / view.s) g.moved = true; break;
       case "draw": { const pts = g.obj.pts, n = pts.length; if (Math.hypot(p.x - pts[n - 2], p.y - pts[n - 1]) >= 1.6 / view.s) { pts.push(p.x, p.y); requestRender(); } break; }
       case "erase": { const d = Math.hypot(p.x - g.last.x, p.y - g.last.y), n = Math.max(1, Math.ceil(d / (eraserR() * 0.6))); for (let i = 1; i <= n; i++) eraseAt(g.last.x + ((p.x - g.last.x) * i) / n, g.last.y + ((p.y - g.last.y) * i) / n); g.last = p; hover = p; requestRender(); break; }
       case "vec": { const q = snapPt(p); g.obj.x2 = q.x; g.obj.y2 = q.y; requestRender(); break; }
@@ -500,6 +739,12 @@ export function createBoard(canvas, opts = {}) {
       }
       case "erase": if (g.erased) { selectObjs(sel); commit(); } break;
       case "vec": { const o = g.obj; if (Math.hypot(o.x2 - o.x1, o.y2 - o.y1) > 14) { page().objs.push(o); dirty(); commit(); } else requestRender(); break; }
+      case "shape": {
+        const o = g.obj;
+        if (o.bw < 14 || o.bh < 14) { const S = SHAPE_BY[o.k]; o.bw = S.r || S.g === 3 ? 240 : 280; o.bh = S.r || S.g === 3 ? 240 : 190; o.x = g.x0; o.y = g.y0; }   // a tap places a standard size
+        page().objs.push(o); dirty(); commit(); break;
+      }
+      case "fill": if (!g.moved) bucketFill(g.start); break;
       case "lasso": {
         const pts = g.pts; let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
         for (let i = 0; i < pts.length; i += 2) { x0 = Math.min(x0, pts[i]); x1 = Math.max(x1, pts[i]); y0 = Math.min(y0, pts[i + 1]); y1 = Math.max(y1, pts[i + 1]); }
@@ -565,7 +810,7 @@ export function createBoard(canvas, opts = {}) {
   mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-mode", "data-theme", "data-palette"] });
 
   /* ---------- public API ---------- */
-  const state = () => ({ tool, color, size: sizeIdx, grid: { ...grid }, opaque, page: doc.cur, pages: doc.pages.length, canUndo: hi > 0, canRedo: hi < hist.length - 1, hasClip: !!clip, selCount: sel.length, pw: PW, ph: PH, zoom: Math.round((view.s / baseS) * 100), palm: palmOn(), palmMode, penSeen });
+  const state = () => ({ tool, color, size: sizeIdx, dash, shape: shapeKind, grid: { ...grid }, opaque, page: doc.cur, pages: doc.pages.length, canUndo: hi > 0, canRedo: hi < hist.length - 1, hasClip: !!clip, selCount: sel.length, pw: PW, ph: PH, zoom: Math.round((view.s / baseS) * 100), palm: palmOn(), palmMode, penSeen });
   const api = {
     state, tools,
     get active() { return active; }, get label() { return label; },
@@ -577,6 +822,8 @@ export function createBoard(canvas, opts = {}) {
     },
     setColor(c) { color = c; if (sel.length && isSel()) { sel.forEach((o) => { if (o.t !== "g") o.c = c; }); dirty(); commit(); } save(); emit("state"); },
     setSize(i) { sizeIdx = i; save(); emit("state"); },
+    setDash(d) { dash = d; if (sel.length && isSel()) { sel.forEach((o) => { if (o.t === "v" || o.t === "h") o.d = d; }); dirty(); commit(); } save(); emit("state"); },
+    setShape(k) { if (SHAPE_BY[k]) { shapeKind = k; save(); emit("state"); } },
     setGrid(patch) { Object.assign(grid, patch); dirty(); save(); emit("state"); },
     setOpaque(on) { opaque = !!on; dirty(); emit("state"); },
     undo, redo, resize,
@@ -592,7 +839,7 @@ export function createBoard(canvas, opts = {}) {
     paste() {
       if (!clip) return;
       const objs = JSON.parse(JSON.stringify(clip)); objs.forEach((o) => moveObj(o, 40, 40)); clip.forEach((o) => moveObj(o, 40, 40));
-      page().objs.push(...objs); if (!isSel()) tool = "select"; canvas.style.cursor = "default"; selectObjs(objs); emit("state"); dirty(); commit();
+      objs.forEach(addObj); if (!isSel()) tool = "select"; canvas.style.cursor = "default"; selectObjs(objs); emit("state"); dirty(); commit();
     },
     duplicate() { api.copy(); api.paste(); },
     deleteSel() { if (!sel.length) return; const s = new Set(sel); page().objs = page().objs.filter((o) => !s.has(o)); selectObjs([]); dirty(); commit(); },
@@ -626,6 +873,8 @@ export function createBoard(canvas, opts = {}) {
         if (d.grid && ["grid", "dots", "lines", "none"].includes(d.grid.kind)) grid = { kind: d.grid.kind, size: Math.max(16, Math.min(160, d.grid.size || 48)), snap: d.grid.snap !== false };
         if (INK_NAMES.includes(d.color)) color = d.color;
         if ([0, 1, 2].includes(d.size)) sizeIdx = d.size;
+        if ([0, 1, 2].includes(d.dash)) dash = d.dash;
+        if (SHAPE_BY[d.shape]) shapeKind = d.shape;
         if (tools.includes(d.tool) && d.tool !== "graph") tool = d.tool;
       }
     } catch (e) {}

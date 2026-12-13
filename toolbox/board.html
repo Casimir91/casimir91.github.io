@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ardesia · Toolbox</title>
-<meta name="description" content="A digital whiteboard for the classroom screen: pen, highlighter, thick vectors, grid, graphs, lasso copy and paste, PDF export.">
+<meta name="description" content="A digital whiteboard for the classroom screen: pen, highlighter, lines, vectors (solid, dashed, dotted), 2D and 3D shapes, colour fill, grid, graphs, lasso copy and paste, PDF export.">
 <meta name="theme-color" content="#071d19">
 <link rel="stylesheet" href="toolbox.css">
 <link rel="stylesheet" href="vendor/mathlive/mathlive-fonts.css">
@@ -24,10 +24,12 @@
       <div class="grp" id="tools"></div>
       <div class="grp" id="colors" aria-label="Colour"></div>
       <div class="grp" id="sizes" aria-label="Size"></div>
+      <div class="grp" id="dashes" aria-label="Line style"></div>
     </nav>
 
     <div class="wrap" id="wrap">
       <canvas id="cv" role="img" aria-label="Whiteboard"></canvas>
+      <div class="shapebar" id="shapebar" hidden aria-label="Shapes"></div>
       <div class="selbar" id="selbar" hidden>
         <button type="button" id="sCopy">Copy</button>
         <button type="button" id="sDup">Duplicate</button>
@@ -85,7 +87,7 @@
         <button type="button" data-k="grid">Grid</button><button type="button" data-k="dots">Dots</button><button type="button" data-k="lines">Lines</button><button type="button" data-k="none">Blank</button>
       </div>
       <label class="row">Size <input type="range" id="gSize" min="24" max="120" step="4"><output id="gSizeOut"></output></label>
-      <label class="row"><input type="checkbox" id="gSnap"> Vectors snap to the grid</label>
+      <label class="row"><input type="checkbox" id="gSnap"> Lines, vectors and shapes snap to the grid</label>
     </div>
     <div class="pop" id="popMore" hidden>
       <label class="row"><input type="checkbox" id="pLight" checked> PDF on white paper (easy to print)</label>
