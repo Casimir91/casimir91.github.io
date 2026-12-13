@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test luce · fotocamera</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1512);--ink:light-dark(#10201a,#e8f1ec);--mut:light-dark(#5b6b64,#9fb2a9);--acc:#004D43;--acc2:#D6336C;--line:light-dark(#d8e2dd,#25352e);--soft:light-dark(#f3f6f5,#152019)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:28px;line-height:1.1;margin:.2em 0 .3em}
+h2{font-size:18px;margin:1.4em 0 .4em}
+button{font:inherit;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
+button.sec{background:transparent;color:var(--ink);border-color:var(--line)}
+button:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stage{position:relative;background:#000;border-radius:12px;overflow:hidden;aspect-ratio:4/3}
+video{width:100%;height:100%;object-fit:fill;display:block}
+.roi{position:absolute;border:2px solid var(--acc2);pointer-events:none}
+.big{font-size:56px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.mut{color:var(--mut);font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td{border-top:1px solid var(--line);padding:5px 6px;vertical-align:top;overflow-wrap:anywhere}
+td:first-child{font-weight:600;width:38%}
+canvas#plot{width:100%;height:120px;border:1px solid var(--line);border-radius:8px;display:block;margin-top:10px}
+.box{padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--soft)}
+label{display:flex;gap:8px;align-items:flex-start}
+input[type=checkbox]{width:22px;height:22px;flex:none;margin-top:2px}
+input[type=range]{width:100%}
+pre{white-space:pre-wrap;font-size:12px;background:var(--soft);padding:8px;border-radius:8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body><main>
+<h1>Test luce con la fotocamera</h1>
+<p class="mut">Prova per Mosaicus. Domanda: da una pagina web, la fotocamera di questo telefono si può usare come luxmetro? Velina o carta da forno sull'obiettivo posteriore, torcia di un altro telefono puntata contro, stanza con luce costante.</p>
+<div class="row"><button id="start">Avvia la fotocamera</button><button id="flip" class="sec" disabled>Cambia fotocamera</button></div>
+
+<h2>Lettura</h2>
+<div class="stage" id="stage"><video id="v" playsinline muted></video><div class="roi" id="roiM"></div><div class="roi" id="roiR" hidden></div></div>
+<div class="row" style="margin-top:12px;justify-content:space-between;align-items:flex-end">
+ <div><div class="big" id="val">–</div><div class="mut" id="valLab">luminanza relativa del riquadro (×1000)</div></div>
+ <div style="text-align:right"><div id="sat" class="mut"></div><div id="expo" class="mut"></div><div id="comp" class="mut"></div></div>
+</div>
+<canvas id="plot"></canvas>
+<p class="mut" style="margin:.3em 0 0">Ultimi 15 s. Se dopo ogni spostamento la curva salta e poi torna da sola al valore di prima, è l'esposizione automatica che lavora.</p>
+<label class="mut" style="margin-top:10px"><input type="checkbox" id="refMode"> Confronto con riferimento: nel riquadro sinistro la carta illuminata dalla torcia, nel destro una sorgente fissa (lo schermo bianco di un altro telefono). La lettura diventa il rapporto sinistro/destro, che l'esposizione automatica non dovrebbe alterare.</label>
+
+<h2>Esposizione</h2>
+<div class="row"><button id="lock" disabled>Blocca l'esposizione</button><button id="auto" class="sec" disabled>Automatica</button></div>
+<div id="lockMsg" class="box mut" style="margin-top:8px">Avvia la fotocamera, poi prova a bloccare.</div>
+<div id="sliders"></div>
+
+<h2>Test a due distanze</h2>
+<p class="mut">Torcia a 20 cm dalla velina: premi A e tieni fermo per 2 s. Torcia a 40 cm: premi B. Se passa la legge 1/r², B/A ≈ 0,25. Se viene vicino a 1, l'esposizione automatica cancella la misura.</p>
+<div class="row"><button id="bA" disabled>Punto A</button><button id="bB" disabled>Punto B</button></div>
+<div id="ab" class="box" style="margin-top:8px">A: – · B: – · B/A: –</div>
+
+<h2>Cosa permette questo browser</h2>
+<table id="caps"><tr><td>Stato</td><td>fotocamera non avviata</td></tr></table>
+<div class="row" style="margin-top:12px"><button id="copy" class="sec" disabled>Copia la diagnosi</button><span id="copied" class="mut"></span></div>
+<pre id="diag" hidden></pre>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const v = $('v');
+const cv = document.createElement('canvas');
+const W = 96, H = 72; cv.width = W; cv.height = H;
+const cx = cv.getContext('2d', { willReadFrequently: true });
+const KEYS = ['exposureMode', 'exposureTime', 'exposureCompensation', 'iso', 'whiteBalanceMode', 'colorTemperature', 'focusMode', 'torch', 'zoom', 'brightness', 'contrast'];
+const lin = new Float32Array(256);
+for (let i = 0; i < 256; i++) { const c = i / 255; lin[i] = c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }
+
+let stream = null, track = null, facing = 'environment', timer = null;
+let hist = [], rec = null, A = null, B = null, last = null;
+const log = [];
+const note = s => { log.push(s); };
+const fmt = x => x == null ? '—' : (typeof x === 'object' ? JSON.stringify(x) : String(x));
+const num = (x, d = 1) => (x == null || !isFinite(x)) ? '–' : x.toLocaleString('it-IT', { maximumFractionDigits: d, minimumFractionDigits: d });
+
+function box(which) {
+  if (!$('refMode').checked) return { x: .35, y: .35, w: .3, h: .3 };
+  return which === 'M' ? { x: .1, y: .35, w: .28, h: .3 } : { x: .62, y: .35, w: .28, h: .3 };
+}
+function placeRoi() {
+  for (const k of ['M', 'R']) {
+    const b = box(k), s = $('roi' + k).style;
+    s.left = b.x * 100 + '%'; s.top = b.y * 100 + '%'; s.width = b.w * 100 + '%'; s.height = b.h * 100 + '%';
+  }
+  $('roiR').hidden = !$('refMode').checked;
+  $('valLab').textContent = $('refMode').checked ? 'rapporto sinistro / destro' : 'luminanza relativa del riquadro (×1000)';
+  hist = [];
+}
+$('refMode').addEventListener('change', placeRoi);
+placeRoi();
+
+function measure(b) {
+  const vw = v.videoWidth, vh = v.videoHeight;
+  if (!vw) return null;
+  cx.drawImage(v, b.x * vw, b.y * vh, b.w * vw, b.h * vh, 0, 0, W, H);
+  const d = cx.getImageData(0, 0, W, H).data;
+  let s = 0, sat = 0, n = W * H;
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i], g = d[i + 1], bl = d[i + 2];
+    s += 0.2126 * lin[r] + 0.7152 * lin[g] + 0.0722 * lin[bl];
+    if (r >= 250 || g >= 250 || bl >= 250) sat++;
+  }
+  return { Y: s / n, sat: sat / n };
+}
+
+function tick() {
+  if (!track || v.readyState < 2) return;
+  const m = measure(box('M'));
+  if (!m) return;
+  const st = track.getSettings ? track.getSettings() : {};
+  let value, satMax = m.sat;
+  if ($('refMode').checked) {
+    const r = measure(box('R'));
+    satMax = Math.max(m.sat, r.sat);
+    value = r.Y > 0 ? m.Y / r.Y : NaN;
+  } else value = m.Y * 1000;
+  let comp = NaN;
+  if (!$('refMode').checked && st.exposureTime > 0 && st.iso > 0) comp = m.Y / (st.exposureTime * st.iso) * 1e6;
+  last = { value, comp, st };
+  $('val').textContent = num(value, $('refMode').checked ? 3 : 1);
+  $('sat').textContent = satMax > 0.01 ? `⚠ ${num(satMax * 100, 0)} % pixel saturati: allontana la torcia` : 'nessun pixel saturo';
+  $('sat').style.color = satMax > 0.01 ? 'var(--acc2)' : '';
+  $('expo').textContent = `esposizione: ${fmt(st.exposureMode)} · tempo ${fmt(st.exposureTime)} · ISO ${fmt(st.iso)}`;
+  $('comp').textContent = isFinite(comp) ? `compensata con tempo e ISO: ${num(comp, 2)}` : 'tempo e ISO non letti dal browser';
+  hist.push(value); if (hist.length > 150) hist.shift();
+  if (rec) { rec.v.push(value); if (isFinite(comp)) rec.c.push(comp); }
+  draw();
+}
+
+function draw() {
+  const c = $('plot'), w = c.clientWidth, h = c.clientHeight, dpr = devicePixelRatio || 1;
+  if (c.width !== w * dpr) { c.width = w * dpr; c.height = h * dpr; }
+  const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  const xs = hist.filter(isFinite); if (xs.length < 2) return;
+  let lo = Math.min(...xs), hi = Math.max(...xs); if (hi - lo < 1e-9) { hi += 1; lo -= 1; }
+  g.strokeStyle = '#D6336C'; g.lineWidth = 2; g.beginPath();
+  hist.forEach((y, i) => { const X = i / 149 * w, Y = h - 6 - (y - lo) / (hi - lo) * (h - 12); i ? g.lineTo(X, Y) : g.moveTo(X, Y); });
+  g.stroke();
+}
+
+function showCaps() {
+  const caps = track.getCapabilities ? track.getCapabilities() : null;
+  const st = track.getSettings ? track.getSettings() : {};
+  const rows = [
+    ['Browser', navigator.userAgent],
+    ['Fotocamera', `${track.label || '—'} · ${v.videoWidth}×${v.videoHeight}`],
+    ['getCapabilities', caps ? 'sì' : 'no'],
+    ['ImageCapture', 'ImageCapture' in window ? 'sì' : 'no'],
+    ...KEYS.map(k => [k, `possibili: ${caps && k in caps ? fmt(caps[k]) : 'non esposto'} · attuale: ${fmt(st[k])}`])
+  ];
+  $('caps').innerHTML = '';
+  for (const [a, b] of rows) {
+    const tr = document.createElement('tr'), t1 = document.createElement('td'), t2 = document.createElement('td');
+    t1.textContent = a; t2.textContent = b; tr.append(t1, t2); $('caps').append(tr);
+  }
+  return { caps, st };
+}
+
+async function start() {
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: facing }, width: { ideal: 640 }, height: { ideal: 480 } } });
+  } catch (e) {
+    $('lockMsg').textContent = `Fotocamera non disponibile: ${e.name} ${e.message}`; note(`getUserMedia: ${e.name}`); return;
+  }
+  track = stream.getVideoTracks()[0];
+  v.srcObject = stream;
+  await v.play().catch(() => {});
+  await new Promise(r => v.videoWidth ? r() : v.addEventListener('loadedmetadata', r, { once: true }));
+  $('stage').style.aspectRatio = `${v.videoWidth} / ${v.videoHeight}`;
+  note(`avviata: ${track.label} ${v.videoWidth}x${v.videoHeight}`);
+  showCaps();
+  for (const id of ['flip', 'lock', 'auto', 'bA', 'bB', 'copy']) $(id).disabled = false;
+  $('lockMsg').textContent = 'Esposizione automatica. Prova «Blocca l\'esposizione».';
+  hist = []; clearInterval(timer); timer = setInterval(tick, 100);
+}
+
+async function tryC(c) {
+  try { await track.applyConstraints({ advanced: [c] }); }
+  catch (e) { note(`rifiutato ${JSON.stringify(c)}: ${e.name}`); return false; }
+  const s = track.getSettings ? track.getSettings() : {};
+  note(`chiesto ${JSON.stringify(c)} → exposureMode=${fmt(s.exposureMode)}`);
+  return s.exposureMode && s.exposureMode !== 'continuous';
+}
+
+async function lock() {
+  const caps = track.getCapabilities ? track.getCapabilities() : {};
+  const s = track.getSettings ? track.getSettings() : {};
+  const modes = (caps && caps.exposureMode) || [];
+  const tries = [];
+  if (modes.includes('manual')) {
+    const c = { exposureMode: 'manual' };
+    if (caps.exposureTime) c.exposureTime = s.exposureTime ?? (caps.exposureTime.min + caps.exposureTime.max) / 2;
+    if (caps.iso) c.iso = s.iso ?? caps.iso.min;
+    tries.push(c, { exposureMode: 'manual' });
+  }
+  if (modes.includes('none')) tries.push({ exposureMode: 'none' });
+  if (modes.includes('single-shot')) tries.push({ exposureMode: 'single-shot' });
+  if (!tries.length) tries.push({ exposureMode: 'manual' }, { exposureMode: 'none' });
+  let ok = false;
+  for (const c of tries) if (await tryC(c)) { ok = true; break; }
+  if (caps && caps.whiteBalanceMode && caps.whiteBalanceMode.includes('manual')) await tryC({ whiteBalanceMode: 'manual' });
+  const after = track.getSettings ? track.getSettings() : {};
+  if (ok) $('lockMsg').textContent = `Bloccata: exposureMode = ${after.exposureMode}. Regola i cursori finché la carta non è satura, poi fai il test A/B.`;
+  else if (!after.exposureMode) $('lockMsg').textContent = 'Il browser non dice niente sull\'esposizione (né possibili né attuale): quasi certamente non si può bloccare. Il test A/B lo conferma o lo smentisce. Prova anche il confronto con riferimento.';
+  else $('lockMsg').textContent = `Non bloccata: exposureMode resta «${after.exposureMode}». Fai comunque il test A/B, poi prova il confronto con riferimento.`;
+  sliders(caps);
+  showCaps();
+}
+
+function sliders(caps) {
+  const host = $('sliders'); host.innerHTML = '';
+  for (const k of ['exposureTime', 'iso', 'exposureCompensation']) {
+    const c = caps && caps[k]; if (!c || c.max == null) continue;
+    const st = track.getSettings()[k] ?? c.min;
+    const wrap = document.createElement('div'); wrap.style.marginTop = '10px';
+    const lab = document.createElement('div'); lab.className = 'mut'; lab.textContent = `${k}: ${st}`;
+    const r = document.createElement('input'); r.type = 'range'; r.min = c.min; r.max = c.max; r.step = c.step || (c.max - c.min) / 100; r.value = st;
+    r.addEventListener('change', async () => {
+      const con = k === 'exposureCompensation' ? { [k]: +r.value } : { exposureMode: 'manual', [k]: +r.value };
+      await tryC(con); lab.textContent = `${k}: ${fmt(track.getSettings()[k])}`;
+    });
+    wrap.append(lab, r); host.append(wrap);
+  }
+}
+
+async function auto() {
+  await tryC({ exposureMode: 'continuous' });
+  $('lockMsg').textContent = `Esposizione: ${fmt(track.getSettings().exposureMode)}`;
+  $('sliders').innerHTML = ''; showCaps();
+}
+
+function mean(a) { const b = a.filter(isFinite); return b.length ? b.reduce((s, x) => s + x, 0) / b.length : NaN; }
+function point(which) {
+  if (rec) return;
+  const btn = $('b' + which); btn.disabled = true; btn.textContent = 'fermo 2 s…';
+  rec = { v: [], c: [] };
+  setTimeout(() => {
+    const r = { v: mean(rec.v), c: mean(rec.c), n: rec.v.length };
+    rec = null; btn.disabled = false; btn.textContent = 'Punto ' + which;
+    if (which === 'A') A = r; else B = r;
+    note(`punto ${which}: ${r.v} (compensato ${r.c}), ${r.n} letture`);
+    showAB();
+  }, 2000);
+}
+function showAB() {
+  const ratio = A && B ? B.v / A.v : NaN, rc = A && B ? B.c / A.c : NaN;
+  let t = `A: ${A ? num(A.v, 2) : '–'} · B: ${B ? num(B.v, 2) : '–'} · B/A: ${num(ratio, 2)}`;
+  if (isFinite(rc)) t += ` · B/A compensato: ${num(rc, 2)}`;
+  if (isFinite(ratio)) {
+    const best = isFinite(rc) ? rc : ratio;
+    t += best < 0.4 ? ' → promettente: siamo dalle parti di 1/4.' : best > 0.7 ? ' → l\'esposizione automatica appiattisce la misura.' : ' → a metà strada: ripeti, controlla i pixel saturi.';
+  }
+  $('ab').textContent = t;
+}
+
+async function copy() {
+  const { caps, st } = showCaps();
+  const txt = [
+    'TEST LUCE · ' + new Date().toLocaleString('it-IT'),
+    'UA: ' + navigator.userAgent,
+    'Camera: ' + track.label + ' ' + v.videoWidth + 'x' + v.videoHeight,
+    'Modo confronto: ' + $('refMode').checked,
+    'Capabilities: ' + JSON.stringify(caps),
+    'Settings: ' + JSON.stringify(st),
+    'A: ' + JSON.stringify(A), 'B: ' + JSON.stringify(B),
+    'Risultato: ' + $('ab').textContent,
+    'Log:', ...log
+  ].join('\n');
+  $('diag').hidden = false; $('diag').textContent = txt;
+  try { await navigator.clipboard.writeText(txt); $('copied').textContent = 'copiata: incollala nella chat'; }
+  catch { $('copied').textContent = 'copia non riuscita: seleziona il testo qui sotto'; }
+}
+
+$('start').addEventListener('click', start);
+$('flip').addEventListener('click', () => { facing = facing === 'environment' ? 'user' : 'environment'; start(); });
+$('lock').addEventListener('click', lock);
+$('auto').addEventListener('click', auto);
+$('bA').addEventListener('click', () => point('A'));
+$('bB').addEventListener('click', () => point('B'));
+$('copy').addEventListener('click', copy);
+}
+</script>
+</body>
+</html>
