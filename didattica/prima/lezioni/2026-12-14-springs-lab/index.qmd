@@ -1,0 +1,27 @@
+---
+title: "Springs and forces"
+subtitle: "Una massa appesa a una molla sta ferma: chi la tiene su? E se la massa raddoppia?"
+date: 2026-12-14
+tipo: "Lab"
+categories: [Fisica]
+---
+
+::: {.callout-note appearance="simple" icon=false}
+Una forza ha un'intensità e una direzione: è un vettore, come lo spostamento. Con la vostra molla, le masse e un righello scoprite che cosa succede quando una massa resta ferma e come cambia l'allungamento quando cambia il peso.
+
+**Percorso:** scalari e vettori · la forza come freccia, in newton · il peso W = mg · equilibrio di due forze · allungamento e proporzionalità diretta · grafico, retta di miglior fit e pendenza · la costante elastica k.
+:::
+
+## Il laboratorio
+
+Una pagina per gruppo, sul portatile. La molla vera risponde, la pagina controlla: si va avanti solo con misure coerenti. Alla fine si salva il report in PDF e si carica su Classroom, con i nomi di tutti.
+
+[Apri il laboratorio ↗](lab.html){target="_blank" .btn .btn-primary}
+
+## Slide della lezione
+
+::: {style="position: relative; padding-top: 56.25%;"}
+<iframe src="slides.html" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" allowfullscreen></iframe>
+:::
+
+[Apri le slide a schermo intero ↗](slides.html){target="_blank" .btn .btn-outline-primary}

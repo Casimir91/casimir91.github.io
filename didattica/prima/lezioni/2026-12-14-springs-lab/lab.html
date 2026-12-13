@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Springs lab · 1A</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--ink:#0f201b;--mut:#56675f;--g:#004D43;--onG:#ffffff;--g2:#e3f1ec;--p:#D6336C;--p2:#fbe4ec;--line:#d6e0db;--soft:#f2f6f4;--ok:#137a46;--ko:#b3261e;--warn:#8a5a00;--gridc:#1d7a63;--head:#004D43;--inbg:#ffffff;--inln:#b9c7c0;color-scheme:light}
+:root[data-theme=dark]{--bg:#0b1512;--ink:#e6f0eb;--mut:#9db1a8;--g:#7fd6b8;--onG:#062019;--g2:#12302a;--p:#ff6fa3;--p2:#3a1626;--line:#26372f;--soft:#13211c;--ok:#5fd39a;--ko:#ff8a80;--warn:#f2c14e;--gridc:#5fbfa0;--head:#0f3a32;--inbg:#0f1c18;--inln:#36504a;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Plus Jakarta Sans",system-ui,"Segoe UI",sans-serif}
+h1,h2,h3{line-height:1.1;margin:0 0 .45em;font-weight:800}
+h2{font-size:clamp(32px,3.6vw,44px)}h3{font-size:23px;margin-top:1.4em}
+p{margin:.4em 0 .9em;max-width:70ch}
+b{font-weight:800}
+button,input,select,textarea{font:inherit;font-size:18px}
+button{min-height:50px;padding:0 22px;border-radius:12px;border:2px solid var(--g);background:var(--g);color:var(--onG);font-weight:800;cursor:pointer}
+button.sec{background:transparent;color:var(--ink);border-color:var(--line)}
+button.sec.on{border-color:var(--p);background:var(--p2)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--p);outline-offset:2px}
+input,select,textarea{min-height:48px;padding:6px 12px;border:2px solid var(--inln);border-radius:10px;background:var(--inbg);color:var(--ink);width:100%;font-weight:600}
+input.sm{width:130px}
+textarea{min-height:84px}
+.ok{color:var(--ok);font-weight:800}.ko{color:var(--ko);font-weight:800}.warn{color:var(--warn);font-weight:800}.mut{color:var(--mut);font-size:16px}
+.card{background:var(--soft);border-radius:18px;padding:22px 24px;margin:16px 0}
+.tut{background:var(--g2);border-left:6px solid var(--g)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:24px;align-items:start}
+.steps label{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+table{border-collapse:collapse;width:100%}
+th{text-align:left;font-size:16px;color:var(--mut);font-weight:800;padding:6px 8px;border-bottom:2px solid var(--line)}
+td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+svg{display:block;width:100%;height:auto;user-select:none;touch-action:none}
+.gate{margin-top:30px;padding-top:20px;border-top:2px solid var(--line)}
+.teacher{margin-top:12px;padding:12px 16px;border:2px dashed var(--p);border-radius:12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--head);color:#fff;padding:22px 16px 0}
+header .in{max-width:1000px;margin:0 auto}
+header h1{font-size:clamp(36px,4.6vw,52px);font-weight:800}
+#theme{float:right;min-height:40px;padding:0 14px;margin:4px 0 0 10px;background:transparent;border:2px solid #cfe7de;color:#fff}
+header p{color:#cfe7de;margin:0 0 12px}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{background:transparent;border:0;border-radius:12px 12px 0 0;color:#cfe7de;padding:0 14px;flex:none;font-weight:700;font-size:17px}
+nav button[aria-current=true]{background:var(--bg);color:var(--ink)}
+nav button:disabled{opacity:.45}
+main{max-width:1000px;margin:0 auto;padding:28px 16px 80px}
+section[hidden]{display:none}
+#pts{float:right;background:#D6336C;color:#fff;border-radius:999px;padding:6px 16px;font-weight:800;font-size:17px;margin-top:6px}
+</style>
+<header class="noprint"><div class="in">
+<button id="theme" aria-label="Light or dark theme">☾</button><span id="pts">0 points</span>
+<h1>Springs lab</h1>
+<p>Physics 1A · 14 December · the spring on your bench answers, this page checks</p>
+<nav id="nav"></nav>
+</div></header>
+
+<main>
+
+<!-- 0 TEAM -->
+<section id="s0" hidden>
+<h2>Your team</h2>
+<p>Write the <b>full name</b> (name and surname) of everyone in your group. These names go on the report you hand in: no names, no mark.</p>
+<div class="two">
+ <div class="card">
+  <label>Group number <input id="grp" class="sm" inputmode="numeric"></label>
+  <div id="names"></div>
+ </div>
+ <div class="card">
+  <b>Roles</b>
+  <div id="roles" class="mut" style="font-size:15px"></div>
+  <p class="mut">Swap roles when you reach the graph.</p>
+ </div>
+</div>
+<div class="card" style="border-left:5px solid var(--p)">
+ <b>Lab behaviour: 2 points of your mark.</b> Your group starts with 2.
+ <ul style="margin:.4em 0">
+  <li>stay at your own bench · keep your voices down · nobody stands on chairs</li>
+  <li>everyone has a role and does it · masses over the tray</li>
+ </ul>
+ Each warning from your teacher: <b>−0.5 for the whole group</b>. Unsafe or serious behaviour: <b>0</b>.
+</div>
+</section>
+
+<!-- 1 CALIBRATE -->
+<section id="s1" hidden>
+<h2>Step 1 · Meet your spring</h2>
+<p>Do this step <b>with your teacher</b>.</p>
+<div class="two">
+ <div class="card steps">
+  <label>1 · Nothing on the spring. Read the position of the <b>bottom of the spring</b> on the ruler. This is your <b>zero reading</b>: <input id="r0" class="sm" inputmode="decimal"> cm</label>
+  <label>2 · Hang the mass your teacher gives you: <input id="calM" class="sm" inputmode="decimal"> g</label>
+  <label>3 · Read again, at the <b>same point</b> of the spring: <input id="r1" class="sm" inputmode="decimal"> cm</label>
+  <div id="calOut"></div>
+ </div>
+ <div class="card">
+  <svg viewBox="0 0 320 240" style="color:var(--ink)" aria-label="Eye level with the bottom of the spring in front of the ruler">
+   <rect x="20" y="10" width="8" height="220" fill="#93a69e"/><rect x="20" y="10" width="140" height="8" fill="#93a69e"/>
+   <polyline points="150,18 150,26 140,34 160,44 140,54 160,64 140,74 160,84 140,94 160,104 150,112 150,122" fill="none" stroke="currentColor" stroke-width="2.5"/>
+   <rect x="134" y="122" width="32" height="16" rx="3" style="fill:var(--g)"/>
+   <rect x="200" y="14" width="30" height="210" fill="#fff4cc" stroke="#b9a25a" opacity=".9"/>
+   <g stroke="currentColor">
+    <line x1="200" y1="30" x2="214" y2="30"/><line x1="200" y1="50" x2="210" y2="50"/><line x1="200" y1="70" x2="214" y2="70"/><line x1="200" y1="90" x2="210" y2="90"/><line x1="200" y1="110" x2="214" y2="110"/><line x1="200" y1="130" x2="210" y2="130"/><line x1="200" y1="150" x2="214" y2="150"/><line x1="200" y1="170" x2="210" y2="170"/><line x1="200" y1="190" x2="214" y2="190"/>
+   </g>
+   <line x1="150" y1="112" x2="200" y2="112" stroke="#D6336C" stroke-width="2" stroke-dasharray="4 3"/>
+   <ellipse cx="282" cy="112" rx="18" ry="11" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="276" cy="112" r="5" fill="currentColor"/>
+   <line x1="230" y1="112" x2="262" y2="112" stroke="#D6336C" stroke-width="2"/>
+   <text x="236" y="102" font-size="12" fill="#D6336C">eye level</text>
+   <text x="60" y="210" font-size="12" fill="currentColor">read the bottom of the spring</text>
+  </svg>
+ </div>
+</div>
+</section>
+
+<!-- 2 MEASURE -->
+<section id="s2" hidden>
+<h2>Step 2 · Load the spring</h2>
+<p>Hang a bigger mass each time, for example 50 g more. For each load write the <b>mass</b>, the <b>reading</b> and the <b>stretch</b>.<br><b>stretch = reading − zero reading</b> · your zero reading is <b id="zl"></b>.</p>
+<table id="mtab"></table>
+<p class="mut">Measure at least 5 loads. If the spring does not go back to its zero reading when you take the masses off, you went too far: stop there.</p>
+<h3>Challenge · predict</h3>
+<p>You will <b>not</b> hang this one: you predict it. Use your table to predict the stretch of your spring with the mass below. Lock your prediction: you find out if you were right in the report, at the end.</p>
+<div class="card steps" id="chal">
+ <label>Mass <input id="cm" class="sm" inputmode="decimal"> g</label>
+ <label>Predicted stretch <input id="cp" class="sm" inputmode="decimal"> cm <button id="cLock">Lock prediction</button></label>
+ <div id="cOut"></div>
+</div>
+</section>
+
+<!-- 3 FORCES -->
+<section id="s3" hidden>
+<h2>Step 3 · From grams to newtons</h2>
+<div class="card tut"><b>Weight</b> is the pull of the Earth on a mass. It is a force, so it is measured in <b>newtons (N)</b>.<br><b>W = m × g</b> · m in <b>kg</b> · g = 10 N/kg</div>
+<table id="wtab" style="max-width:640px"></table>
+<h3>Force diagram, to scale</h3>
+<p>Your load of <b id="fdM"></b> hangs <b>at rest</b>. Two forces act on it: the spring pulls up, the weight pulls down. Scale: <b>1 N = 2 cm</b> (one small square = 0.5 cm).</p>
+<div class="two">
+ <div class="card"><svg viewBox="0 0 260 320" id="fd" aria-label="Grid with a mass and two draggable arrows"></svg></div>
+ <div>
+  <div class="card steps">
+   <label>1 · W of this load = <input id="fdW" class="sm" inputmode="decimal"> N <span id="fdWk"></span></label>
+   <label>2 · Arrow length = W × 2 cm = <input id="fdL" class="sm" inputmode="decimal"> cm <span id="fdLk"></span></label>
+   <div>3 · Drag <b>both</b> arrow heads to that length.</div>
+   <div id="fdLab" class="mut" style="margin-top:8px"></div>
+   <button id="fdGo" style="margin-top:10px">Check my diagram</button>
+   <p id="fdMsg"></p>
+  </div>
+ </div>
+</div>
+<div id="restQ"></div>
+</section>
+
+<!-- 4 GRAPH -->
+<section id="s4" hidden>
+<h2>Step 4 · The graph</h2>
+<div class="card tut">
+ <b>How a graph works.</b> Each row of your table becomes one cross: go right along the bottom (<b>stretch</b>), go up along the side (<b>weight</b>). Then you draw <b>one straight line</b> that passes as close as possible to all the crosses, with about as many crosses above it as below it. This is the <b>line of best fit</b>. It does <i>not</i> join the dots.
+</div>
+<h3>A · Plot your points</h3>
+<p id="plotPrompt"></p>
+<div class="card"><svg viewBox="0 0 600 440" id="gp" aria-label="Graph grid of weight against stretch"></svg><div id="hover" class="mut" style="text-align:right">move over the grid</div></div>
+<h3>B · Line of best fit</h3>
+<p>Drag the two round handles until the line follows your crosses.</p>
+<div id="lineOut" class="card"></div>
+</section>
+
+<!-- 5 GRADIENT -->
+<section id="s5" hidden>
+<h2>Step 5 · Gradient = spring constant</h2>
+<div class="card tut">
+ <b>Gradient</b> tells how steep the line is: <b>gradient = rise ÷ run = ΔW ÷ Δx</b>. Move the slider: the triangle grows, rise and run change, but on a straight line their ratio stays the same.
+ <svg viewBox="0 0 420 200" id="demo" style="max-width:520px;margin:8px 0" aria-label="Gradient demonstration"></svg>
+ <input type="range" id="demoR" min="1" max="8" value="3" step="1" style="max-width:520px" aria-label="Size of the triangle">
+ <div id="demoOut"></div>
+</div>
+<p>Drag the two pink points <b>along your line</b>, far apart: a big triangle gives a better gradient. Then read their coordinates.</p>
+<div class="two">
+ <div class="card"><svg viewBox="0 0 600 440" id="gk" aria-label="Your line with two points and a triangle"></svg></div>
+ <div class="card steps">
+  <div id="coords" style="font-size:17px"></div>
+  <label>ΔW = W₂ − W₁ = <input id="gW" class="sm" inputmode="decimal"> N <span id="gWk"></span></label>
+  <label>Δx = x₂ − x₁ = <input id="gX" class="sm" inputmode="decimal"> cm <span id="gXk"></span></label>
+  <label>gradient = ΔW ÷ Δx = <input id="gG" class="sm" inputmode="decimal"> <span id="gGk"></span></label>
+  <label>So k = <input id="gK" class="sm" inputmode="decimal">
+   <select id="gU" style="width:120px"><option value="">unit…</option><option>N/cm</option><option>cm/N</option><option>N</option><option>cm</option></select> <span id="gKk"></span></label>
+  <div id="gOut"></div>
+ </div>
+</div>
+</section>
+
+<!-- 6 MYSTERY -->
+<section id="s6" hidden>
+<h2>Step 6 · The mystery object</h2>
+<p>An object with no label hangs on a spring exactly like yours. The ruler reads <b id="myR"></b>. Your zero reading is <b id="myZ"></b> and your k is <b id="myK"></b>. Find the mass of the object, then lock your answer: you find out in the report.</p>
+<div class="card steps">
+ <label>1 · Stretch = reading − zero reading = <input id="mx" class="sm" inputmode="decimal"> cm</label>
+ <label>2 · W = k × stretch = <input id="mw" class="sm" inputmode="decimal"> N</label>
+ <label>3 · m = W ÷ g = <input id="mkg" class="sm" inputmode="decimal"> kg = <input id="mg" class="sm" inputmode="decimal"> g</label>
+ <button id="mGo" style="margin-top:8px">Lock our answer</button>
+ <div id="mOut"></div>
+</div>
+</section>
+
+<!-- 7 WRAP-UP -->
+<section id="s7" hidden>
+<h2>Step 7 · Back to the question</h2>
+<h3>This morning you voted: twice the mass, the spring stretches…</h3>
+<div id="predQ"></div>
+<div id="predOut" class="card" hidden></div>
+<h3>Exit check</h3>
+<p class="mut">Choose one answer for each question. You can change it until you go to the report: then your answers are locked and corrected.</p>
+<div id="quiz"></div>
+<h3>Your lab, in your words</h3>
+<div class="card steps">
+ <label style="display:block">One thing that made your measurements less accurate (a <b>source of error</b>):<textarea id="err"></textarea></label>
+ <label style="display:block">One way to make the experiment better (an <b>improvement</b>):<textarea id="imp"></textarea></label>
+</div>
+</section>
+
+<!-- 8 REPORT -->
+<section id="s8" hidden>
+<div class="noprint card tut">
+ <b>Hand in.</b> Check the names, then press <b>Save as PDF</b>. In the print window choose «Save as PDF» as the printer. Upload the file on Classroom: one file per group.
+ <div class="row" style="margin-top:10px"><button id="print">Save as PDF</button></div>
+</div>
+<div class="noprint teacher row" style="margin:12px 0">Teacher: <input id="bcode" type="password" class="sm" autocomplete="off">
+ <label>error &amp; improvement <select id="oval" style="width:100px"><option value="">–</option><option>1</option><option>0.5</option><option>0</option></select></label>
+ <label>behaviour <select id="bval" style="width:100px"><option value="">–</option><option>2</option><option>1.5</option><option>1</option><option>0.5</option><option>0</option></select></label>
+ <button id="bgo" class="sec">Save</button> <span id="bmsg" class="mut"></span></div>
+<div id="report"></div>
+</section>
+
+<div class="gate noprint" id="gate">
+ <div class="row"><button id="back" class="sec">← Back</button><button id="next">Next →</button><button id="demoBtn" hidden style="background:#D6336C;border-color:#D6336C;color:#fff">Demo: fill this step</button><span id="why" class="ko"></span></div>
+ <div class="teacher" id="tbox" hidden>Teacher code: <input id="tcode" type="password" class="sm" autocomplete="off"> <button id="tgo" class="sec">Enter</button> <span id="tmsg" class="mut"></span></div>
+ <p class="mut" style="margin-top:28px">Data are saved in this browser. <button id="reset" class="sec" style="min-height:34px;font-size:14px">Start again</button> <button id="tshow" class="sec" style="min-height:34px;font-size:14px">Teacher</button></p>
+</div>
+</main>
+
+<style>
+@media print{
+ :root,:root[data-theme=dark]{--bg:#fff;--ink:#0f201b;--mut:#56675f;--g:#004D43;--onG:#fff;--g2:#e3f1ec;--p:#D6336C;--line:#d6e0db;--soft:#fff;--ok:#137a46;--ko:#b3261e;--gridc:#1d7a63;color-scheme:light}
+ header,nav,.noprint,.gate,main>section:not(#s8){display:none!important}
+ #s8{display:block!important}
+ body{font-size:12px}
+ main{padding:0;max-width:none}
+ .card{background:none;border:1px solid #ccc;break-inside:avoid}
+ h2{font-size:20px}
+ @page{size:A4;margin:14mm}
+}
+.rep table td,.rep table th{font-size:15px}
+.rep .grid2{display:grid;grid-template-columns:1fr 2fr;gap:14px;align-items:start}
+</style>
+
+<script>
+{
+const TEACHER = 'molla', DEMOCODE = 'prova';
+const KEY = 'springs-lab-1A-2026-12-14';
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const N = v => { if (v == null) return NaN; const s = String(v).trim().replace(',', '.'); return s === '' ? NaN : Number(s); };
+const near = (v, t, tol) => isFinite(v) && isFinite(t) && Math.abs(v - t) <= tol;
+const f = (x, d = 1) => isFinite(x) ? (+x).toFixed(d) : '–';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const el = (tag, a = {}, p) => { const e = document.createElementNS(NS, tag); let st = a.style || ''; for (const k in a) { if (k === 'style') continue; const v = String(a[k]); if ((k === 'fill' || k === 'stroke') && v.startsWith('var(')) st += `${k}:${v};`; else e.setAttribute(k, v); } if (st) e.setAttribute('style', st); if (p) p.append(e); return e; };
+const txt = (p, x, y, s, a = {}) => { const t = el('text', { x, y, 'font-size': 15, fill: 'var(--ink)', ...a }, p); t.textContent = s; return t; };
+const svgPt = (svg, e) => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); };
+const mk = (ok, tip) => ok == null ? '' : ok ? '<span class="ok">✓</span>' : `<span class="ko">✗ ${tip}</span>`;
+
+const STEPS = ['Team', 'Your spring', 'Load it', 'Forces', 'Graph', 'Gradient', 'Mystery', 'Check', 'Report'];
+const ROWS = 7;
+const blank = () => ({
+  v: 1, step: 0, max: 0, tries: {}, unlocked: {},
+  grp: '', names: ['', '', '', ''],
+  cal: { m: '100', r0: '', r1: '' },
+  rows: Array.from({ length: ROWS }, () => ({ m: '', r: '', x: '', kept: false, kg: '', W: '' })),
+  chal: { m: '', p: '', r: '', locked: false, done: false, pts: 0 },
+  fd: { up: 1, down: 1, W: '', L: '', ok: false },
+  plot: [], line: null, lineOk: false,
+  gp: null, g: { W: '', X: '', G: '', K: '', U: '' }, gOk: false,
+  my: { r: '', x: '', w: '', kg: '', g: '', b: '', pts: 0, done: false },
+  q: {}, pred: null, err: '', imp: '', beh: null, open: null, plotWrong: 0
+});
+let S;
+try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch { S = blank(); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+
+/* ---------- derived data ---------- */
+const r0 = () => N(S.cal.r0);
+const calX = () => N(S.cal.r1) - r0();
+const calOK = () => isFinite(r0()) && isFinite(N(S.cal.r1)) && N(S.cal.m) > 0 && calX() >= 0.2 && calX() <= 60;
+function rowState(i) {
+  const R = S.rows[i], m = N(R.m), r = N(R.r), x = N(R.x);
+  if (!isFinite(m) && !isFinite(r) && !isFinite(x)) return { empty: true };
+  if (!(m > 0)) return { bad: 'write the mass in g' };
+  for (let j = 0; j < i; j++) { const mj = N(S.rows[j].m); if (isFinite(mj) && m <= mj) return { bad: 'each mass must be bigger than the one above' }; }
+  if (!isFinite(r)) return { bad: 'write the reading' };
+  if (r <= r0()) return { bad: 'the reading must be bigger than your zero reading' };
+  if (!isFinite(x)) return { bad: 'write the stretch' };
+  if (!near(x, r - r0(), 0.051)) return { bad: near(x, r, 0.06) ? 'that is the reading: subtract the zero reading' : 'stretch = reading − zero reading' };
+  for (let j = 0; j < i; j++) { const xj = N(S.rows[j].x); if (isFinite(xj) && x <= xj) return { bad: 'more mass, more stretch: read again' }; }
+  const pred = m / N(S.cal.m) * calX();
+  if (!near(x, pred, Math.max(0.5, 0.25 * pred)) && !R.kept) return { warn: `this does not fit your spring (about ${f(pred)} cm expected). Read again: eye level, same point of the spring, nothing touching.`, pred };
+  return { ok: true };
+}
+const goodRows = () => S.rows.map((R, i) => ({ i, m: N(R.m), r: N(R.r), x: N(R.x), st: rowState(i) })).filter(o => o.st.ok);
+const Wtrue = m => m / 1000 * 10;
+const lineSlope = () => S.line ? (S.line.b.w - S.line.a.w) / (S.line.b.x - S.line.a.x) : NaN;
+const kOf = () => N(S.g.K) > 0 ? N(S.g.K) : lineSlope();
+
+/* ---------- navigation and gates ---------- */
+function gate(s) {
+  if (S.unlocked[s]) return '';
+  if (s === 0) { const n = S.names.filter(x => x.trim().split(/\s+/).length >= 2).length; if (!(N(S.grp) > 0)) return 'Write your group number.'; if (n < 2) return 'Write name and surname of everyone in your group.'; return ''; }
+  if (s === 1) return calOK() ? '' : 'Your teacher checks this step with you: zero reading, mass, reading.';
+  if (s === 2) { if (goodRows().length < 5) return 'You need at least 5 loads with ✓.'; if (!S.chal.locked) return 'Lock your challenge prediction first.'; return ''; }
+  if (s === 3) { if (goodRows().some(o => !near(N(S.rows[o.i].W), Wtrue(o.m), Math.max(.006, .01 * Wtrue(o.m))))) return 'Complete the weight column: every row needs ✓.'; if (!S.fd.ok) return 'Check your force diagram.'; if (!(S.q.rest && S.q.rest.sel != null)) return 'Answer the question at the bottom.'; return ''; }
+  if (s === 4) { if (S.plot.length < goodRows().length) return 'Plot all your points.'; if (!S.lineOk) return 'Your line of best fit is not there yet.'; return ''; }
+  if (s === 5) return S.gOk ? '' : 'Finish the gradient: every box needs ✓.';
+  if (s === 6) return S.my.done ? '' : 'Find the mass and lock your answer.';
+  if (s === 7) { if (S.pred == null) return 'Choose what you voted this morning.'; if (QUIZ.some(q => !(S.q[q.id] && S.q[q.id].sel != null))) return 'Answer every question of the exit check.'; if (S.err.trim().length < 12 || S.imp.trim().length < 12) return 'Write a source of error and an improvement (a full sentence).'; return ''; }
+  return '';
+}
+function go(s) {
+  if (s === 8) S.locked = true;
+  S.step = s; save();
+  document.querySelectorAll('main>section').forEach(x => x.hidden = x.id !== 's' + s);
+  [...$('nav').children].forEach((b, j) => { b.setAttribute('aria-current', j === s); b.disabled = j > S.max; b.innerHTML = (j > S.max ? '🔒 ' : '') + (j === 0 || j === 8 ? '' : j + ' · ') + STEPS[j]; });
+  $('why').className = 'ko'; $('why').textContent = ''; $('tbox').hidden = !(tOpen || (S.tries[s] || 0) >= 2) || s === 8; $('tmsg').textContent = ''; $('demoBtn').hidden = !S.demo || s === 8;
+  $('back').disabled = s === 0; $('next').hidden = s === 8;
+  RENDER[s] && RENDER[s]();
+  points();
+  window.scrollTo({ top: 0 });
+}
+STEPS.forEach((t, j) => { const b = document.createElement('button'); b.onclick = () => j <= S.max && go(j); $('nav').append(b); });
+$('back').onclick = () => go(Math.max(0, S.step - 1));
+$('next').onclick = () => {
+  const w = gate(S.step);
+  $('why').className = 'ko';
+  if (w) { S.tries[S.step] = (S.tries[S.step] || 0) + 1; save(); $('why').textContent = w; if (S.tries[S.step] >= 2) $('tbox').hidden = false; return; }
+  S.max = Math.max(S.max, S.step + 1); go(S.step + 1);
+};
+let tOpen = false;
+$('tshow').onclick = () => { tOpen = !tOpen; $('tbox').hidden = !tOpen || S.step === 8; if (tOpen) $('tcode').focus(); };
+$('tgo').onclick = () => {
+  const c = $('tcode').value.trim().toLowerCase(); $('tcode').value = '';
+  if (c === TEACHER) { S.unlocked[S.step] = true; save(); $('tmsg').textContent = 'this step is unlocked: press Next'; return; }
+  if (c === DEMOCODE) { S.demo = true; save(); $('demoBtn').hidden = S.step === 8; $('tmsg').textContent = 'demo mode on: the pink button fills the step in front of you'; return; }
+  $('tmsg').textContent = 'wrong code';
+};
+const DEMO = [[50, 14.5, 2.2], [100, 16.9, 4.6], [150, 19.2, 6.9], [200, 21.4, 9.1], [250, 23.9, 11.6], [300, 26.1, 13.8]];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function typeIn(el, v) {
+  if (!el || el.disabled) return;
+  el.scrollIntoView({ block: 'center' }); el.focus(); el.value = '';
+  for (const ch of String(v)) { el.value += ch; el.dispatchEvent(new Event('input')); await sleep(40); }
+  el.blur(); await sleep(150);
+}
+async function press(el, wait = 350) { if (!el || el.disabled) return; el.scrollIntoView({ block: 'center' }); await sleep(200); el.click(); await sleep(wait); }
+const q$ = sel => document.querySelector(sel);
+async function demoRun(s) {
+  if (s === 0) {
+    await typeIn($('grp'), S.grp || '9');
+    const n = ['Demo Student One', 'Demo Student Two', 'Demo Student Three'];
+    for (let i = 0; i < 3; i++) await typeIn(q$(`[data-n="${i}"]`), n[i]);
+  }
+  if (s === 1) { await typeIn($('r0'), '12.3'); await typeIn($('calM'), '100'); await typeIn($('r1'), '16.9'); }
+  if (s === 2) {
+    for (let i = 0; i < DEMO.length; i++) {
+      await typeIn(q$(`[data-f="m"][data-i="${i}"]`), DEMO[i][0]);
+      await typeIn(q$(`[data-f="r"][data-i="${i}"]`), DEMO[i][1]);
+      await typeIn(q$(`[data-f="x"][data-i="${i}"]`), DEMO[i][2]);
+    }
+    if (!S.chal.locked) { await sleep(200); const k = kFit(), m = N($('cm').value); await typeIn($('cp'), (Wtrue(m) / k * 0.98).toFixed(1)); await press($('cLock')); }
+  }
+  if (s === 3) {
+    for (const o of goodRows()) { await typeIn(q$(`[data-k="${o.i}"]`), o.m / 1000); await typeIn(q$(`[data-w="${o.i}"]`), Wtrue(o.m)); }
+    const w = Wtrue(fdRow.m);
+    await typeIn($('fdW'), w); await typeIn($('fdL'), 2 * w);
+    $('fd').scrollIntoView({ block: 'center' });
+    for (const k of ['up', 'down']) { while (Math.abs(S.fd[k] - 2 * w) > .05) { S.fd[k] = Math.round((S.fd[k] + Math.sign(2 * w - S.fd[k]) * .2) * 10) / 10; if (Math.abs(S.fd[k] - 2 * w) < .2) S.fd[k] = 2 * w; drawFD($('fd'), true); await sleep(60); } }
+    save(); await press($('fdGo'), 700);
+    await press(q$('#restQ .card button'));
+  }
+  if (s === 4) {
+    $('gp').scrollIntoView({ block: 'center' });
+    let nx; while ((nx = nextToPlot())) { const c = scale(); S.plot.push({ i: nx.i, x: Math.round(nx.x / c.xmin) * c.xmin, w: Math.round(Wtrue(nx.m) / c.wmin) * c.wmin, tx: nx.x, tw: Wtrue(nx.m) }); save(); drawGP(); await sleep(450); }
+    const c = scale(), F = lsq(S.plot.map(p => ({ x: p.tx, w: p.tw }))), x1 = c.xm * .08, x2 = c.xm * .9, A = { ...S.line.a }, B = { ...S.line.b };
+    const T = { a: { x: x1, w: F.a + F.b * x1 }, b: { x: x2, w: F.a + F.b * x2 } };
+    for (let t = 1; t <= 20; t++) { const u = t / 20; S.line.a = { x: A.x + (T.a.x - A.x) * u, w: A.w + (T.a.w - A.w) * u }; S.line.b = { x: B.x + (T.b.x - B.x) * u, w: B.w + (T.b.w - B.w) * u }; drawGP(); await sleep(50); }
+    $('lineOut').scrollIntoView({ block: 'center' }); save();
+  }
+  if (s === 5) {
+    const c = scale(), L = S.line, m = (L.b.w - L.a.w) / (L.b.x - L.a.x), q = L.a.w - m * L.a.x;
+    const t1 = Math.round(c.xm * .1 / c.xmin) * c.xmin, t2 = Math.round(c.xm * .9 / c.xmin) * c.xmin, a1 = S.gp.t1, a2 = S.gp.t2;
+    $('gk').scrollIntoView({ block: 'center' });
+    for (let t = 1; t <= 16; t++) { const u = t / 16; S.gp.t1 = a1 + (t1 - a1) * u; S.gp.t2 = a2 + (t2 - a2) * u; if (t === 16) { S.gp.t1 = t1; S.gp.t2 = t2; } drawGK(); RENDER[5].chk(); await sleep(60); }
+    const W1 = +(m * t1 + q).toFixed(2), W2 = +(m * t2 + q).toFixed(2), dW = +(W2 - W1).toFixed(2), dX = +(t2 - t1).toFixed(2), G = +(dW / dX).toFixed(4);
+    await typeIn($('gW'), dW); await typeIn($('gX'), dX); await typeIn($('gG'), G); await typeIn($('gK'), +G.toFixed(3));
+    $('gU').value = 'N/cm'; $('gU').dispatchEvent(new Event('change')); await sleep(300);
+  }
+  if (s === 6) {
+    if (S.my.done) return;
+    const x = +(S.my.R - r0()).toFixed(2), w = +(kOf() * x).toFixed(3), kg = +(w / 10).toFixed(4);
+    await typeIn($('mx'), x); await typeIn($('mw'), w); await typeIn($('mkg'), kg); await typeIn($('mg'), +(kg * 1000).toFixed(1));
+    await press($('mGo'));
+  }
+  if (s === 7) {
+    await press(q$(`#predQ button:nth-child(2)`), 500);
+    const cards = document.querySelectorAll('#quiz .card');
+    for (let i = 0; i < QUIZ.length; i++) await press(cards[i].querySelectorAll('button')[i === 3 ? 0 : QUIZ[i].c], 250);
+    await typeIn($('err'), 'The spring kept bouncing, so the reading was hard to take.');
+    await typeIn($('imp'), 'Wait until the spring stops, then read with the eye level with the pointer.');
+  }
+}
+let demoBusy = false;
+$('demoBtn').onclick = async () => {
+  if (demoBusy) return; demoBusy = true; $('demoBtn').disabled = true; $('next').disabled = true;
+  const s = S.step;
+  try { await demoRun(s); } finally { demoBusy = false; $('demoBtn').disabled = false; $('next').disabled = false; }
+  const w = gate(s);
+  $('why').className = w ? 'ko' : 'ok';
+  $('why').textContent = w ? 'Demo: ' + w : '✓ Step filled: look around, then press Next.';
+  $('gate').scrollIntoView({ block: 'end' });
+};
+let resetArmed = false;
+$('reset').onclick = () => {
+  if (!resetArmed) { resetArmed = true; $('reset').textContent = 'Click again to erase everything'; setTimeout(() => { resetArmed = false; $('reset').textContent = 'Start again'; }, 4000); return; }
+  S = blank(); save(); location.reload();
+};
+const plotPts = () => S.plot.length && !nextToPlot() ? (S.plotWrong === 0 ? 2 : S.plotWrong <= 2 ? 1 : 0) : 0;
+const fdPts = () => S.fd.first ? 1 : 0;
+const quizPts = () => SCORED().filter(q => S.q[q.id] && S.q[q.id].sel === q.c).length;
+function kFit() { const G = goodRows(); const sxw = G.reduce((a, o) => a + o.x * Wtrue(o.m), 0), sxx = G.reduce((a, o) => a + o.x * o.x, 0); return sxx > 0 ? sxw / sxx : NaN; }
+function chalEval() {
+  const C = S.chal, m = N(C.m), p = N(C.p), k = kFit(); if (!C.locked || !(k > 0)) return { pts: 0 };
+  const xe = Wtrue(m) / k, e = Math.abs(p - xe) / xe;
+  return { xe, e, pts: e <= .05 ? 3 : e <= .1 ? 2 : e <= .2 ? 1 : 0 };
+}
+function myEval() {
+  if (!S.my.done || !isFinite(S.my.M)) return { pts: 0 };
+  const g = N(S.my.g), d = Math.abs(g - S.my.M);
+  return { d, pts: d <= 5 ? 3 : d <= 15 ? 2 : d <= 40 ? 1 : 0 };
+}
+const totalPts = all => plotPts() + fdPts() + (all ? chalEval().pts + myEval().pts + quizPts() : 0);
+function points() { $('pts').textContent = S.step === 8 ? `${totalPts(true)} points` : `${totalPts(false)} points so far`; }
+const bind = (id, get, set, after) => { const e = $(id); e.value = get() ?? ''; e.oninput = () => { set(e.value); save(); after && after(); }; };
+const RENDER = {};
+
+/* ---------- 0 TEAM ---------- */
+RENDER[0] = () => {
+  bind('grp', () => S.grp, v => S.grp = v);
+  $('names').innerHTML = S.names.map((n, i) => `<label style="display:block;margin-top:8px">Student ${i + 1}${i === 3 ? ' (leave empty if you are 3)' : ''}<input data-n="${i}" value="${esc(n)}" placeholder="name surname"></label>`).join('');
+  $('names').querySelectorAll('input').forEach(e => e.oninput = () => { S.names[+e.dataset.n] = e.value; save(); roles(); });
+  roles();
+};
+function roles() {
+  const n = S.names.map((x, i) => x.trim() || `Student ${i + 1}`);
+  const R = [['Loader', 'hangs and removes the masses'], ['Reader', 'reads the ruler, eye level'], ['Recorder', 'types in this page'], ['Checker', 'checks zero, steps and time']];
+  $('roles').innerHTML = R.map((r, i) => `<div style="margin-top:6px"><b>${r[0]}</b>: ${esc(n[i])} · <span>${r[1]}</span></div>`).join('');
+}
+
+/* ---------- 1 CALIBRATE ---------- */
+RENDER[1] = () => {
+  const out = () => {
+    const x = calX();
+    $('calOut').innerHTML = !isFinite(x) ? '' : calOK()
+      ? `<p class="ok">✓ With ${esc(S.cal.m)} g your spring stretches ${f(x, 2)} cm. Your spring is ready.</p>`
+      : `<p class="ko">✗ ${x <= 0 ? 'The spring gets longer with a mass: the second reading must be bigger. Same point of the spring?' : 'Check the numbers with your teacher.'}</p>`;
+  };
+  bind('r0', () => S.cal.r0, v => S.cal.r0 = v, out);
+  bind('calM', () => S.cal.m, v => S.cal.m = v, out);
+  bind('r1', () => S.cal.r1, v => S.cal.r1 = v, out);
+  out();
+};
+
+/* ---------- 2 MEASURE ---------- */
+RENDER[2] = () => {
+  $('zl').textContent = f(r0()) + ' cm';
+  const t = $('mtab');
+  t.innerHTML = '<tr><th>#</th><th>mass / g</th><th>reading / cm</th><th>stretch / cm</th><th style="width:42%"></th></tr>' +
+    S.rows.map((R, i) => `<tr><td>${i + 1}</td><td><input class="sm" inputmode="decimal" data-f="m" data-i="${i}" value="${esc(R.m)}"></td><td><input class="sm" inputmode="decimal" data-f="r" data-i="${i}" value="${esc(R.r)}"></td><td><input class="sm" inputmode="decimal" data-f="x" data-i="${i}" value="${esc(R.x)}"></td><td id="rk${i}"></td></tr>`).join('');
+  t.querySelectorAll('input').forEach(e => e.oninput = () => { const R = S.rows[+e.dataset.i]; R[e.dataset.f] = e.value; R.kept = false; S.plot = S.plot.filter(p => p.i !== +e.dataset.i); S.lineOk = false; save(); marks(); });
+  marks();
+  chalDefault();
+  bind('cm', () => S.chal.m, v => { S.chal.m = v; S.chal.userSet = true; });
+  bind('cp', () => S.chal.p, v => S.chal.p = v);
+  chalUI();
+};
+function chalDefault() {
+  if (S.chal.locked || S.chal.userSet) return;
+  const ms = goodRows().map(o => o.m); if (ms.length < 2) return;
+  const step = ms.at(-1) - ms.at(-2); S.chal.m = String(ms.at(-1) + 2 * step);
+  if ($('cm') && document.activeElement !== $('cm')) $('cm').value = S.chal.m;
+}
+function marks() {
+  chalDefault();
+  S.rows.forEach((R, i) => {
+    const s = rowState(i), c = $('rk' + i);
+    if (s.empty) c.innerHTML = '';
+    else if (s.ok) c.innerHTML = '<span class="ok">✓</span>';
+    else if (s.warn) { c.innerHTML = `<span class="warn">⚠ ${s.warn}</span> <button class="sec" style="min-height:32px;font-size:14px" data-keep="${i}">We read it again: keep</button>`; c.querySelector('button').onclick = () => { S.rows[i].kept = true; save(); marks(); }; }
+    else c.innerHTML = `<span class="ko">✗ ${s.bad}</span>`;
+  });
+}
+function chalUI() {
+  const C = S.chal;
+  $('cm').disabled = $('cp').disabled = $('cLock').disabled = !!C.locked;
+  if (C.locked) $('cOut').innerHTML = `<p class="ok">Prediction locked: ${esc(C.p)} cm for ${esc(C.m)} g. You find out in the report.</p>`;
+}
+$('cLock').onclick = () => {
+  const m = N(S.chal.m), p = N(S.chal.p);
+  if (!(m > 0) || !(p > 0)) { $('cOut').innerHTML = '<p class="ko">Write the mass and your predicted stretch.</p>'; return; }
+  if (S.rows.some(R => N(R.m) === m)) { $('cOut').innerHTML = '<p class="ko">You already hung this mass: pick one you have not hung.</p>'; return; }
+  S.chal.locked = true; save(); chalUI();
+};
+
+/* ---------- 3 FORCES ---------- */
+let fdRow = null;
+RENDER[3] = () => {
+  const G = goodRows();
+  $('wtab').innerHTML = '<tr><th>mass / g</th><th>mass / kg</th><th>weight W / N</th><th></th></tr>' +
+    G.map(o => `<tr><td>${f(o.m, 0)}</td><td><input class="sm" inputmode="decimal" data-k="${o.i}" value="${esc(S.rows[o.i].kg)}"></td><td><input class="sm" inputmode="decimal" data-w="${o.i}" value="${esc(S.rows[o.i].W)}"></td><td id="wk${o.i}"></td></tr>`).join('');
+  const wm = () => G.forEach(o => {
+    const kg = N(S.rows[o.i].kg), W = N(S.rows[o.i].W), want = Wtrue(o.m); let h = '';
+    if (isFinite(kg) && !near(kg, o.m / 1000, 1e-4)) h = mk(false, 'kg = g ÷ 1000');
+    else if (isFinite(W)) h = near(W, want, Math.max(.006, .01 * want)) ? mk(true) : mk(false, W > want * 5 ? 'is your mass in kg?' : near(W, o.m / 1000, .001) ? 'now multiply by g = 10 N/kg' : 'W = mass in kg × 10');
+    else if (isFinite(kg)) h = '<span class="ok">✓ kg</span>';
+    $('wk' + o.i).innerHTML = h;
+  });
+  $('wtab').querySelectorAll('input').forEach(e => e.oninput = () => { const R = S.rows[+(e.dataset.k ?? e.dataset.w)]; if (e.dataset.k) R.kg = e.value; else R.W = e.value; save(); wm(); });
+  wm();
+  fdRow = G.slice().sort((a, b) => Math.abs(Wtrue(a.m) - 2) - Math.abs(Wtrue(b.m) - 2)).find(o => Wtrue(o.m) <= 3.5) || G[0];
+  $('fdM').textContent = fdRow ? f(fdRow.m, 0) + ' g' : '–';
+  const chk = () => {
+    const w = fdRow ? Wtrue(fdRow.m) : NaN, W = N(S.fd.W), L = N(S.fd.L);
+    $('fdWk').innerHTML = isFinite(W) ? mk(near(W, w, .011), 'look at your weight column') : '';
+    $('fdLk').innerHTML = isFinite(L) ? mk(near(L, 2 * w, .051), near(L, w / 2, .03) ? 'multiply by 2, do not divide' : 'each newton is 2 cm') : '';
+  };
+  bind('fdW', () => S.fd.W, v => S.fd.W = v, chk);
+  bind('fdL', () => S.fd.L, v => S.fd.L = v, chk);
+  chk(); drawFD($('fd'), true);
+  $('restQ').innerHTML = '';
+  choice($('restQ'), REST);
+};
+function drawFD(s, live) {
+  s.innerHTML = ''; const cx = 130, cy = 160, P = 20;
+  for (let x = 0; x <= 260; x += 10) el('line', { x1: x, y1: 0, x2: x, y2: 320, stroke: 'var(--ink)', 'stroke-opacity': x % 20 ? .07 : .16 }, s);
+  for (let y = 0; y <= 320; y += 10) el('line', { x1: 0, y1: y, x2: 260, y2: y, stroke: 'var(--ink)', 'stroke-opacity': y % 20 ? .07 : .16 }, s);
+  el('rect', { x: cx - 16, y: cy - 12, width: 32, height: 24, rx: 4, fill: 'var(--g)' }, s);
+  const arrow = (len, dir, col, key, lab) => {
+    const yt = cy + dir * len * P, y0 = cy + dir * 12;
+    el('line', { x1: cx, y1: y0, x2: cx, y2: yt - dir * 8, stroke: col, 'stroke-width': 4 }, s);
+    el('path', { d: `M${cx - 8} ${yt - dir * 10} L${cx} ${yt} L${cx + 8} ${yt - dir * 10} Z`, fill: col }, s);
+    txt(s, cx + 20, yt + (dir > 0 ? -4 : 14), lab, { fill: col, 'font-weight': 700 });
+    if (live) { const h = el('circle', { cx, cy: yt, r: 15, fill: col, 'fill-opacity': .15, stroke: col, style: 'cursor:grab' }, s); h.addEventListener('pointerdown', e => { drag = key; s.setPointerCapture(e.pointerId); }); }
+  };
+  arrow(S.fd.up, -1, 'var(--g)', 'up', 'spring force'); arrow(S.fd.down, 1, 'var(--p)', 'down', 'weight');
+  if (live) $('fdLab').innerHTML = `Arrow up: <b>${f(S.fd.up)} cm</b> · arrow down: <b>${f(S.fd.down)} cm</b>`;
+}
+let drag = null;
+$('fd').addEventListener('pointermove', e => { if (!drag) return; const p = svgPt($('fd'), e); S.fd[drag] = Math.max(.5, Math.min(7.2, Math.round(Math.abs(p.y - 160) / 20 * 10) / 10)); S.fd.ok = false; drawFD($('fd'), true); });
+$('fd').addEventListener('pointerup', () => { drag = null; save(); });
+$('fdGo').onclick = () => {
+  const L = fdRow ? 2 * Wtrue(fdRow.m) : NaN, ok = near(S.fd.up, L, .15) && near(S.fd.down, L, .15);
+  S.fd.ok = ok; if (!('tried' in S.fd)) { S.fd.tried = true; S.fd.first = ok; } save(); points();
+  $('fdMsg').className = ok ? 'ok' : 'ko';
+  $('fdMsg').textContent = ok ? `✓ Two arrows of ${f(L)} cm: equal and opposite. The resultant is zero.` : Math.abs(S.fd.up - S.fd.down) > .15 ? '✗ The load is at rest: what must be true about the two arrows?' : '✗ Equal, good. Now the length: use boxes 1 and 2.';
+};
+
+/* ---------- choice questions ---------- */
+function choice(host, Q) {
+  const box = document.createElement('div'); box.className = 'card';
+  box.innerHTML = `<b>${Q.q}</b>`;
+  const row = document.createElement('div'); row.className = 'row'; row.style.marginTop = '10px';
+  const paint = () => [...row.children].forEach((b, j) => b.classList.toggle('on', !!S.q[Q.id] && S.q[Q.id].sel === j));
+  Q.o.forEach((o, j) => {
+    const b = document.createElement('button'); b.className = 'sec'; b.textContent = o; b.disabled = !!S.locked;
+    b.onclick = () => { if (S.locked) return; S.q[Q.id] = { sel: j }; save(); paint(); };
+    row.append(b);
+  });
+  box.append(row); host.append(box); paint();
+}
+
+/* ---------- 4 GRAPH ---------- */
+const AX = { x0: 60, x1: 580, y0: 20, y1: 380 };
+const XS = [[2, .5], [3, .5], [4, .5], [5, 1], [6, 1], [8, 1], [10, 1], [12, 2], [16, 2], [20, 2], [25, 5], [30, 5], [40, 5], [50, 10], [60, 10]];
+const WS = [[.5, .1], [1, .2], [1.5, .25], [2, .5], [3, .5], [4, .5], [5, 1], [6, 1], [8, 1], [10, 2], [15, 5], [20, 5]];
+function scale() {
+  const G = goodRows(), mx = Math.max(...G.map(o => o.x), 1), mw = Math.max(...G.map(o => Wtrue(o.m)), .2);
+  const [xm, xM] = XS.find(a => a[0] >= mx * 1.05) || XS.at(-1), [wm, wM] = WS.find(a => a[0] >= mw * 1.05) || WS.at(-1);
+  const xmin = (AX.x1 - AX.x0) / (xm / xM * 10) >= 4 ? xM / 10 : xM / 5, wmin = (AX.y1 - AX.y0) / (wm / wM * 10) >= 4 ? wM / 10 : wM / 5;
+  return { xm, xM, wm, wM, xmin, wmin, X: x => AX.x0 + x / xm * (AX.x1 - AX.x0), Y: w => AX.y1 - w / wm * (AX.y1 - AX.y0), IX: px => (px - AX.x0) / (AX.x1 - AX.x0) * xm, IY: py => (AX.y1 - py) / (AX.y1 - AX.y0) * wm };
+}
+function grid(s, c) {
+  s.innerHTML = '';
+  for (let x = 0; x <= c.xm + 1e-9; x += c.xmin) { const maj = Math.abs(x / c.xM - Math.round(x / c.xM)) < 1e-6; el('line', { x1: c.X(x), y1: AX.y0, x2: c.X(x), y2: AX.y1, stroke: 'var(--gridc)', 'stroke-opacity': maj ? .45 : .14 }, s); if (maj) txt(s, c.X(x), AX.y1 + 18, +x.toFixed(2), { 'text-anchor': 'middle' }); }
+  for (let w = 0; w <= c.wm + 1e-9; w += c.wmin) { const maj = Math.abs(w / c.wM - Math.round(w / c.wM)) < 1e-6; el('line', { x1: AX.x0, y1: c.Y(w), x2: AX.x1, y2: c.Y(w), stroke: 'var(--gridc)', 'stroke-opacity': maj ? .45 : .14 }, s); if (maj) txt(s, AX.x0 - 8, c.Y(w) + 4, +w.toFixed(2), { 'text-anchor': 'end' }); }
+  el('line', { x1: AX.x0, y1: AX.y1, x2: AX.x1 + 6, y2: AX.y1, stroke: 'var(--ink)', 'stroke-width': 2 }, s);
+  el('line', { x1: AX.x0, y1: AX.y1, x2: AX.x0, y2: AX.y0 - 6, stroke: 'var(--ink)', 'stroke-width': 2 }, s);
+  txt(s, (AX.x0 + AX.x1) / 2, 428, 'stretch / cm', { 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700 });
+  txt(s, 16, 200, 'weight W / N', { 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, transform: 'rotate(-90 16 200)' });
+}
+const cross = (s, c, x, w, col) => { const X = c.X(x), Y = c.Y(w); el('path', { d: `M${X - 6} ${Y - 6}L${X + 6} ${Y + 6}M${X - 6} ${Y + 6}L${X + 6} ${Y - 6}`, stroke: col, 'stroke-width': 2.5 }, s); };
+function lsq(P) { const n = P.length, sx = P.reduce((a, p) => a + p.x, 0), sw = P.reduce((a, p) => a + p.w, 0), sxx = P.reduce((a, p) => a + p.x * p.x, 0), sxw = P.reduce((a, p) => a + p.x * p.w, 0); const b = (n * sxw - sx * sw) / (n * sxx - sx * sx); return { b, a: (sw - b * sx) / n }; }
+let wrong = null, ldrag = null;
+RENDER[4] = () => {
+  const c = scale();
+  if (!S.line || S.line.wm !== c.wm || S.line.xm !== c.xm) S.line = { a: { x: c.xm * .1, w: c.wm * .55 }, b: { x: c.xm * .85, w: c.wm * .4 }, xm: c.xm, wm: c.wm };
+  drawGP();
+};
+function nextToPlot() { const done = new Set(S.plot.map(p => p.i)); return goodRows().find(o => !done.has(o.i)); }
+function drawGP() {
+  const s = $('gp'), c = scale(); grid(s, c);
+  S.plot.forEach(p => cross(s, c, p.x, p.w, 'var(--ink)'));
+  if (wrong) cross(s, c, wrong.x, wrong.w, 'var(--ko)');
+  const nx = nextToPlot();
+  if (nx) {
+    $('plotPrompt').innerHTML = `Click on the grid to plot load ${nx.i + 1}: <b>stretch ${f(nx.x, 2)} cm</b> (along the bottom), <b>W ${f(Wtrue(nx.m), 2)} N</b> (up the side).${wrong ? ` <span class="ko">✗ ${wrong.tip}</span>` : ''}`;
+    $('lineOut').innerHTML = '<span class="mut">Plot all your points first.</span>';
+    return;
+  }
+  $('plotPrompt').innerHTML = '<span class="ok">✓ All your points are on the graph.</span>';
+  const L = S.line, m = (L.b.w - L.a.w) / (L.b.x - L.a.x), q = L.a.w - m * L.a.x;
+  let xa = Math.max(0, q < 0 ? -q / m : 0), xb = Math.min(c.xm, (c.wm - q) / m);
+  if (!(m > 0)) { xa = Math.min(L.a.x, L.b.x); xb = Math.max(L.a.x, L.b.x); }
+  el('line', { x1: c.X(xa), y1: c.Y(m * xa + q), x2: c.X(xb), y2: c.Y(m * xb + q), stroke: 'var(--g)', 'stroke-width': 3 }, s);
+  for (const k of ['a', 'b']) { const h = el('circle', { cx: c.X(L[k].x), cy: c.Y(L[k].w), r: 12, fill: 'var(--p)', 'fill-opacity': .25, stroke: 'var(--p)', 'stroke-width': 2, style: 'cursor:grab' }, s); h.addEventListener('pointerdown', e => { ldrag = k; s.setPointerCapture(e.pointerId); }); }
+  const P = S.plot.map(p => ({ x: p.tx, w: p.tw })), F = lsq(P);
+  let up = 0, dn = 0; P.forEach(p => { const d = p.w - (m * p.x + q); if (d > c.wmin / 2) up++; else if (d < -c.wmin / 2) dn++; });
+  const okSlope = Math.abs(m - F.b) <= .08 * F.b, okQ = Math.abs(q - F.a) <= .06 * c.wm;
+  S.lineOk = okSlope && okQ; save();
+  $('lineOut').innerHTML = `Crosses above the line: <b>${up}</b> · below: <b>${dn}</b> · on it: <b>${P.length - up - dn}</b><br>` +
+    (S.lineOk ? '<span class="ok">✓ Good line of best fit. Press Next.</span>' : `<span class="ko">✗ Not yet: ${!okSlope ? (m > F.b ? 'the line is too steep' : 'the line is not steep enough') : 'move the whole line ' + (q > F.a ? 'down' : 'up')}.</span>`);
+}
+$('gp').addEventListener('pointermove', e => {
+  const c = scale(), p = svgPt($('gp'), e);
+  if (ldrag) { const x = Math.max(0, Math.min(c.xm, c.IX(p.x))), w = Math.max(0, Math.min(c.wm, c.IY(p.y))); const o = ldrag === 'a' ? S.line.b : S.line.a; if (Math.abs(x - o.x) > c.xm * .05) { S.line[ldrag] = { x, w }; drawGP(); } return; }
+  const x = c.IX(p.x), w = c.IY(p.y);
+  $('hover').textContent = x >= 0 && x <= c.xm && w >= 0 && w <= c.wm ? `stretch ${f(Math.round(x / c.xmin) * c.xmin, 2)} cm · W ${f(Math.round(w / c.wmin) * c.wmin, 2)} N` : 'move over the grid';
+});
+$('gp').addEventListener('pointerup', () => { ldrag = null; save(); });
+$('gp').addEventListener('click', e => {
+  const nx = nextToPlot(); if (!nx || ldrag) return;
+  const c = scale(), p = svgPt($('gp'), e), x = Math.round(c.IX(p.x) / c.xmin) * c.xmin, w = Math.round(c.IY(p.y) / c.wmin) * c.wmin;
+  if (x < 0 || w < 0 || x > c.xm || w > c.wm) return;
+  const tx = nx.x, tw = Wtrue(nx.m), okx = Math.abs(x - tx) <= c.xmin * 1.01, okw = Math.abs(w - tw) <= c.wmin * 1.01;
+  if (okx && okw) { S.plot.push({ i: nx.i, x, w, tx, tw }); wrong = null; save(); }
+  else S.plotWrong = (S.plotWrong || 0) + 1, save(), wrong = { x, w, tip: !okx && !okw ? 'both values are off: stretch along the bottom, weight up the side' : !okx ? 'the stretch is off: count the small squares along the bottom' : 'the weight is off: count the small squares up the side' };
+  drawGP(); points();
+});
+
+/* ---------- 5 GRADIENT ---------- */
+function demo() {
+  const s = $('demo'), n = +$('demoR').value; s.innerHTML = '';
+  for (let i = 0; i <= 20; i++) el('line', { x1: 20 + i * 19, y1: 10, x2: 20 + i * 19, y2: 190, stroke: 'var(--gridc)', 'stroke-opacity': .15 }, s);
+  for (let i = 0; i <= 9; i++) el('line', { x1: 20, y1: 10 + i * 20, x2: 400, y2: 10 + i * 20, stroke: 'var(--gridc)', 'stroke-opacity': .15 }, s);
+  const X = x => 20 + x * 19, Y = y => 190 - y * 20;
+  el('line', { x1: X(0), y1: Y(0), x2: X(20), y2: Y(8), stroke: 'var(--g)', 'stroke-width': 3 }, s);
+  const x1 = 3, x2 = 3 + n * 2, y1 = x1 * .4, y2 = x2 * .4;
+  el('path', { d: `M${X(x1)} ${Y(y1)}H${X(x2)}V${Y(y2)}`, fill: 'none', stroke: 'var(--p)', 'stroke-width': 2, 'stroke-dasharray': '5 4' }, s);
+  txt(s, (X(x1) + X(x2)) / 2, Y(y1) + 16, `run = ${x2 - x1}`, { 'text-anchor': 'middle', fill: 'var(--p)', 'font-weight': 700 });
+  txt(s, X(x2) + 6, (Y(y1) + Y(y2)) / 2, `rise = ${f(y2 - y1, 1)}`, { fill: 'var(--p)', 'font-weight': 700 });
+  $('demoOut').innerHTML = `gradient = rise ÷ run = ${f(y2 - y1, 1)} ÷ ${x2 - x1} = <b>${f((y2 - y1) / (x2 - x1), 2)}</b>`;
+}
+$('demoR').oninput = demo;
+let pdrag = null;
+RENDER[5] = () => {
+  demo();
+  const c = scale(); if (!S.gp || S.gp.xm !== c.xm) S.gp = { t1: c.xm * .4, t2: c.xm * .55, xm: c.xm };
+  drawGK();
+  const chk = () => {
+    const L = S.line, m = (L.b.w - L.a.w) / (L.b.x - L.a.x), q = L.a.w - m * L.a.x, c2 = scale();
+    const x1 = Math.min(S.gp.t1, S.gp.t2), x2 = Math.max(S.gp.t1, S.gp.t2), W1 = +(m * x1 + q).toFixed(2), W2 = +(m * x2 + q).toFixed(2);
+    const dW = W2 - W1, dX = +(x2 - x1).toFixed(2), G = dW / dX;
+    const big = dX >= c2.xm * .5;
+    $('coords').innerHTML = `P₁ (x₁ = <b>${f(x1, 2)}</b> cm, W₁ = <b>${f(W1, 2)}</b> N)<br>P₂ (x₂ = <b>${f(x2, 2)}</b> cm, W₂ = <b>${f(W2, 2)}</b> N)` + (big ? '' : '<br><span class="ko">Make the triangle bigger: drag the points apart.</span>');
+    const a = N(S.g.W), b = N(S.g.X), g = N(S.g.G), k = N(S.g.K);
+    $('gWk').innerHTML = isFinite(a) ? mk(near(a, dW, .011), near(a, -dW, .011) ? 'W₂ − W₁, not the other way' : 'subtract W₁ from W₂') : '';
+    $('gXk').innerHTML = isFinite(b) ? mk(near(b, dX, .011), 'subtract x₁ from x₂') : '';
+    $('gGk').innerHTML = isFinite(g) ? mk(isFinite(a) && isFinite(b) && b > 0 && near(g, a / b, Math.max(.002, .02 * a / b)), near(g, b / a, .02 * b / a) ? 'ΔW on top, Δx below' : 'divide ΔW by Δx') : '';
+    $('gKk').innerHTML = isFinite(k) || S.g.U ? mk(isFinite(g) && near(k, g, Math.max(.002, .02 * g)) && S.g.U === 'N/cm', S.g.U && S.g.U !== 'N/cm' ? 'k is newtons for each centimetre' : 'k is your gradient, with its unit') : '';
+    S.gOk = big && [...document.querySelectorAll('#s5 .steps .ok')].length >= 4;
+    $('gOut').innerHTML = S.gOk ? `<p class="ok" style="font-size:18px">«Our spring gives ${f(k, 2)} N for every cm.» k = ${f(k, 2)} N/cm</p>` : '';
+    save();
+  };
+  RENDER[5].chk = chk;
+  ['W', 'X', 'G', 'K'].forEach(k => bind('g' + k, () => S.g[k], v => S.g[k] = v, chk));
+  $('gU').value = S.g.U; $('gU').onchange = () => { S.g.U = $('gU').value; chk(); };
+  chk();
+};
+function drawGK(target, still) {
+  const s = target || $('gk'), c = scale(); grid(s, c);
+  S.plot.forEach(p => cross(s, c, p.x, p.w, 'var(--ink)'));
+  const L = S.line, m = (L.b.w - L.a.w) / (L.b.x - L.a.x), q = L.a.w - m * L.a.x;
+  const xa = Math.max(0, q < 0 ? -q / m : 0), xb = Math.min(c.xm, (c.wm - q) / m);
+  el('line', { x1: c.X(xa), y1: c.Y(m * xa + q), x2: c.X(xb), y2: c.Y(m * xb + q), stroke: 'var(--g)', 'stroke-width': 3 }, s);
+  if (!S.gp) return;
+  const x1 = Math.min(S.gp.t1, S.gp.t2), x2 = Math.max(S.gp.t1, S.gp.t2);
+  el('path', { d: `M${c.X(x1)} ${c.Y(m * x1 + q)}H${c.X(x2)}V${c.Y(m * x2 + q)}`, fill: 'none', stroke: 'var(--p)', 'stroke-width': 2, 'stroke-dasharray': '6 4' }, s);
+  [['t1', 'P₁'], ['t2', 'P₂']].forEach(([k, lab]) => {
+    const x = S.gp[k], w = m * x + q;
+    const h = el('circle', { cx: c.X(x), cy: c.Y(w), r: still ? 5 : 11, fill: 'var(--p)', 'fill-opacity': still ? 1 : .3, stroke: 'var(--p)', 'stroke-width': 2, style: 'cursor:grab' }, s);
+    txt(s, c.X(x) + 10, c.Y(w) - 12, lab, { fill: 'var(--p)', 'font-weight': 700 });
+    if (!still) h.addEventListener('pointerdown', e => { pdrag = k; s.setPointerCapture(e.pointerId); });
+  });
+}
+$('gk').addEventListener('pointermove', e => {
+  if (!pdrag) return; const c = scale(), p = svgPt($('gk'), e);
+  S.gp[pdrag] = Math.max(0, Math.min(c.xm, Math.round(c.IX(p.x) / c.xmin) * c.xmin)); drawGK(); RENDER[5].chk && RENDER[5].chk();
+});
+$('gk').addEventListener('pointerup', () => { pdrag = null; save(); });
+
+/* ---------- 6 MYSTERY ---------- */
+const MYST = [.75, .55, .85, .45, .9, .65, .8];
+RENDER[6] = () => {
+  const k = kOf();
+  if (!S.my.done && (!isFinite(S.my.R) || S.my.k !== k)) {
+    const mMax = Math.max(...goodRows().map(o => o.m), 100);
+    const M0 = Math.max(10, Math.round(mMax * MYST[(Math.round(N(S.grp)) || 0) % MYST.length] / 5) * 5);
+    S.my.k = k; S.my.R = Math.round((r0() + Wtrue(M0) / k) * 10) / 10;
+    S.my.M = k * (S.my.R - r0()) / 10 * 1000; save();
+  }
+  $('myR').textContent = f(S.my.R, 1) + ' cm'; $('myZ').textContent = f(r0(), 1) + ' cm'; $('myK').textContent = f(k, 2) + ' N/cm';
+  ['x', 'w', 'kg', 'g'].forEach(q => { bind('m' + q, () => S.my[q], v => S.my[q] = v); $('m' + q).disabled = !!S.my.done; });
+  $('mGo').disabled = !!S.my.done;
+  $('mOut').innerHTML = S.my.done ? `<p class="ok">Answer locked: ${esc(S.my.g)} g. You find out in the report.</p>` : '';
+};
+$('mGo').onclick = () => {
+  if (!(N(S.my.g) > 0) || !(N(S.my.w) > 0) || !(N(S.my.x) > 0)) { $('mOut').innerHTML = '<p class="ko">Fill in every box first.</p>'; return; }
+  S.my.done = true; save(); RENDER[6]();
+};
+
+/* ---------- 7 WRAP-UP ---------- */
+const REST = { id: 'rest', q: 'The load hangs at rest. The resultant force on it is…', o: ['zero', 'equal to its weight', 'the spring force + the weight', 'impossible to know'], c: 0, fb: { 0: 'At rest the up force and the down force are equal and opposite: they cancel.', 1: 'Then it would fall.', 2: 'They point in opposite directions: they cancel, they do not add up.', 3: 'At rest you know it: the forces balance.' } };
+const SCORED = () => [REST, ...QUIZ];
+const PRED = ['the same', 'twice as much', 'four times as much', 'a bit more'];
+const QUIZ = [
+  { id: 'q1', q: 'The weight of a 300 g mass is…', o: ['300 N', '3000 N', '0.3 N', '3 N'], c: 3, fb: { 0: 'Is the mass in kg? 300 g = 0.3 kg.', 1: 'Is the mass in kg? 300 g = 0.3 kg.', 2: '0.3 is the mass in kg: multiply by g = 10 N/kg.', 3: '0.3 kg × 10 N/kg = 3 N.' } },
+  { id: 'q2', q: 'You take that mass to the Moon (g ≈ 1.6 N/kg). Its mass and its weight…', o: ['both get smaller', 'mass the same, weight smaller', 'mass smaller, weight the same', 'both stay the same'], c: 1, fb: { 0: 'Mass is the amount of matter: travelling does not change it.', 1: 'Same 0.3 kg, but the Moon pulls less: about 0.5 N.', 2: 'The other way round.', 3: 'The Moon pulls less than the Earth.' } },
+  { id: 'q3', q: 'A mass hangs at rest. The spring pulls it up with 2 N. Its weight is…', o: ['0 N, it is not moving', '2 N', '4 N', 'impossible to know'], c: 1, fb: { 0: 'At rest the forces balance: it does not mean there are none.', 1: 'Up = down: spring force = weight = 2 N.', 2: 'Then it would move down.', 3: 'At rest you know it: the forces are equal.' } },
+  { id: 'q4', q: 'Zero reading 10.0 cm, reading with a load 20.2 cm. The stretch is…', o: ['20.2 cm', '10.2 cm', '30.2 cm', '2.02 cm'], c: 1, fb: { 0: 'That is the reading: subtract the zero reading.', 1: 'stretch = reading − zero reading.' } },
+  { id: 'q5', q: 'A spring stretches 4 cm with 1 N. With 3 N it stretches…', o: ['4 cm', '7 cm', '12 cm', '4/3 cm'], c: 2, fb: { 1: 'You added. In a direct proportion you multiply.', 2: 'Three times the force, three times the stretch.' } },
+  { id: 'q6', q: 'Which one is the line of best fit?', o: ['a line that joins every point', 'a straight line with points balanced on both sides', 'a line from the first point to the last', 'a line through the highest point'], c: 1, fb: { 0: 'Joining the dots copies the errors too.', 1: 'One straight line, as close as possible to all the points.' } },
+  { id: 'q7', q: 'On your line ΔW = 3 N and Δx = 15 cm. k is…', o: ['5 N/cm', '0.2 N/cm', '45 N/cm', '0.2 cm/N'], c: 1, fb: { 0: 'That is Δx ÷ ΔW: the other way round.', 1: '3 ÷ 15 = 0.2 newtons for each centimetre.', 3: 'The number is right, the unit is not: N on top.' } },
+  { id: 'q8', q: 'Which one is a vector?', o: ['mass', 'time', 'force', 'temperature'], c: 2, fb: { 2: 'A force has a size and a direction: we draw it as an arrow.' } }
+];
+RENDER[7] = () => {
+  $('predQ').innerHTML = '';
+  const box = document.createElement('div'); box.className = 'row';
+  PRED.forEach((p, j) => { const b = document.createElement('button'); b.className = 'sec' + (S.pred === j ? ' on' : ''); b.textContent = p; b.onclick = () => { S.pred = j; save(); RENDER[7](); }; box.append(b); });
+  $('predQ').append(box);
+  if (S.pred != null) {
+    const G = goodRows(); let pair = null;
+    for (const a of G) for (const b of G) if (!pair && Math.abs(b.m - 2 * a.m) < .5) pair = [a, b];
+    const L = S.line, m = (L.b.w - L.a.w) / (L.b.x - L.a.x);
+    $('predOut').hidden = false;
+    $('predOut').innerHTML = (pair ? `Your table: ${f(pair[0].m, 0)} g → ${f(pair[0].x, 2)} cm · ${f(pair[1].m, 0)} g → ${f(pair[1].x, 2)} cm · ratio <b>${f(pair[1].x / pair[0].x, 2)}</b>.<br>` : `Your line goes straight up: k = ${f(m, 2)} N/cm everywhere.<br>`) +
+      `Twice the mass → twice the weight → <b>twice the stretch</b>. Stretch and weight are in <b>direct proportion</b>: the graph is a straight line through the origin. ` +
+      (S.pred === 1 ? '<span class="ok">Your vote was right.</span>' : '<span class="ko">Your vote was different: your own data say «twice».</span>');
+  }
+  $('quiz').innerHTML = '';
+  QUIZ.forEach(q => choice($('quiz'), q));
+  bind('err', () => S.err, v => S.err = v);
+  bind('imp', () => S.imp, v => S.imp = v);
+};
+
+/* ---------- 8 REPORT ---------- */
+RENDER[8] = () => {
+  const G = goodRows(), names = S.names.map(n => n.trim()).filter(Boolean);
+  const ce = chalEval(), me = myEval();
+  const k = kOf(), T = s => S.unlocked[s] ? ' <i>(unlocked by teacher)</i>' : '';
+  const L = S.line, slope = (L.b.w - L.a.w) / (L.b.x - L.a.x);
+  const W_ok = G.every(o => near(N(S.rows[o.i].W), Wtrue(o.m), Math.max(.006, .01 * Wtrue(o.m))));
+  const checks = [
+    ['Zero reading recorded and used', calOK()],
+    ['At least 5 loads measured', G.length >= 5],
+    ['Stretch = reading − zero in every row', G.length >= 5],
+    ['Weight column correct (N)', W_ok],
+    ['Force diagram to scale, equal and opposite', S.fd.ok],
+    ['Points plotted correctly', S.plot.length >= G.length],
+    ['Line of best fit', S.lineOk],
+    ['Gradient from a big triangle, k with its unit', S.gOk],
+    ['Mystery object worked out', S.my.done],
+    ['Source of error and improvement (marked by the teacher)', S.open]
+  ];
+  const auto = checks.slice(0, 9).filter(c => c[1]).length, hasOpen = S.open != null, tech = auto + (hasOpen ? S.open : 0);
+  $('report').innerHTML = `<div class="rep">
+  <h2>Springs lab · Physics 1A · 14 December 2026</h2>
+  <p style="font-size:17px"><b>Group ${esc(S.grp)}</b> · ${names.map(esc).join(' · ')}</p>
+  <div class="card"><h3 style="margin-top:0">Results</h3>
+   <p>Zero reading: <b>${f(r0(), 1)} cm</b> · calibration: ${esc(S.cal.m)} g → stretch ${f(calX(), 2)} cm${T(1)}</p>
+   <table><tr><th>mass / g</th><th>reading / cm</th><th>stretch / cm</th><th>weight W / N</th></tr>
+   ${G.map(o => `<tr><td>${f(o.m, 0)}</td><td>${esc(S.rows[o.i].r)}</td><td>${esc(S.rows[o.i].x)}</td><td>${esc(S.rows[o.i].W)}</td></tr>`).join('')}</table>
+   <p class="mut">${S.rows.some(R => R.kept) ? 'Some readings did not fit the calibration and were kept after reading again.' : ''}${T(2)}</p>
+  </div>
+  <div class="grid2">
+   <div class="card"><h3 style="margin-top:0">Force diagram</h3><svg viewBox="0 0 260 320" id="repFD"></svg><p class="mut">${fdRow ? f(fdRow.m, 0) + ' g, W = ' + f(Wtrue(fdRow.m), 2) + ' N, scale 1 N = 2 cm' : ''}${T(3)}</p></div>
+   <div class="card"><h3 style="margin-top:0">Graph</h3><svg viewBox="0 0 600 440" id="repG"></svg>
+    <p style="font-size:17px"><b>k = ${f(k, 2)} N/cm</b> · «Our spring gives ${f(k, 2)} N for every cm.»${T(4)}${T(5)}</p></div>
+  </div>
+  <div class="card"><h3 style="margin-top:0">Predictions and tests</h3>
+   <p>Challenge: ${esc(S.chal.m)} g · predicted ${esc(S.chal.p)} cm · from your own data ${f(ce.xe, 1)} cm (off by ${f(ce.e * 100, 0)} %) → <b>${ce.pts} points</b></p>
+   <p>Mystery object: reading ${f(S.my.R, 1)} cm · your answer: stretch ${esc(S.my.x)} cm → W ${esc(S.my.w)} N → m ${esc(S.my.g)} g · correct ${f(S.my.M, 0)} g (off by ${f(me.d, 0)} g) → <b>${me.pts} points</b>${T(6)}</p>
+   <p>Morning vote (twice the mass): «${S.pred != null ? PRED[S.pred] : '–'}»</p>
+  </div>
+  <div class="card"><h3 style="margin-top:0">Questions: ${quizPts()} / ${SCORED().length} right</h3>
+   ${SCORED().map((Q, i) => { const a = S.q[Q.id] ? S.q[Q.id].sel : null, ok = a === Q.c; return `<p style="margin:.5em 0"><b>${ok ? '✓' : '✗'} ${i + 1}. ${Q.q}</b><br>Your answer: ${a != null ? esc(Q.o[a]) : '–'}${ok ? '' : ` · correct: <b>${esc(Q.o[Q.c])}</b>`}<br><span class="mut">${esc((!ok && a != null && Q.fb[a] ? Q.fb[a] + ' ' : '') + (Q.fb[Q.c] || ''))}</span></p>`; }).join('')}
+  </div>
+  <div class="card"><h3 style="margin-top:0">In our words</h3><p><b>Source of error.</b> ${esc(S.err)}</p><p><b>Improvement.</b> ${esc(S.imp)}</p></div>
+  <div class="card"><h3 style="margin-top:0">Checklist for the teacher</h3>
+   ${checks.map((c, i) => i < 9 ? `<div>${c[1] ? '✓' : '✗'} ${i + 1}. ${c[0]}</div>` : `<div>${hasOpen ? f(S.open, 1) + ' / 1' : '_____ / 1'} · ${i + 1}. ${c[0]}</div>`).join('')}
+   <p><b>${auto} / 9 automatic</b>${hasOpen ? ' + ' + f(S.open, 1) + ' / 1' : ' + _____ / 1'}${Object.keys(S.unlocked).length ? ' · teacher unlocks: step ' + Object.keys(S.unlocked).map(s => +s).join(', ') : ''}</p>
+  </div>
+  <div class="card"><h3 style="margin-top:0">Mark</h3>
+   <table><tr><td>Lab work (checklist ${auto}/9 + error &amp; improvement ${hasOpen ? f(S.open, 1) : '___'}/1, × 0.8)</td><td style="text-align:right"><b>${hasOpen ? f(tech * .8, 1) : '_____'} / 8</b></td></tr>
+   <tr><td>Lab behaviour (teacher) · 2 = calm, at your bench, every role done · −0.5 for each warning · 0 = unsafe or serious</td><td style="text-align:right"><b>${S.beh != null ? f(S.beh, 1) : '_____'} / 2</b></td></tr>
+   <tr><td><b>Mark</b></td><td style="text-align:right;font-size:18px"><b>${S.beh != null && hasOpen ? f(tech * .8 + S.beh, 1) : '_____'} / 10</b></td></tr></table>
+  </div>
+  <p class="mut">Leaderboard: ${totalPts(true)} points (challenge ${ce.pts} · mystery ${me.pts} · graph ${plotPts()} · force diagram ${fdPts()} · questions ${quizPts()}). Points are for the game, not for the mark.</p>
+  </div>`;
+  drawFD($('repFD'), false); drawGK($('repG'), true);
+};
+$('bgo').onclick = () => {
+  if ($('bcode').value.trim().toLowerCase() !== TEACHER) { $('bmsg').textContent = 'wrong code'; return; }
+  if ($('bval').value !== '') S.beh = N($('bval').value);
+  if ($('oval').value !== '') S.open = N($('oval').value);
+  $('bcode').value = ''; save(); RENDER[8]();
+  $('bmsg').textContent = 'saved';
+};
+$('print').onclick = () => {
+  const t = document.title; document.title = `Springs lab 1A - Group ${S.grp}`;
+  window.print(); setTimeout(() => document.title = t, 1000);
+};
+
+const TKEY = 'springs-lab-theme';
+function setTheme(t) { document.documentElement.dataset.theme = t; $('theme').textContent = t === 'dark' ? '☀' : '☾'; try { localStorage.setItem(TKEY, t); } catch {} if (RENDER[S.step]) RENDER[S.step](); }
+let th0 = null; try { th0 = localStorage.getItem(TKEY); } catch {}
+document.documentElement.dataset.theme = th0 || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+$('theme').textContent = document.documentElement.dataset.theme === 'dark' ? '☀' : '☾';
+$('theme').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+go(Math.min(S.step || 0, S.max || 0));
+}
+</script>
+</body>
+</html>
