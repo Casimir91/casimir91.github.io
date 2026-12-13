@@ -783,6 +783,18 @@ function restore() {
   return state.fns.length > 0;
 }
 
+/* ---------- reset: forget everything that was saved and start from a clean page (two taps) ---------- */
+{
+  const b = $("resetAll"); let t;
+  const disarm = () => { clearTimeout(t); b.dataset.armed = ""; b.textContent = "↺ Reset"; };
+  b.addEventListener("click", () => {
+    if (!b.dataset.armed) { b.dataset.armed = "1"; b.textContent = "Tap again to reset"; clearTimeout(t); t = setTimeout(disarm, 4000); return; }
+    clearTimeout(saveT);
+    try { localStorage.removeItem("graph-v1"); } catch (e) {}
+    location.reload();
+  });
+}
+
 /* ---------- start ---------- */
 buildKeys(); buildChips();
 if (!restore()) addFn("", { focus: true });

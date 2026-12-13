@@ -1,5 +1,5 @@
 /* Ardesia page: tool rail, bottom bar, graph panel. The drawing itself is in ardesia-core.js. */
-import { createBoard, INK_NAMES, cssTheme } from "./ardesia-core.js";
+import { createBoard, INK_NAMES, cssTheme, SHAPES, shapeLines } from "./ardesia-core.js";
 import * as G from "./ardesia-graph.js";
 
 const $ = (id) => document.getElementById(id);
@@ -17,6 +17,9 @@ const TOOLS = [
   { id: "eraser", label: "Eraser (removes only what it touches)", icon: S('<path d="M9 20h11"/><path d="M5 15l8-9 6 5-6 7H8z"/><path d="M9.5 10.5l6 5"/>') },
   { id: "lasso", label: "Lasso: circle to select, move, resize, copy", icon: S('<path d="M12 4c5 0 8 2 8 5s-3 5-8 5c-1 0-2 0-3-.3"/><path d="M12 4C7 4 4 6 4 9c0 2 1.3 3.6 3.4 4.5"/><path d="M9 14c-.5 2-1 3.6 1.5 5 1.4.8 2.5.3 2.5-1"/>') },
   { id: "vector", label: "Vector (thick arrow)", icon: S('<path d="M4 20L17 7" stroke-width="3.4"/><path d="M12 5h8v8z" fill="currentColor" stroke-width="1.2"/>') },
+  { id: "line", label: "Line: drag from one end to the other (dashed or dotted too)", icon: S('<path d="M5 19L19 5"/><circle cx="5" cy="19" r="1.5" fill="currentColor"/><circle cx="19" cy="5" r="1.5" fill="currentColor"/>') },
+  { id: "shape", label: "Shapes: 2D figures and 3D solids", icon: S('<rect x="3.5" y="11" width="9" height="9" rx="1"/><circle cx="16" cy="8.5" r="4.8"/>') },
+  { id: "fill", label: "Bucket: colour a closed area", icon: S('<path d="M5.5 12.5l6.2-6.2 6.2 6.2-5.6 5.6a2 2 0 01-2.8 0z" fill="currentColor" fill-opacity=".15"/><path d="M11.7 6.3L9 3.6"/><path d="M19.8 15c.9 1.4 1.4 2.3 1.4 3a1.4 1.4 0 01-2.8 0c0-.7.5-1.6 1.4-3z" fill="currentColor"/>') },
   { id: "graph", label: "Graph: tap the page to place one", icon: S('<path d="M4 4v16h16"/><path d="M6 17c3 0 4-9 7-9s3 6 6 6"/>') },
 ];
 
@@ -33,11 +36,37 @@ function buildRail() {
     b.innerHTML = `<i style="--sw:${n === "fg" ? "var(--fg)" : "var(--ink-" + n + ")"}"></i>`;
     b.addEventListener("click", () => board.setColor(n)); c.appendChild(b);
   }
+  const dz = $("dashes");
+  [["Solid", '<path d="M3 12h18"/>'], ["Dashed", '<path d="M2.5 12h5M10 12h4M16.5 12h5"/>'], ["Dotted", '<path d="M4 12h.01M9 12h.01M14 12h.01M19 12h.01" stroke-width="3.4"/>']].forEach(([n, d], i) => {
+    const b = document.createElement("button"); b.type = "button"; b.dataset.d = i; b.title = n + " line (line, vector, shapes)"; b.setAttribute("aria-label", n + " line");
+    b.innerHTML = S(d); b.addEventListener("click", () => board.setDash(i)); dz.appendChild(b);
+  });
+  buildShapeBar();
   const z = $("sizes");
   [10, 16, 24].forEach((d, i) => {
     const b = document.createElement("button"); b.type = "button"; b.dataset.s = i; b.setAttribute("aria-label", ["Thin", "Medium", "Thick"][i]);
     b.innerHTML = `<i style="width:${d}px;height:${d}px"></i>`; b.addEventListener("click", () => board.setSize(i)); z.appendChild(b);
   });
+}
+
+/* ---------- shapes ---------- */
+function shapeIcon(k) {
+  const ls = shapeLines(k, 17, 17).map((L) => {
+    let d = ""; for (let i = 0; i < L.p.length; i += 2) d += (i ? "L" : "M") + (L.p[i] + 12).toFixed(2) + " " + (L.p[i + 1] + 12).toFixed(2);
+    return `<path d="${d}${L.c ? "Z" : ""}"${L.h ? ' stroke-dasharray="1.6 1.8" opacity=".75"' : ""}/>`;
+  }).join("");
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ls}</svg>`;
+}
+function buildShapeBar() {
+  const bar = $("shapebar");
+  for (const [g, tag] of [[2, "2D"], [3, "3D"]]) {
+    const row = document.createElement("div"); row.className = "row"; row.innerHTML = `<span class="tag">${tag}</span>`;
+    for (const S of SHAPES.filter((x) => x.g === g)) {
+      const b = document.createElement("button"); b.type = "button"; b.dataset.k = S.k; b.title = S.n; b.setAttribute("aria-label", S.n); b.innerHTML = shapeIcon(S.k);
+      b.addEventListener("click", () => board.setShape(S.k)); row.appendChild(b);
+    }
+    bar.appendChild(row);
+  }
 }
 
 /* ---------- state → interface ---------- */
@@ -47,6 +76,9 @@ function paintState() {
   document.querySelectorAll("#tools button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tool === s.tool)));
   document.querySelectorAll("#colors button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.c === s.color)));
   document.querySelectorAll("#sizes button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.s === s.size)));
+  document.querySelectorAll("#dashes button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.d === s.dash)));
+  $("shapebar").hidden = s.tool !== "shape";
+  document.querySelectorAll("#shapebar button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === s.shape)));
   $("bUndo").disabled = !s.canUndo; $("bRedo").disabled = !s.canRedo; $("bPaste").disabled = !s.hasClip;
   $("bPrev").disabled = s.page === 0; $("bNext").disabled = s.page === s.pages - 1;
   $("pgLabel").textContent = s.page + 1 + " / " + s.pages;
@@ -55,7 +87,9 @@ function paintState() {
   $("bZoom").textContent = "⤢ " + s.zoom + "%"; $("pPalm").value = s.palmMode;
   $("hint").textContent = (s.palm ? "Pen mode · " : "") + ({
     pen: "Pen", hl: "Highlighter", eraser: "Eraser: rub out only the part you touch; size = button below", select: "Arrow: tap or drag a box to select; drag to move; ⟳ handle rotates", hand: "Hand: drag to move the board, or drag a graph to move it", lasso: "Lasso: circle objects to select them, or tap one",
-    vector: "Vector: drag from the tail to the tip", graph: "Graph: tap an empty spot to place one; drag to move the view",
+    vector: "Vector: drag from the tail to the tip (solid, dashed or dotted: buttons on the left)", line: "Line: drag from one end to the other (solid, dashed or dotted: buttons on the left)",
+    shape: "Shapes: pick one, then drag on the board (a tap puts a standard size). Hidden edges of solids are dashed. Shift keeps the proportions",
+    fill: "Bucket: tap inside a closed outline to colour it (gaps up to about 6 px are tolerated). The colour stays behind the lines; select it with the arrow to move or delete it", graph: "Graph: tap an empty spot to place one; drag to move the view",
   })[s.tool];
 }
 function placeSelBar() {
@@ -313,6 +347,7 @@ function onChange(type, data) {
   else if (type === "selection" || type === "layout") placeSelBar();
   else if (type === "graph") showPanel(data);
   else if (type === "graphEdit" && data === gObj) paintPanel();
+  else if (type === "toast") toast(data);
 }
 buildRail(); buildBar(); buildPanel();
 board = createBoard($("cv"), { storageKey: "ardesia-v1", onChange });

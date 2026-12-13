@@ -17,22 +17,22 @@ body.ard { height: 100vh; height: 100dvh; overscroll-behavior: none; -webkit-use
 }
 .rail .grp { display: flex; flex-direction: column; align-items: center; gap: .3rem; }
 .rail .grp + .grp { border-top: 1px solid var(--border); padding-top: .55rem; }
-.rail #tools, .rail #colors, .rail #sizes { display: grid; grid-template-columns: repeat(2, auto); gap: .3rem; justify-items: center; }
+.rail #tools, .rail #colors, .rail #sizes, .rail #dashes { display: grid; grid-template-columns: repeat(2, auto); gap: .3rem; justify-items: center; }
 .rail button { width: 3.4rem; height: 3.4rem; min-width: 0; min-height: 0; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: var(--leaf-s); }
 .rail button svg { width: 2rem; height: 2rem; }
 .rail button[aria-pressed="true"] { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
 .rail #colors button { width: 2.8rem; height: 2.8rem; border-radius: 50%; border-width: 2px; }
 .rail #colors button i { display: block; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--sw); }
 .rail #colors button[aria-pressed="true"] { background: var(--card); border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary); }
-.rail #sizes button { width: 2.8rem; height: 2.8rem; }
+.rail #sizes button, .rail #dashes button { width: 2.8rem; height: 2.8rem; }
 .rail #sizes button i { display: block; border-radius: 50%; background: currentColor; }
-.rail #sizes button[aria-pressed="true"] { background: var(--card); color: var(--fg); border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary); }
+.rail #sizes button[aria-pressed="true"], .rail #dashes button[aria-pressed="true"] { background: var(--card); color: var(--fg); border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary); }
 
 /* ---------- board ---------- */
 .wrap { flex: 1 1 0; min-width: 0; position: relative; }
 .wrap canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 .selbar { position: absolute; z-index: 5; display: flex; gap: .35rem; padding: .3rem; background: var(--card); border: 1px solid var(--border); border-radius: var(--leaf-s); box-shadow: 0 6px 18px rgba(0,0,0,.25); }
-.selbar[hidden], .toast[hidden], .pop[hidden], .gpanel[hidden], .keys[hidden] { display: none; }
+.selbar[hidden], .shapebar[hidden], .toast[hidden], .pop[hidden], .gpanel[hidden], .keys[hidden] { display: none; }
 .selbar button { min-height: 2.9rem; padding: .3rem .9rem; }
 button.danger { color: var(--danger); border-color: var(--danger); }
 .toast { position: absolute; left: 50%; bottom: 1rem; transform: translateX(-50%); background: var(--card); color: var(--fg); border: 1px solid var(--primary); border-radius: var(--leaf-s); padding: .6rem 1rem; z-index: 6; box-shadow: 0 6px 18px rgba(0,0,0,.25); max-width: 90%; text-align: center; }
@@ -115,8 +115,16 @@ button.add { align-self: flex-start; min-height: 2.6rem; }
 @media (max-width: 760px) {
   .stage { flex-direction: column; }
   .rail { flex-direction: row; width: 100%; border-right: none; border-bottom: 1px solid var(--border); overflow-x: auto; overflow-y: hidden; justify-content: flex-start; }
-  .rail #tools, .rail #colors, .rail #sizes { display: flex; } .rail .grp { flex-direction: row; } .rail .grp + .grp { border-top: none; padding-top: 0; border-left: 1px solid var(--border); padding-left: .55rem; }
+  .rail #tools, .rail #colors, .rail #sizes, .rail #dashes { display: flex; } .rail .grp { flex-direction: row; } .rail .grp + .grp { border-top: none; padding-top: 0; border-left: 1px solid var(--border); padding-left: .55rem; }
   .rail button { width: 3rem; height: 3rem; }
   .wrap { flex: 1 1 0; min-height: 0; width: 100%; }
   .gpanel { position: absolute; left: 0; right: 0; bottom: 0; max-height: 62%; flex-basis: auto; z-index: 7; border-left: none; border-top: 1px solid var(--border); }
 }
+
+/* ---------- shapes palette (over the board, at the top) ---------- */
+.shapebar { position: absolute; top: .6rem; left: 50%; transform: translateX(-50%); z-index: 5; display: flex; flex-direction: column; gap: .3rem; padding: .4rem .5rem; max-width: calc(100% - 1rem); background: var(--card); border: 1px solid var(--border); border-radius: var(--leaf-s); box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+.shapebar .row { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; }
+.shapebar .tag { width: 1.9rem; font-size: .8rem; color: var(--muted); }
+.shapebar button { width: 3rem; height: 3rem; min-width: 0; min-height: 0; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: var(--leaf-xs); }
+.shapebar button svg { width: 2.2rem; height: 2.2rem; }
+.shapebar button[aria-pressed="true"] { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }

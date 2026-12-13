@@ -82,6 +82,16 @@ $("clsDel").onclick = () => {
   db.current = Object.keys(db.classes)[0] || null;
   persist(); clearSel(); renderAll(); toast(`Class “${name}” deleted`);
 };
+/* two-tap buttons: the first tap arms the button, the second does it (re-arms by itself after 4 s) */
+function twoTap(id, label, armedLabel, action) {
+  const b = $(id); let t;
+  const disarm = () => { clearTimeout(t); b.dataset.armed = ""; b.textContent = label; };
+  b.onclick = () => {
+    if (!b.dataset.armed) { b.dataset.armed = "1"; b.textContent = armedLabel; clearTimeout(t); t = setTimeout(disarm, 4000); return; }
+    disarm(); action();
+  };
+  b.disarm = disarm;
+}
 $("namesBtn").onclick = () => { if (!C()) newClass("My class"); openNames(!students().length); };
 $("emptyBtn").onclick = () => { if (!C()) newClass("My class"); openNames(true); };
 $("hereBtn").onclick = () => {
@@ -260,6 +270,7 @@ function renderGroups(anim = false) {
   $$("[data-gmode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.gmode === g.mode)));
   $("gN").textContent = g.n;
   $("gInfo").textContent = groupsInfo();
+  $("gReset").disabled = !g.result; $("gReset").disarm && $("gReset").disarm();
   const out = $("groups");
   if (!g.result) { out.innerHTML = `<p class="note">Choose the size and press <b>Make groups</b>.</p>`; $("gHint").textContent = ""; return; }
   const res = g.result.map((grp) => grp.filter((id) => byId(id)));
@@ -280,6 +291,7 @@ $$("[data-gmode]").forEach((b) => (b.onclick = () => {
   g.mode = b.dataset.gmode; persist(); renderGroups();
 }));
 const stepN = (d) => { const g = G(); g.n = Math.max(1, Math.min(40, g.n + d)); persist(); renderGroups(); };
+twoTap("gReset", "↺ Reset", "Tap again to reset", () => { G().result = null; persist(); clearSel(); renderGroups(); toast("Groups cleared: make new ones"); });
 $("gMinus").onclick = () => stepN(-1);
 $("gPlus").onclick = () => stepN(1);
 $("gMake").onclick = makeGroups;
@@ -512,6 +524,7 @@ function renderSeats(anim = false) {
   $("sRows").textContent = s.rows; $("sCols").textContent = s.cols;
   $$("[data-tap]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tap === s.tap)));
   $("sFront").setAttribute("aria-pressed", String(s.front));
+  $("sReset").disabled = !Object.keys(s.map).length && !s.locked.length; $("sReset").disarm && $("sReset").disarm();
   $("sView").setAttribute("aria-pressed", String(s.teacher));
   $$("[data-td]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.td === s.desk)));
   const seated = new Set(Object.values(s.map));
@@ -585,6 +598,7 @@ $$("[data-sd]").forEach((b) => (b.onclick = () => {
   const s = S(), f = b.dataset.sd, max = f === "rows" ? 10 : 6;
   s[f] = Math.max(1, Math.min(max, s[f] + +b.dataset.d)); fitSizes(); persist(); renderSeats();
 }));
+twoTap("sReset", "↺ Reset", "Tap again to reset", () => { const s = S(); s.map = {}; s.locked = []; persist(); clearSel(); renderSeats(); toast("Seats cleared: press Shuffle for a new plan"); });
 $$("[data-tap]").forEach((b) => (b.onclick = () => { S().tap = b.dataset.tap; clearSel(); persist(); renderSeats(); }));
 $("sFront").onclick = () => { S().front = !S().front; persist(); renderSeats(); };
 $("sView").onclick = () => { S().teacher = !S().teacher; persist(); renderSeats(); };

@@ -131,3 +131,8 @@
 .fn .tan .tm { color: var(--fg); font-weight: 500; }
 .fn .tan .teq { color: var(--fg); font-variant-numeric: tabular-nums; }
 .fn .tan input { color: var(--fg); }
+
+/* "+ Add function" and "↺ Reset" on one row */
+.addrow { display: flex; gap: .5rem; }
+.addrow .add { flex: 1 1 auto; }
+.addrow .reset { flex: 0 0 auto; background: transparent; color: var(--danger); }
