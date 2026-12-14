@@ -30,6 +30,7 @@
 <meta name="apple-mobile-web-app-title" content="Clock &amp; Timer">
 <link rel="stylesheet" href="toolbox.css">
 <script src="toolbox.js"></script>
+<script src="refresh.js" defer></script>
 <style>
   [hidden] { display: none !important; }
 
@@ -418,6 +419,7 @@
     syncFs();
   }
 
+  window.TbRefreshGuard = () => (running ? "The timer is running: stop it first." : null);   // the Update button waits
   window.TbTimer = {
     subscribe(f) { subs.push(f); f(state()); },
     unlockAudio,

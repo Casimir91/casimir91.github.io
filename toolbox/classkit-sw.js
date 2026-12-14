@@ -6,7 +6,7 @@
 const CACHE = 'classkit-app';
 const FILES = [
   'classkit.html', 'classkit.css', 'classkit.js', 'classkit-import.js', 'classkit-backup.js', 'classkit-app.js', 'classkit-tour.html',
-  'toolbox.css', 'toolbox.js', 'classkit.webmanifest',
+  'toolbox.css', 'toolbox.js', 'refresh.js', 'classkit.webmanifest',
   '../img/classkit.svg', '../img/classkit-32.png', '../img/classkit-192.png', '../img/classkit-512.png', '../img/classkit-maskable-512.png', '../img/classkit-apple-180.png',
 ].map((f) => new URL(f, self.location).href);
 const KEY = (u) => u.origin + u.pathname;   // a query such as ?source=pwa must not create a second entry

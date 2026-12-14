@@ -1795,5 +1795,53 @@ svg text{font-family:var(--sans)}
 
 </script>
 <script>Deck.start({});</script>
+<!-- deck-fs:start (pulsante schermo intero; sorgente: scripts/deck-fullscreen.html, applicato da scripts/add-deck-fullscreen.py: non modificare a mano) -->
+<style>
+#deck-fs{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:60;width:40px;height:40px;margin:0;padding:0;
+  display:grid;place-items:center;border:1.5px solid rgba(255,255,255,.75);border-radius:50%;background:rgba(0,32,28,.6);color:#fff;cursor:pointer;
+  opacity:.55;transition:opacity .2s,transform .15s;-webkit-tap-highlight-color:transparent;font:inherit}
+#deck-fs:hover,#deck-fs:focus-visible{opacity:1}
+#deck-fs:active{transform:scale(.92)}
+#deck-fs:focus-visible{outline:3px solid #C6F432;outline-offset:2px}
+#deck-fs svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#deck-fs .i-out{display:none}
+#deck-fs.on .i-in{display:none}
+#deck-fs.on .i-out{display:block}
+@media (pointer:coarse){#deck-fs{width:46px;height:46px;opacity:.7}}
+html.print-pdf #deck-fs{display:none!important}
+@media print{#deck-fs{display:none!important}}
+</style>
+<script>
+(function () {
+  var de = document.documentElement;
+  var enter = de.requestFullscreen || de.webkitRequestFullscreen;
+  var allowed = document.fullscreenEnabled || document.webkitFullscreenEnabled;
+  // niente pulsante dove lo schermo intero non esiste (iPhone), nell'anteprima delle note del relatore e nel PDF
+  if (!enter || !allowed || /[?&]receiver/i.test(location.search) || /print-pdf/.test(location.search)) return;
+  var b = document.createElement('button');
+  b.id = 'deck-fs'; b.type = 'button';
+  b.innerHTML =
+    '<svg class="i-in" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>' +
+    '<svg class="i-out" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+  function cur() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function sync() {
+    var on = !!cur(), t = on ? 'Esci dallo schermo intero (F o Esc)' : 'Schermo intero (F)';
+    b.classList.toggle('on', on); b.title = t; b.setAttribute('aria-label', t);
+  }
+  b.addEventListener('click', function (e) {
+    e.stopPropagation();
+    try {
+      if (cur()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else { var p = enter.call(de); if (p && p.catch) p.catch(function () {}); }
+    } catch (x) {}
+    b.blur();                                   // la tastiera torna alle slide (frecce, spazio)
+  });
+  // anche il tasto F di reveal.js e Esc cambiano lo stato: l'icona segue l'evento, non il clic
+  document.addEventListener('fullscreenchange', sync);
+  document.addEventListener('webkitfullscreenchange', sync);
+  document.body.appendChild(b); sync();
+})();
+</script>
+<!-- deck-fs:end -->
 </body>
 </html>

@@ -5,7 +5,7 @@
 // "Sync with server" uses HEAD requests, which are never answered from the cache.
 const CACHE = 'clock-app';
 const FILES = [
-  'clock.html', 'clock-app.js', 'ambient.js', 'toolbox.css', 'toolbox.js', 'clock.webmanifest',
+  'clock.html', 'clock-app.js', 'ambient.js', 'toolbox.css', 'toolbox.js', 'refresh.js', 'clock.webmanifest',
   '../img/clock.svg', '../img/clock-32.png', '../img/clock-192.png', '../img/clock-512.png', '../img/clock-maskable-512.png', '../img/clock-apple-180.png',
 ].map((f) => new URL(f, self.location).href);
 const KEY = (u) => u.origin + u.pathname;   // a query such as ?source=pwa must not create a second entry

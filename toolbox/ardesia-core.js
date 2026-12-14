@@ -2,7 +2,7 @@
    Used by board.html (full page, virtual 1920×1080 pages, PDF export) and by ardesia-mini.js
    (transparent layer over a slide, page = the window).
    Objects live in page units:  stroke {t:"s",pts:[x,y,…],c,w,hl}  ·  vector {t:"v",x1,y1,x2,y2,c,w,d} (nh:1 = a plain line, no arrow head; d = 0 solid, 1 dashed, 2 dotted)
-   ·  shape {t:"h",k,x,y,bw,bh,a,c,w,d} (2D and 3D, see SHAPES)  ·  fill {t:"f",rings:[[x,y,…],…],c} (bucket, always drawn behind the rest)  ·  graph {t:"g",…} (ardesia-graph.js).
+   ·  shape {t:"h",k,x,y,bw,bh,a,c,w,d} (2D and 3D, see SHAPES)  ·  fill {t:"f",rings:[[x,y,…],…],c} (bucket, always drawn behind the rest)  ·  image {t:"i",id,x,y,bw,bh,a,cr:[u0,v0,u1,v1],op} (centre, size, turn, crop as fractions of the bitmap, opacity; the bitmap is kept in IndexedDB, the board JSON only has its id; drawn behind fills and drawings)  ·  graph {t:"g",…} (ardesia-graph.js).
    Every change takes a JSON snapshot (undo/redo) and is saved to localStorage. */
 import * as G from "./ardesia-graph.js";
 import { buildPdf, canvasToPdfPage } from "./ardesia-pdf.js";
@@ -115,6 +115,54 @@ function hitShape(o, x, y, tol) {
 const inRings = (x, y, rings) => { let c = false; for (const r of rings) if (inPoly(x, y, r)) c = !c; return c; };
 const ringArea = (r) => { let a = 0; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) a += (r[j] + r[i]) * (r[j + 1] - r[i + 1]); return Math.abs(a) / 2; };
 
+/* ---------- images: the bitmaps live outside the board JSON (an object keeps only an id; IndexedDB keeps the file) ---------- */
+const IMG_MAX = 1600;                                                // longest side kept, in pixels
+const IMGS = new Map();                                              // id → { bmp, w, h, gray }
+let idbP = null;
+const idb = () => idbP || (idbP = new Promise((res, rej) => {
+  if (!window.indexedDB) return rej(new Error("no IndexedDB"));
+  const q = indexedDB.open("ardesia-img", 1);
+  q.onupgradeneeded = () => q.result.createObjectStore("i");
+  q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error);
+}));
+const idbDo = (mode, f) => idb().then((db) => new Promise((res, rej) => { const tx = db.transaction("i", mode), r = f(tx.objectStore("i")); tx.oncomplete = () => res(r && r.result); tx.onerror = tx.onabort = () => rej(tx.error); }));
+/* a File/Blob or a canvas → a canvas of at most IMG_MAX px (photo orientation applied) and the type to store it as */
+async function decodeImage(src) {
+  if (src instanceof HTMLCanvasElement) return { c: src, mime: "image/jpeg" };
+  let bmp;
+  try { bmp = await createImageBitmap(src, { imageOrientation: "from-image" }); }
+  catch (e) { bmp = await new Promise((res, rej) => { const u = URL.createObjectURL(src), im = new Image(); im.onload = () => { URL.revokeObjectURL(u); res(im); }; im.onerror = () => { URL.revokeObjectURL(u); rej(new Error("not an image")); }; im.src = u; }); }
+  const w0 = bmp.width || bmp.naturalWidth, h0 = bmp.height || bmp.naturalHeight;
+  if (!w0 || !h0) throw new Error("empty image");
+  const k = Math.min(1, IMG_MAX / Math.max(w0, h0)), c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(w0 * k)); c.height = Math.max(1, Math.round(h0 * k));
+  const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(bmp, 0, 0, c.width, c.height);
+  if (bmp.close) bmp.close();
+  return { c, mime: /jpe?g/i.test(src.type) ? "image/jpeg" : "image/png" };
+}
+const imgBlob = (c, mime) => new Promise((res) => c.toBlob(res, mime, 0.88));
+async function loadImage(id) {                                       // from IndexedDB into IMGS
+  if (IMGS.has(id)) return true;
+  try {
+    const b = await idbDo("readonly", (st) => st.get(id)); if (!b) return false;
+    const bmp = await createImageBitmap(b); IMGS.set(id, { bmp, w: bmp.width, h: bmp.height }); return true;
+  } catch (e) { return false; }
+}
+async function gcImages(ns, keep) {                                  // forget the files of this board that no page uses any more
+  const keys = await idbDo("readonly", (st) => st.getAllKeys());
+  for (const k of keys) if (typeof k === "string" && k.startsWith(ns + "/") && !keep.has(k)) await idbDo("readwrite", (st) => st.delete(k));
+}
+function imgGray(r) {
+  if (!r.gray) {
+    const c = document.createElement("canvas"); c.width = r.w; c.height = r.h;
+    const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(r.bmp, 0, 0);
+    const id = x.getImageData(0, 0, r.w, r.h), d = id.data;
+    for (let i = 0; i < d.length; i += 4) d[i] = d[i + 1] = d[i + 2] = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) | 0;
+    x.putImageData(id, 0, 0); r.gray = c;
+  }
+  return r.gray;
+}
+
 /* ---------- geometry ---------- */
 const distSeg = (px, py, x1, y1, x2, y2) => {
   const dx = x2 - x1, dy = y2 - y1, l2 = dx * dx + dy * dy;
@@ -123,7 +171,7 @@ const distSeg = (px, py, x1, y1, x2, y2) => {
 };
 function bbox(o) {
   if (o.t === "g") return { x0: o.x, y0: o.y, x1: o.x + o.w, y1: o.y + o.h };
-  if (o.t === "h") { const c = Math.abs(Math.cos(o.a || 0)), s = Math.abs(Math.sin(o.a || 0)), hw = (o.bw * c + o.bh * s) / 2 + o.w / 2, hh = (o.bw * s + o.bh * c) / 2 + o.w / 2; return { x0: o.x - hw, y0: o.y - hh, x1: o.x + hw, y1: o.y + hh }; }
+  if (o.t === "h" || o.t === "i") { const pw = o.t === "h" ? o.w / 2 : 0, c = Math.abs(Math.cos(o.a || 0)), s = Math.abs(Math.sin(o.a || 0)), hw = (o.bw * c + o.bh * s) / 2 + pw, hh = (o.bw * s + o.bh * c) / 2 + pw; return { x0: o.x - hw, y0: o.y - hh, x1: o.x + hw, y1: o.y + hh }; }
   if (o.t === "f") { let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const r of o.rings) for (let i = 0; i < r.length; i += 2) { x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); y0 = Math.min(y0, r[i + 1]); y1 = Math.max(y1, r[i + 1]); } return { x0, y0, x1, y1 }; }
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   const add = (x, y) => { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; };
@@ -135,6 +183,7 @@ function bbox(o) {
 function hitObj(o, x, y, tol) {
   if (o.t === "g") return G.graphHit(o, x, y);
   if (o.t === "h") return hitShape(o, x, y, tol);
+  if (o.t === "i") { const [lx, ly] = shapeLocal(o, x, y); return Math.abs(lx) <= o.bw / 2 && Math.abs(ly) <= o.bh / 2; }
   if (o.t === "f") return inRings(x, y, o.rings);
   if (o.t === "v") return distSeg(x, y, o.x1, o.y1, o.x2, o.y2) <= tol + o.w * 0.9;
   const p = o.pts, r = tol + o.w / 2;
@@ -152,7 +201,7 @@ function scaleObj(o, k, ax, ay) {
   if (o.t === "s") { for (let i = 0; i < o.pts.length; i += 2) { o.pts[i] = ax + (o.pts[i] - ax) * k; o.pts[i + 1] = ay + (o.pts[i + 1] - ay) * k; } o.w = Math.max(1.5, o.w * k); }
   else if (o.t === "v") { o.x1 = ax + (o.x1 - ax) * k; o.y1 = ay + (o.y1 - ay) * k; o.x2 = ax + (o.x2 - ax) * k; o.y2 = ay + (o.y2 - ay) * k; o.w = Math.max(2, o.w * k); }
   else if (o.t === "f") { for (const r of o.rings) for (let i = 0; i < r.length; i += 2) { r[i] = ax + (r[i] - ax) * k; r[i + 1] = ay + (r[i + 1] - ay) * k; } }
-  else if (o.t === "h") { o.x = ax + (o.x - ax) * k; o.y = ay + (o.y - ay) * k; o.bw *= k; o.bh *= k; o.w = Math.max(1.5, o.w * k); }
+  else if (o.t === "h" || o.t === "i") { o.x = ax + (o.x - ax) * k; o.y = ay + (o.y - ay) * k; o.bw *= k; o.bh *= k; if (o.t === "h") o.w = Math.max(1.5, o.w * k); }
   else G.scaleGraph(o, k, ax, ay);
 }
 function rotateObj(o, a, cx, cy) {
@@ -160,7 +209,7 @@ function rotateObj(o, a, cx, cy) {
   if (o.t === "s") for (let i = 0; i < o.pts.length; i += 2) { const x = o.pts[i], y = o.pts[i + 1]; o.pts[i] = rx(x, y); o.pts[i + 1] = ry(x, y); }
   else if (o.t === "v") { const a1 = [rx(o.x1, o.y1), ry(o.x1, o.y1)], a2 = [rx(o.x2, o.y2), ry(o.x2, o.y2)]; o.x1 = a1[0]; o.y1 = a1[1]; o.x2 = a2[0]; o.y2 = a2[1]; }
   else if (o.t === "f") for (const r of o.rings) for (let i = 0; i < r.length; i += 2) { const x = r[i], y = r[i + 1]; r[i] = rx(x, y); r[i + 1] = ry(x, y); }
-  else if (o.t === "h") { const x = o.x, y = o.y; o.x = rx(x, y); o.y = ry(x, y); o.a = (o.a || 0) + a; }
+  else if (o.t === "h" || o.t === "i") { const x = o.x, y = o.y; o.x = rx(x, y); o.y = ry(x, y); o.a = (o.a || 0) + a; }
 }
 /* Eraser: cut the part of a stroke inside the circle (cx, cy, r). Returns the remaining pieces
    (arrays of points), or null if the circle does not touch the stroke. */
@@ -189,7 +238,7 @@ function splitStroke(o, cx, cy, r) {
 function samplePts(o) {
   if (o.t === "g") return [[o.x + o.w / 2, o.y + o.h / 2]];
   if (o.t === "v") return [[o.x1, o.y1], [o.x2, o.y2], [(o.x1 + o.x2) / 2, (o.y1 + o.y2) / 2]];
-  if (o.t === "h") { const c = Math.cos(o.a || 0), s = Math.sin(o.a || 0), hw = o.bw / 2, hh = o.bh / 2; return [[o.x, o.y], ...[[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].map(([x, y]) => [o.x + x * c - y * s, o.y + x * s + y * c])]; }
+  if (o.t === "h" || o.t === "i") { const c = Math.cos(o.a || 0), s = Math.sin(o.a || 0), hw = o.bw / 2, hh = o.bh / 2; return [[o.x, o.y], ...[[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].map(([x, y]) => [o.x + x * c - y * s, o.y + x * s + y * c])]; }
   if (o.t === "f") { const r = o.rings[0], n = r.length / 2, step = Math.max(1, Math.floor(n / 40)), out = []; for (let i = 0; i < n; i += step) out.push([r[2 * i], r[2 * i + 1]]); return out; }
   const n = o.pts.length / 2, step = Math.max(1, Math.floor(n / 40)), out = [];
   for (let i = 0; i < n; i += step) out.push([o.pts[2 * i], o.pts[2 * i + 1]]);
@@ -244,15 +293,28 @@ function drawShape(ctx, o, th, mask) {
   ctx.restore();
 }
 function drawFill(ctx, o, th) {
-  ctx.save(); ctx.fillStyle = inkColor(th, o.c); ctx.beginPath();
+  ctx.save(); ctx.fillStyle = th.fillTone || inkColor(th, o.c); ctx.beginPath();
   for (const r of o.rings) { ctx.moveTo(r[0], r[1]); for (let i = 2; i < r.length; i += 2) ctx.lineTo(r[i], r[i + 1]); ctx.closePath(); }
   ctx.fill("evenodd"); ctx.restore();
+}
+function drawImg(ctx, o, th) {
+  const r = IMGS.get(o.id), cr = o.cr || [0, 0, 1, 1];
+  ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(o.a || 0);
+  if (!r) {                                                          // not loaded (yet, or the file is gone)
+    ctx.strokeStyle = th.grid2; ctx.lineWidth = 3; ctx.setLineDash([14, 10]); ctx.strokeRect(-o.bw / 2, -o.bh / 2, o.bw, o.bh);
+    ctx.beginPath(); ctx.moveTo(-o.bw / 2, -o.bh / 2); ctx.lineTo(o.bw / 2, o.bh / 2); ctx.moveTo(o.bw / 2, -o.bh / 2); ctx.lineTo(-o.bw / 2, o.bh / 2); ctx.stroke();
+  } else {
+    ctx.globalAlpha = o.op == null ? 1 : o.op; ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(th.mono ? imgGray(r) : r.bmp, cr[0] * r.w, cr[1] * r.h, (cr[2] - cr[0]) * r.w, (cr[3] - cr[1]) * r.h, -o.bw / 2, -o.bh / 2, o.bw, o.bh);
+  }
+  ctx.restore();
 }
 function drawObj(ctx, o, th, ev) {
   if (o.t === "s") drawStroke(ctx, o, th);
   else if (o.t === "v") drawVector(ctx, o, th);
   else if (o.t === "h") drawShape(ctx, o, th);
   else if (o.t === "f") drawFill(ctx, o, th);
+  else if (o.t === "i") drawImg(ctx, o, th);
   else G.drawGraph(ctx, o, th, ev);
 }
 const mod5 = (k) => ((k % 5) + 5) % 5;
@@ -354,6 +416,72 @@ function simplifyRing(p, eps) {                                       // Douglas
   return out;
 }
 
+/* ---------- PDF export: sheet format, orientation, colours, grid, several pages per sheet ---------- */
+const SHEETS = { a4: [210, 297], a3: [297, 420], letter: [215.9, 279.4] };          // mm, portrait
+const LAYOUTS = { 1: [[1, 1]], 2: [[1, 2], [2, 1]], 4: [[2, 2]], 6: [[2, 3], [3, 2]] };  // [columns, rows] tried for n pages on a sheet
+const MONO_TH = (() => {                                                           // black & white: black ink, fills in light grey (lines stay readable)
+  const t = makeTheme("light", { fg: "#000000", bg: "#ffffff", card: "#f4f4f4", acc: "#000000" });
+  t.ink = { fg: "#000", red: "#000", blue: "#000", green: "#000", orange: "#000", purple: "#000" };
+  t.curves = ["#000000", "#444444", "#777777", "#222222", "#666666", "#999999"]; t.fillTone = "#cfcfcf"; t.mono = true;
+  return t;
+})();
+function pdfSpec(o) {
+  const f = SHEETS[o.format] ? o.format : "16:9";
+  if (f === "16:9") return { f };
+  const [a, b] = SHEETS[f], land = o.orient !== "portrait", wmm = land ? b : a, hmm = land ? a : b, dpi = f === "a3" ? 150 : 200;
+  return { f, wPt: (wmm / 25.4) * 72, hPt: (hmm / 25.4) * 72, w: Math.round((wmm / 25.4) * dpi), h: Math.round((hmm / 25.4) * dpi), mm: dpi / 25.4 };
+}
+function parseRange(str, n) {                                                       // "1-3, 5" → [0,1,2,4] (null if wrong)
+  const out = [];
+  for (const part of String(str || "").split(/[,;\s]+/).filter(Boolean)) {
+    const m = /^(\d+)(?:-(\d+))?$/.exec(part); if (!m) return null;
+    let a = +m[1], b = m[2] ? +m[2] : a; if (a > b) [a, b] = [b, a];
+    if (a < 1 || b > n) return null;
+    for (let i = a; i <= b; i++) if (!out.includes(i - 1)) out.push(i - 1);
+  }
+  return out.length ? out : null;
+}
+/* one sheet (a canvas) with 1–6 board pages; k scales the size (1 = export, small = preview) */
+function renderSheet(pgs, o, spec, k, curTheme, gridState) {
+  const t = o.colors === "screen" ? curTheme : o.colors === "bw" ? MONO_TH : EXPORT_THEME;
+  const gk = !o.grid || o.grid === "board" ? gridState : { ...gridState, kind: o.grid };
+  const c = document.createElement("canvas"), cells = [];
+  let sw, sh;
+  if (spec.f === "16:9") {
+    const r = contentRect(pgs[0]), rw = r.x1 - r.x0, outW = Math.min(2880, Math.max(1920, Math.round(rw))), sc = (outW * k) / rw;
+    sw = Math.max(1, Math.round(outW * k)); sh = Math.max(1, Math.round((r.y1 - r.y0) * sc));
+    cells.push({ pg: pgs[0], r, ox: 0, oy: 0, s: sc });
+  } else {
+    sw = Math.max(1, Math.round(spec.w * k)); sh = Math.max(1, Math.round(spec.h * k));
+    const per = LAYOUTS[o.per] ? o.per : 1, m = 8 * spec.mm * k, g = 5 * spec.mm * k;       // 8 mm margin, 5 mm between pages
+    let best = null;
+    for (const [cc, rr] of LAYOUTS[per]) {
+      const cw = (sw - 2 * m - (cc - 1) * g) / cc, ch = (sh - 2 * m - (rr - 1) * g) / rr, s = Math.min(cw / 1920, ch / 1080);
+      if (!best || s > best.s) best = { cc, cw, ch, s };
+    }
+    pgs.forEach((pg, i) => {
+      const r = contentRect(pg), rw = r.x1 - r.x0, rh = r.y1 - r.y0, s = Math.min(best.cw / rw, best.ch / rh);
+      const cx = m + (i % best.cc) * (best.cw + g), cy = m + Math.floor(i / best.cc) * (best.ch + g);
+      cells.push({ pg, r, s, ox: cx + (best.cw - rw * s) / 2, oy: cy + (best.ch - rh * s) / 2, w: rw * s, h: rh * s });
+    });
+  }
+  c.width = sw; c.height = sh;
+  const ctx = c.getContext("2d", { willReadFrequently: o.colors === "gray" });
+  if (o.colors !== "clear") { ctx.fillStyle = t.bg; ctx.fillRect(0, 0, sw, sh); }
+  for (const cell of cells) {
+    ctx.save(); ctx.translate(cell.ox, cell.oy); ctx.scale(cell.s, cell.s); ctx.translate(-cell.r.x0, -cell.r.y0);
+    paintPage(ctx, cell.pg, t, { rect: cell.r, grid: gk, bg: false, ev: { th: t } });
+    ctx.restore();
+    if (cells.length > 1) { ctx.save(); ctx.strokeStyle = t.grid2; ctx.lineWidth = Math.max(1, 0.3 * (spec.mm || 4) * k); ctx.strokeRect(cell.ox, cell.oy, cell.w, cell.h); ctx.restore(); }
+  }
+  if (o.colors === "gray") {
+    const id = ctx.getImageData(0, 0, sw, sh), d = id.data;
+    for (let i = 0; i < d.length; i += 4) { const y = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) | 0; d[i] = d[i + 1] = d[i + 2] = y; }
+    ctx.putImageData(id, 0, 0);
+  }
+  return c;
+}
+
 /* ====================================================================== */
 export function createBoard(canvas, opts = {}) {
   const virtual = opts.virtual !== false;
@@ -364,8 +492,8 @@ export function createBoard(canvas, opts = {}) {
   let doc = { pages: [{ objs: [] }], cur: 0 };
   let grid = { kind: opts.grid || "grid", size: 48, snap: true };
   let tool = opts.tool || "pen", color = "fg", sizeIdx = 1, opaque = !opts.transparent, dash = 0, shapeKind = "square";
-  let sel = [], clip = null, active = null, label = null;      // selection, clipboard, active graph, tapped point
-  class LiveSet extends Set { add(o) { return o && o.t === "f" ? this : super.add(o); } }      // a fill stays in the base layer (it must stay behind the lines)
+  let sel = [], clip = null, active = null, label = null, cropObj = null, imgN = 0;      // selection, clipboard, active graph, tapped point
+  class LiveSet extends Set { add(o) { return o && (o.t === "f" || o.t === "i") ? this : super.add(o); } }      // a fill or an image stays in the base layer (it must stay behind the lines)
   let gesture = null, live = new LiveSet();
   const ptrs = new Map();
   let W = 0, H = 0, dpr = 1, PW = PAGE_W, PH = PAGE_H, view = { s: 1, ox: 0, oy: 0 }, fit = { ox: 0, oy: 0 }, baseS = 1;
@@ -405,7 +533,7 @@ export function createBoard(canvas, opts = {}) {
   function restore(i) {
     const d = JSON.parse(hist[i]);
     doc.pages = d.pages; doc.cur = Math.min(d.cur, d.pages.length - 1); applyPan();
-    sel = []; live.clear(); active = null; label = null; baseDirty = true; requestRender(); emit("selection"); emit("graph", null); emit("state");
+    cropObj = null; sel = []; live.clear(); active = null; label = null; baseDirty = true; requestRender(); emit("selection"); emit("graph", null); emit("state");
   }
   const undo = () => { if (hi > 0) { hi--; restore(hi); save(); } };
   const redo = () => { if (hi < hist.length - 1) { hi++; restore(hi); save(); } };
@@ -461,7 +589,8 @@ export function createBoard(canvas, opts = {}) {
     }
     if ((tt() === "eraser" || hoverEr) && hover) { ctx.strokeStyle = t.fg; ctx.lineWidth = 2 / view.s; ctx.beginPath(); ctx.arc(hover.x, hover.y, eraserR(), 0, 7); ctx.stroke(); }
     const b = selBox();
-    if (b && isSel()) {
+    if (cropObj) drawCropUI(ctx, t);
+    if (b && isSel() && !cropObj) {
       const pad = 10 / view.s, hs = 15 / view.s;
       ctx.strokeStyle = t.acc; ctx.lineWidth = 3 / view.s; ctx.setLineDash([12 / view.s, 8 / view.s]);
       ctx.strokeRect(b.x0 - pad, b.y0 - pad, b.x1 - b.x0 + 2 * pad, b.y1 - b.y0 + 2 * pad); ctx.setLineDash([]);
@@ -488,6 +617,7 @@ export function createBoard(canvas, opts = {}) {
   const graphAt = (x, y) => { const ob = page().objs; for (let i = ob.length - 1; i >= 0; i--) if (ob[i].t === "g" && G.graphHit(ob[i], x, y)) return ob[i]; return null; };
   function setActive(o) { if (active !== o) { active = o; label = null; emit("graph", o); } }
   function selectObjs(list) {
+    if (cropObj && !(list.length === 1 && list[0] === cropObj)) { cropObj = null; emit("state"); }
     sel = list; emit("selection");
     setActive(sel.length === 1 && sel[0].t === "g" ? sel[0] : null);
     requestRender();
@@ -496,10 +626,12 @@ export function createBoard(canvas, opts = {}) {
   /* ---------- fills ---------- */
   const addObj = (o) => {                                         // a fill goes behind everything, the rest on top
     const ob = page().objs;
-    if (o.t === "f") { let i = 0; while (i < ob.length && ob[i].t === "f") i++; ob.splice(i, 0, o); } else ob.push(o);
+    if (o.t === "i") { let i = 0; while (i < ob.length && ob[i].t === "i") i++; ob.splice(i, 0, o); }          // images: at the very back
+    else if (o.t === "f") { let i = 0; while (i < ob.length && (ob[i].t === "f" || ob[i].t === "i")) i++; ob.splice(i, 0, o); }   // fills: just above the images
+    else ob.push(o);
   };
   function bucketFill(p) {
-    const objs = page().objs.filter((o) => o.t !== "f" && o.t !== "g");
+    const objs = page().objs.filter((o) => o.t !== "f" && o.t !== "g" && o.t !== "i");
     if (!objs.length) { emit("toast", "Nothing to fill yet: draw a closed shape first."); return; }
     let ux0 = Infinity, uy0 = Infinity, ux1 = -Infinity, uy1 = -Infinity;
     for (const o of objs) { const b = bbox(o); ux0 = Math.min(ux0, b.x0); uy0 = Math.min(uy0, b.y0); ux1 = Math.max(ux1, b.x1); uy1 = Math.max(uy1, b.y1); }
@@ -547,11 +679,42 @@ export function createBoard(canvas, opts = {}) {
     addObj(fill); sel = []; dirty(); commit();
   }
 
+  /* ---------- images: add, crop, opacity ---------- */
+  const cropGeom = (o) => { const cr = o.cr || (o.cr = [0, 0, 1, 1]), FW = o.bw / (cr[2] - cr[0]), FH = o.bh / (cr[3] - cr[1]); return { FW, FH, fl: -o.bw / 2 - cr[0] * FW, ft: -o.bh / 2 - cr[1] * FH }; };   // the whole bitmap, in the frame of the crop's centre
+  const CROP_H = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]];
+  function drawCropUI(ctx, t) {
+    const o = cropObj, r = IMGS.get(o.id); if (!r) return;
+    const { FW, FH, fl, ft } = cropGeom(o), hs = 13 / view.s;
+    ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(o.a || 0);
+    ctx.save(); ctx.beginPath(); ctx.rect(fl, ft, FW, FH); ctx.rect(-o.bw / 2, -o.bh / 2, o.bw, o.bh); ctx.clip("evenodd");
+    ctx.globalAlpha = 0.4; ctx.drawImage(r.bmp, fl, ft, FW, FH); ctx.restore();                // what the crop cuts away, faint
+    ctx.strokeStyle = t.acc; ctx.lineWidth = 2 / view.s; ctx.setLineDash([8 / view.s, 6 / view.s]); ctx.strokeRect(fl, ft, FW, FH); ctx.setLineDash([]);
+    ctx.lineWidth = 3.5 / view.s; ctx.strokeRect(-o.bw / 2, -o.bh / 2, o.bw, o.bh);
+    ctx.fillStyle = t.acc; ctx.strokeStyle = t.bg; ctx.lineWidth = 3 / view.s;
+    for (const [hx, hy] of CROP_H) { ctx.beginPath(); ctx.rect(hx * o.bw / 2 - hs, hy * o.bh / 2 - hs, 2 * hs, 2 * hs); ctx.fill(); ctx.stroke(); }
+    ctx.restore();
+  }
+  function downCrop(e, p) {
+    const o = cropObj, [lx, ly] = shapeLocal(o, p.x, p.y); let best = null, bd = 32 / view.s;
+    for (const [hx, hy] of CROP_H) { const d = Math.hypot(lx - (hx * o.bw) / 2, ly - (hy * o.bh) / 2); if (d < bd) { bd = d; best = [hx, hy]; } }
+    if (best) gesture = { kind: "crop", id: e.pointerId, h: best, c0: JSON.parse(JSON.stringify(o)) };
+  }
+  async function addImage(src, at) {
+    const { c, mime } = await decodeImage(src);
+    const id = (opts.storageKey || "mem") + "/" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    IMGS.set(id, { bmp: c, w: c.width, h: c.height });
+    if (opts.storageKey) imgBlob(c, mime).then((b) => b && idbDo("readwrite", (st) => st.put(b, id))).catch(() => {});
+    const vx = -view.ox / view.s, vy = -view.oy / view.s, vw = W / view.s, vh = H / view.s, k = Math.min((vw * 0.7) / c.width, (vh * 0.7) / c.height, 1.5), n = at ? 0 : imgN++ % 5;
+    const o = { t: "i", id, x: at ? at.x : vx + vw / 2 + n * 36, y: at ? at.y : vy + vh / 2 + n * 36, bw: c.width * k, bh: c.height * k, a: 0, cr: [0, 0, 1, 1], op: 1 };
+    addObj(o); if (!isSel()) { tool = "select"; canvas.style.cursor = "default"; }
+    selectObjs([o]); dirty(); commit(); return o;
+  }
+
   /* ---------- tools ---------- */
   function eraseAt(x, y) {
     const r = eraserR(), out = []; let changed = false;
     for (const o of page().objs) {
-      if (o.t === "g" || o.t === "f" || !hitObj(o, x, y, r)) { out.push(o); continue; }
+      if (o.t === "g" || o.t === "f" || o.t === "i" || !hitObj(o, x, y, r)) { out.push(o); continue; }
       if (o.t === "v" || o.t === "h") { changed = true; continue; }  // an arrow, a line or a shape goes away whole
       const pieces = splitStroke(o, x, y, r + o.w / 2);
       if (!pieces) { out.push(o); continue; }
@@ -580,6 +743,7 @@ export function createBoard(canvas, opts = {}) {
     requestRender();
   }
   function downLasso(e, p) {
+    if (cropObj) return downCrop(e, p);
     const b = selBox(), pad = 10 / view.s, hs = 22 / view.s;
     if (sel.length === 1 && sel[0].t === "v") {
       const v = sel[0];
@@ -631,7 +795,7 @@ export function createBoard(canvas, opts = {}) {
     const g = gesture; if (!g) return; gesture = null; tempTool = null;
     switch (g.kind) {
       case "erase": if (g.erased) { selectObjs(sel); commit(); } break;
-      case "move": case "scale": case "endpt": case "rotate": live.clear(); dirty(); emit("selection"); commit(); break;
+      case "move": case "scale": case "endpt": case "rotate": case "crop": live.clear(); dirty(); emit("selection"); commit(); break;
       case "gmove": live.delete(g.o); dirty(); commit(); break;
       case "gpan": case "gtan": live.delete(g.o); dirty(); break;
       case "pan": case "zoom": save(); emit("state"); break;
@@ -690,12 +854,22 @@ export function createBoard(canvas, opts = {}) {
   }
   function stepMove(e) {
     const p = toPage(e), g = gesture;
-    if ((g.kind === "move" || g.kind === "scale" || g.kind === "rotate") && sel.some((o) => o.t === "f")) baseDirty = true;
+    if ((g.kind === "move" || g.kind === "scale" || g.kind === "rotate") && sel.some((o) => o.t === "f" || o.t === "i")) baseDirty = true;
     switch (g.kind) {
       case "shape": {
         const q = snapPt(p); let dx = q.x - g.x0, dy = q.y - g.y0;
         if (SHAPE_BY[g.obj.k].r || e.shiftKey) { const m = Math.max(Math.abs(dx), Math.abs(dy)); dx = (dx < 0 ? -1 : 1) * m; dy = (dy < 0 ? -1 : 1) * m; }
         g.obj.bw = Math.abs(dx); g.obj.bh = Math.abs(dy); g.obj.x = g.x0 + dx / 2; g.obj.y = g.y0 + dy / 2; requestRender(); break;
+      }
+      case "crop": {
+        const c = g.c0, o = cropObj, [lx, ly] = shapeLocal(c, p.x, p.y), { FW, FH, fl, ft } = cropGeom(c), MIN = 40;
+        let L = -c.bw / 2, R = c.bw / 2, T = -c.bh / 2, B = c.bh / 2;
+        if (g.h[0] < 0) L = Math.max(fl, Math.min(R - MIN, lx)); else if (g.h[0] > 0) R = Math.min(fl + FW, Math.max(L + MIN, lx));
+        if (g.h[1] < 0) T = Math.max(ft, Math.min(B - MIN, ly)); else if (g.h[1] > 0) B = Math.min(ft + FH, Math.max(T + MIN, ly));
+        o.cr = [(L - fl) / FW, (T - ft) / FH, (R - fl) / FW, (B - ft) / FH]; o.bw = R - L; o.bh = B - T;
+        const mx = (L + R) / 2, my = (T + B) / 2, ca = Math.cos(c.a || 0), sa = Math.sin(c.a || 0);
+        o.x = c.x + mx * ca - my * sa; o.y = c.y + mx * sa + my * ca;                      // the picture stays where it is, only the frame moves
+        baseDirty = true; emit("selection"); requestRender(); break;
       }
       case "fill": if (Math.hypot(p.x - g.start.x, p.y - g.start.y) > 12 / view.s) g.moved = true; break;
       case "draw": { const pts = g.obj.pts, n = pts.length; if (Math.hypot(p.x - pts[n - 2], p.y - pts[n - 1]) >= 1.6 / view.s) { pts.push(p.x, p.y); requestRender(); } break; }
@@ -752,6 +926,7 @@ export function createBoard(canvas, opts = {}) {
         else selectObjs(page().objs.filter((o) => { const sp = samplePts(o), need = o.t === "g" || g.rect ? 1 : Math.ceil(sp.length * 0.6); let n = 0; for (const [x, y] of sp) if (inPoly(x, y, pts)) n++; return n >= need; }));
         requestRender(); break;
       }
+      case "crop": dirty(); emit("selection"); commit(); break;
       case "pan": canvas.style.cursor = cursorFor(tool); save(); emit("state"); break;
       case "gmove": live.delete(g.o); canvas.style.cursor = "grab"; dirty(); commit(); emit("graphEdit", g.o); break;
       case "move": case "scale": case "endpt": case "rotate":
@@ -810,12 +985,13 @@ export function createBoard(canvas, opts = {}) {
   mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-mode", "data-theme", "data-palette"] });
 
   /* ---------- public API ---------- */
-  const state = () => ({ tool, color, size: sizeIdx, dash, shape: shapeKind, grid: { ...grid }, opaque, page: doc.cur, pages: doc.pages.length, canUndo: hi > 0, canRedo: hi < hist.length - 1, hasClip: !!clip, selCount: sel.length, pw: PW, ph: PH, zoom: Math.round((view.s / baseS) * 100), palm: palmOn(), palmMode, penSeen });
+  const state = () => ({ tool, color, size: sizeIdx, dash, shape: shapeKind, grid: { ...grid }, opaque, page: doc.cur, pages: doc.pages.length, canUndo: hi > 0, canRedo: hi < hist.length - 1, hasClip: !!clip, selCount: sel.length, pw: PW, ph: PH, zoom: Math.round((view.s / baseS) * 100), palm: palmOn(), palmMode, penSeen, cropping: !!cropObj, img: sel.length === 1 && sel[0].t === "i" ? { op: sel[0].op == null ? 1 : sel[0].op, cropped: !!sel[0].cr && sel[0].cr.some((v, i) => v !== (i < 2 ? 0 : 1)) } : null });
   const api = {
     state, tools,
     get active() { return active; }, get label() { return label; },
     setTool(t) {
       if (!tools.includes(t)) return;
+      if (t !== "lasso" && t !== "select") cropObj = null;
       tool = t; if (t !== "lasso" && t !== "select") { sel = []; emit("selection"); } label = null;
       canvas.style.cursor = cursorFor(t); dirty();
       save(); requestRender(); emit("state");
@@ -844,19 +1020,44 @@ export function createBoard(canvas, opts = {}) {
     duplicate() { api.copy(); api.paste(); },
     deleteSel() { if (!sel.length) return; const s = new Set(sel); page().objs = page().objs.filter((o) => !s.has(o)); selectObjs([]); dirty(); commit(); },
     selBoxCss() { const b = selBox(); if (!b || !isSel()) return null; return { x: view.ox + b.x0 * view.s, y: view.oy + b.y0 * view.s, w: (b.x1 - b.x0) * view.s, h: (b.y1 - b.y0) * view.s, types: sel.map((o) => o.t) }; },
+    addImage, pageAt(cx, cy) { return toPage({ clientX: cx, clientY: cy }); },
+    cropStart() { if (sel.length === 1 && sel[0].t === "i") { cropObj = sel[0]; cropGeom(cropObj); emit("state"); dirty(); emit("selection"); } },
+    cropEnd() { if (cropObj) { cropObj = null; emit("state"); dirty(); emit("selection"); } },
+    cropReset() {
+      const o = cropObj; if (!o) return; const { FW, FH, fl, ft } = cropGeom(o), mx = fl + FW / 2, my = ft + FH / 2, ca = Math.cos(o.a || 0), sa = Math.sin(o.a || 0);
+      o.x += mx * ca - my * sa; o.y += mx * sa + my * ca; o.bw = FW; o.bh = FH; o.cr = [0, 0, 1, 1]; dirty(); commit(); emit("selection");
+    },
+    setOpacity(v, final) { sel.forEach((o) => { if (o.t === "i") o.op = Math.max(0.1, Math.min(1, v)); }); dirty(); if (final) commit(); else save(); },
+    turnImage() { sel.forEach((o) => { if (o.t === "i") o.a = (o.a || 0) + Math.PI / 2; }); dirty(); commit(); emit("selection"); },
     closeGraph() { setActive(null); requestRender(); },
     setLive(o, on) { if (on) live.add(o); else live.delete(o); dirty(); },
     removeObj(o) { page().objs = page().objs.filter((x) => x !== o); sel = sel.filter((x) => x !== o); if (active === o) setActive(null); dirty(); commit(); emit("selection"); },
     getDoc() { return JSON.parse(JSON.stringify({ pages: doc.pages, cur: doc.cur }, G.replacer)); },
-    loadDoc(d) { doc = { pages: d.pages && d.pages.length ? d.pages : [{ objs: [] }], cur: d.cur || 0 }; pans.length = 0; applyPan(); sel = []; live.clear(); active = null; label = null; hist.length = 0; hi = -1; dirty(); commit(); emit("selection"); emit("graph", null); },
-    async exportPdf({ light = true } = {}) {
-      const t = light ? EXPORT_THEME : th(), out = [];
-      for (const pg of doc.pages) {
-        const r = contentRect(pg), rw = r.x1 - r.x0, outW = Math.min(2880, Math.max(1920, Math.round(rw))), sc = outW / rw;
-        const c = document.createElement("canvas"); c.width = outW; c.height = Math.round((r.y1 - r.y0) * sc);
-        const ctx = c.getContext("2d"); ctx.setTransform(sc, 0, 0, sc, -r.x0 * sc, -r.y0 * sc);
-        paintPage(ctx, pg, t, { rect: r, grid, ev: { th: t } });
-        out.push(await canvasToPdfPage(c));
+    loadDoc(d) { doc = { pages: d.pages && d.pages.length ? d.pages : [{ objs: [] }], cur: d.cur || 0 }; pans.length = 0; applyPan(); cropObj = null; sel = []; live.clear(); active = null; label = null; hist.length = 0; hi = -1; dirty(); commit(); emit("selection"); emit("graph", null); },
+    /* PDF: o = { format: "16:9" | "a4" | "a3" | "letter", orient: "landscape" | "portrait", pages: "all" | "current" | "range", range: "1-3,5",
+                  per: 1 | 2 | 4 | 6 (pages on a sheet), colors: "paper" | "screen" | "bw" | "gray" | "clear", grid: "board" | "none" | "grid" | "dots" | "lines" } */
+    pdfPlan(o) {
+      const n = doc.pages.length;
+      const idx = o.pages === "current" ? [doc.cur] : o.pages === "range" ? parseRange(o.range, n) : doc.pages.map((_, i) => i);
+      if (!idx) return { error: `Pages: write numbers like 1-3, 5 (this board has ${n})` };
+      const per = SHEETS[o.format] && LAYOUTS[o.per] ? o.per : 1;
+      return { idx, per, sheets: Math.ceil(idx.length / per) };
+    },
+    pdfPreview(o, maxW = 300) {                                      // the first sheet, small
+      const pl = api.pdfPlan(o); if (pl.error) return null;
+      const spec = pdfSpec(o);
+      return renderSheet(pl.idx.slice(0, pl.per).map((i) => doc.pages[i]), o, spec, maxW / (spec.f === "16:9" ? 1920 : spec.w), th(), grid);
+    },
+    async exportPdf(o = {}) {
+      if (o.light !== undefined && !o.colors) o = { ...o, colors: o.light ? "paper" : "screen" };
+      o = { format: "16:9", orient: "landscape", pages: "all", range: "", per: 1, colors: "paper", grid: "board", ...o };
+      await bootP;
+      const pl = api.pdfPlan(o); if (pl.error) throw new Error(pl.error);
+      const spec = pdfSpec(o), out = [];
+      for (let s = 0; s < pl.idx.length; s += pl.per) {
+        const e = await canvasToPdfPage(renderSheet(pl.idx.slice(s, s + pl.per).map((i) => doc.pages[i]), o, spec, 1, th(), grid), { alpha: o.colors === "clear" });
+        if (spec.f !== "16:9") { e.wPt = spec.wPt; e.hPt = spec.hPt; }
+        out.push(e);
       }
       return buildPdf(out, { title: "Ardesia" });
     },
@@ -881,5 +1082,10 @@ export function createBoard(canvas, opts = {}) {
   }
   canvas.style.cursor = cursorFor(tool);
   resize(); commit();
+  let bootP = Promise.resolve();                                      // the saved images come back from IndexedDB; unused files are dropped
+  if (opts.storageKey) {
+    const ids = new Set(); for (const pg of doc.pages) for (const o of pg.objs) if (o.t === "i") ids.add(o.id);
+    bootP = (async () => { await Promise.all([...ids].map(async (id) => { if (await loadImage(id)) dirty(); })); await gcImages(opts.storageKey, ids); })().catch(() => {});
+  }
   return api;
 }

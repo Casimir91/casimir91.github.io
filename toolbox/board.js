@@ -21,14 +21,17 @@ const TOOLS = [
   { id: "shape", label: "Shapes: 2D figures and 3D solids", icon: S('<rect x="3.5" y="11" width="9" height="9" rx="1"/><circle cx="16" cy="8.5" r="4.8"/>') },
   { id: "fill", label: "Bucket: colour a closed area", icon: S('<path d="M5.5 12.5l6.2-6.2 6.2 6.2-5.6 5.6a2 2 0 01-2.8 0z" fill="currentColor" fill-opacity=".15"/><path d="M11.7 6.3L9 3.6"/><path d="M19.8 15c.9 1.4 1.4 2.3 1.4 3a1.4 1.4 0 01-2.8 0c0-.7.5-1.6 1.4-3z" fill="currentColor"/>') },
   { id: "graph", label: "Graph: tap the page to place one", icon: S('<path d="M4 4v16h16"/><path d="M6 17c3 0 4-9 7-9s3 6 6 6"/>') },
+  { id: "image", act: true, label: "Image: add a photo or a file, or take a picture with the camera", icon: S('<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.7"/><path d="M4 17l5-4.5 3.5 3 3-2.5 4.5 4"/>') },
 ];
 
 /* ---------- build the rail ---------- */
 function buildRail() {
   const t = $("tools");
   for (const T of TOOLS) {
-    const b = document.createElement("button"); b.type = "button"; b.dataset.tool = T.id; b.title = T.label; b.setAttribute("aria-label", T.label); b.innerHTML = T.icon;
-    b.addEventListener("click", () => board.setTool(T.id)); t.appendChild(b);
+    const b = document.createElement("button"); b.type = "button"; b.title = T.label; b.setAttribute("aria-label", T.label); b.innerHTML = T.icon;
+    if (T.act) { b.dataset.act = T.id; b.setAttribute("aria-expanded", "false"); b.addEventListener("click", (e) => { e.stopPropagation(); toggleImgMenu(); }); }
+    else { b.dataset.tool = T.id; b.addEventListener("click", () => { closeImgMenu(); board.setTool(T.id); }); }
+    t.appendChild(b);
   }
   const c = $("colors");
   for (const n of INK_NAMES) {
@@ -79,7 +82,8 @@ function paintState() {
   document.querySelectorAll("#dashes button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.d === s.dash)));
   $("shapebar").hidden = s.tool !== "shape";
   document.querySelectorAll("#shapebar button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === s.shape)));
-  $("bUndo").disabled = !s.canUndo; $("bRedo").disabled = !s.canRedo; $("bPaste").disabled = !s.hasClip;
+  $("bUndo").disabled = !s.canUndo; $("bRedo").disabled = !s.canRedo;
+  paintImgBar();
   $("bPrev").disabled = s.page === 0; $("bNext").disabled = s.page === s.pages - 1;
   $("pgLabel").textContent = s.page + 1 + " / " + s.pages;
   document.querySelectorAll("#gKind button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === s.grid.kind)));
@@ -100,7 +104,7 @@ function placeSelBar() {
   const wrap = $("wrap"), W = wrap.clientWidth, H = wrap.clientHeight, bw = bar.offsetWidth || 300, bh = bar.offsetHeight || 50;
   const lift = b.types.includes("g") || (b.types.length === 1 && b.types[0] === "v") ? 18 : 78;   // leave room for the rotation handle
   let x = Math.max(6, Math.min(W - bw - 6, b.x + b.w / 2 - bw / 2)), y = b.y - bh - lift;
-  if (y < 6) y = Math.min(H - bh - 6, b.y + b.h + 18);
+  if (y < 6) { const below = b.y + b.h + 18; y = below + bh <= H - 6 ? below : 6; }          // below the object if it fits, else on top of the window
   bar.style.left = x + "px"; bar.style.top = y + "px";
 }
 function toast(msg, ms = 4200) {
@@ -112,7 +116,7 @@ function buildBar() {
   $("bUndo").onclick = () => board.undo(); $("bRedo").onclick = () => board.redo();
   $("bPrev").onclick = () => board.goPage(board.state().page - 1); $("bNext").onclick = () => board.goPage(board.state().page + 1);
   $("bAdd").onclick = () => board.addPage();
-  $("bPaste").onclick = () => board.paste();
+  $("bPaste").onclick = pasteAny;
   $("sCopy").onclick = () => { board.copy(); toast("Copied. Press Paste, on this page or another."); };
   $("sDup").onclick = () => board.duplicate(); $("sDel").onclick = () => board.deleteSel();
   const pops = [["bGrid", "popGrid"], ["bMore", "popMore"]];
@@ -122,32 +126,67 @@ function buildBar() {
   $("gKind").addEventListener("click", (e) => { const k = e.target.closest("button"); if (k) board.setGrid({ kind: k.dataset.k }); });
   $("gSize").oninput = (e) => board.setGrid({ size: +e.target.value });
   $("gSnap").onchange = (e) => board.setGrid({ snap: e.target.checked });
-  $("pLight").checked = store.get("ardesia-pdf-light") !== "0";
-  $("pLight").onchange = (e) => store.set("ardesia-pdf-light", e.target.checked ? "1" : "0");
   $("mClear").onclick = () => { closeAll(); board.clearPage(); };
   $("mDelPage").onclick = () => { closeAll(); board.deletePage(); };
-  $("bPdf").onclick = () => exportPdf(false);
-  $("bShare").onclick = () => exportPdf(true);
+  $("bPdf").onclick = () => { paintPdfDlg(); $("pdfDlg").showModal(); };
+  buildPdfDlg();
   $("bZoom").onclick = () => board.resetView();
   $("pPalm").onchange = (e) => board.setPalm(e.target.value);
-  try { if (navigator.canShare && navigator.canShare({ files: [new File(["%PDF"], "a.pdf", { type: "application/pdf" })] })) $("bShare").hidden = false; } catch (e) {}
+  try { if (navigator.canShare && navigator.canShare({ files: [new File(["%PDF"], "a.pdf", { type: "application/pdf" })] })) $("pdfShare").hidden = false; } catch (e) {}
+}
+/* ---------- PDF dialog ---------- */
+const PDF_KEY = "ardesia-pdf-opts";
+const pdfOpts = (() => {
+  const d = { format: "16:9", orient: "landscape", pages: "all", range: "", per: 1, colors: store.get("ardesia-pdf-light") === "0" ? "screen" : "paper", grid: "board" };
+  try { Object.assign(d, JSON.parse(store.get(PDF_KEY) || "{}")); } catch (e) {}
+  return d;
+})();
+let prevT = 0;
+function buildPdfDlg() {
+  $("pdfDlg").querySelectorAll("[data-opt]").forEach((g) => g.addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    pdfOpts[g.dataset.opt] = g.dataset.opt === "per" ? +b.dataset.v : b.dataset.v;
+    store.set(PDF_KEY, JSON.stringify(pdfOpts)); paintPdfDlg();
+    if (g.dataset.opt === "pages" && b.dataset.v === "range") $("pdfRange").focus();
+  }));
+  $("pdfRange").oninput = (e) => { pdfOpts.range = e.target.value; store.set(PDF_KEY, JSON.stringify(pdfOpts)); paintPdfDlg(true); };
+  $("pdfCancel").onclick = () => $("pdfDlg").close();
+  $("pdfGo").onclick = () => exportPdf(false);
+  $("pdfShare").onclick = () => exportPdf(true);
+}
+function paintPdfDlg(keepFocus) {
+  const o = pdfOpts, fixed = o.format !== "16:9";
+  $("pdfDlg").querySelectorAll("[data-opt]").forEach((g) => g.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(String(o[g.dataset.opt]) === b.dataset.v))));
+  $("oOrient").hidden = !fixed; $("oPer").hidden = !fixed;
+  $("pdfRange").hidden = o.pages !== "range"; if (!keepFocus) $("pdfRange").value = o.range;
+  const pl = board.pdfPlan(o), info = $("pdfInfo");
+  info.textContent = pl.error || `${pl.sheets} sheet${pl.sheets === 1 ? "" : "s"} · ${pl.idx.length} page${pl.idx.length === 1 ? "" : "s"} of the board`;
+  info.classList.toggle("bad", !!pl.error);
+  $("pdfGo").disabled = $("pdfShare").disabled = !!pl.error;
+  clearTimeout(prevT); prevT = setTimeout(drawPrev, 80);
+}
+function drawPrev() {
+  const cv = $("pdfPrev"), c = board.pdfPreview(pdfOpts, 320);
+  if (!c) { cv.width = 1; cv.height = 1; return; }
+  cv.width = c.width; cv.height = c.height; cv.getContext("2d").drawImage(c, 0, 0);
 }
 async function exportPdf(share) {
-  const b = share ? $("bShare") : $("bPdf"); b.disabled = true; const old = b.textContent; b.textContent = "…";
+  const b = share ? $("pdfShare") : $("pdfGo"); b.disabled = true; const old = b.textContent; b.textContent = "…";
   try {
-    const blob = await board.exportPdf({ light: $("pLight").checked });
+    const blob = await board.exportPdf({ ...pdfOpts });
     const d = new Date(), p = (n) => String(n).padStart(2, "0");
     const name = `ardesia-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.pdf`;
     if (share) {                                                  // Android share sheet: pick Drive and the folder there
       const file = new File([blob], name, { type: "application/pdf" });
-      try { await navigator.share({ files: [file], title: name }); toast("Shared: " + name); }
-      catch (e) { if (e && e.name !== "AbortError") { toast("Could not open the share sheet: " + (e.message || e) + ". Use ⤓ PDF instead."); } }
+      try { await navigator.share({ files: [file], title: name }); $("pdfDlg").close(); toast("Shared: " + name); }
+      catch (e) { if (e && e.name !== "AbortError") { toast("Could not open the share sheet: " + (e.message || e) + ". Use Download instead."); $("pdfDlg").close(); } }
       b.disabled = false; b.textContent = old; return;
     }
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+    $("pdfDlg").close();
     toast(`${name} saved in Downloads (${Math.max(1, Math.round(blob.size / 1024))} KB)`);
-  } catch (e) { console.error(e); toast("Could not make the PDF: " + (e.message || e)); }
+  } catch (e) { console.error(e); toast("Could not make the PDF: " + (e.message || e)); $("pdfDlg").close(); }
   b.disabled = false; b.textContent = old;
 }
 
@@ -340,16 +379,112 @@ function paintKeys() {
   }
 }
 
+
+/* ---------- images: file, clipboard, drop, camera, crop, opacity ---------- */
+const isImg = (f) => /^image\//.test(f.type) || /\.(jpe?g|png|gif|webp|bmp|avif|svg|heic|heif)$/i.test(f.name || "");
+function toggleImgMenu() { const m = $("imgmenu"), open = m.hidden; m.hidden = !open; document.querySelector('#tools [data-act="image"]').setAttribute("aria-expanded", String(open)); }
+function closeImgMenu() { $("imgmenu").hidden = true; const b = document.querySelector('#tools [data-act="image"]'); if (b) b.setAttribute("aria-expanded", "false"); }
+async function importFiles(files, at) {
+  const list = [...files].filter(isImg);
+  if (!list.length) { toast("That is not an image file."); return; }
+  let n = 0;
+  for (const f of list) {
+    try { await board.addImage(f, at ? { x: at.x + n * 36, y: at.y + n * 36 } : undefined); n++; }
+    catch (e) { console.error(e); toast("Could not open " + (f.name || "the image") + (/hei[cf]/i.test((f.type || "") + (f.name || "")) ? ": this browser does not read HEIC, share it as JPEG" : ".")); }
+  }
+  if (n > 1) toast(n + " images added: drag them where you want.");
+}
+async function pasteAny() {
+  if (board.state().hasClip) { board.paste(); return; }
+  try {
+    const fs = [];
+    for (const it of await navigator.clipboard.read()) for (const ty of it.types) if (/^image\//.test(ty)) { fs.push(new File([await it.getType(ty)], "clipboard." + ty.split("/")[1], { type: ty })); break; }
+    if (fs.length) { importFiles(fs); return; }
+  } catch (e) {}
+  toast("Nothing to paste: copy something on the board, or copy an image in another app.");
+}
+function buildImages() {
+  $("imFile").onclick = () => { closeImgMenu(); $("imgFile").click(); };
+  $("imCam").onclick = () => { closeImgMenu(); openCam(); };
+  $("imgFile").onchange = (e) => { const f = [...e.target.files]; e.target.value = ""; if (f.length) importFiles(f); };
+  $("imgCap").onchange = (e) => { const f = [...e.target.files]; e.target.value = ""; if (f.length) importFiles(f); };
+  document.addEventListener("pointerdown", (e) => { if (!e.target.closest("#imgmenu,[data-act=image]")) closeImgMenu(); });
+  document.addEventListener("paste", (e) => {
+    const t = e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.tagName === "MATH-FIELD" || t.isContentEditable)) return;
+    const fs = [...(e.clipboardData ? e.clipboardData.files : [])].filter(isImg);
+    if (fs.length) { e.preventDefault(); importFiles(fs); }
+  });
+  const wrap = $("wrap"), hasFiles = (e) => e.dataTransfer && [...(e.dataTransfer.types || [])].includes("Files");
+  wrap.addEventListener("dragover", (e) => { if (hasFiles(e)) { e.preventDefault(); document.body.classList.add("dropping"); } });
+  wrap.addEventListener("dragleave", (e) => { if (!wrap.contains(e.relatedTarget)) document.body.classList.remove("dropping"); });
+  wrap.addEventListener("drop", (e) => {
+    document.body.classList.remove("dropping");
+    if (!hasFiles(e)) return; e.preventDefault();
+    importFiles(e.dataTransfer.files, board.pageAt(e.clientX, e.clientY));
+  });
+  $("sCrop").onclick = () => board.cropStart(); $("sCropDone").onclick = () => board.cropEnd(); $("sCropReset").onclick = () => board.cropReset();
+  $("sTurn").onclick = () => board.turnImage();
+  $("sOp").oninput = (e) => board.setOpacity(+e.target.value / 100, false);
+  $("sOp").onchange = (e) => board.setOpacity(+e.target.value / 100, true);
+  $("camShot").onclick = snapPhoto; $("camDone").onclick = () => $("camDlg").close();
+  $("camFlip").onclick = () => { camFacing = camFacing === "user" ? "environment" : "user"; startCam(); };
+  $("camSys").onclick = () => { $("camDlg").close(); $("imgCap").click(); };
+  $("camDlg").addEventListener("close", stopCam);
+}
+function paintImgBar() {
+  if (!board) return;
+  const s = board.state(), cr = !!s.cropping;
+  $("imgCtl").hidden = !(s.img && !cr); $("cropCtl").hidden = !cr;
+  document.querySelectorAll("#selbar .std").forEach((b) => { b.hidden = cr; });
+  if (s.img && document.activeElement !== $("sOp")) $("sOp").value = Math.round(s.img.op * 100);
+  $("sCrop").setAttribute("aria-pressed", String(cr));
+}
+/* camera: live preview, one or more shots; every shot becomes an image on the board */
+let camStream = null, camFacing = "environment", camCount = 0;
+function camSay(msg, bad) { const m = $("camMsg"); m.textContent = msg || ""; m.classList.toggle("bad", !!bad); }
+function stopCam() { if (camStream) { camStream.getTracks().forEach((t) => t.stop()); camStream = null; } const v = $("camVideo"); v.srcObject = null; $("camShot").disabled = true; }
+async function openCam() {
+  camCount = 0; camSay("Starting the camera…"); $("camFlip").hidden = true; $("camSys").hidden = true; $("camShot").disabled = true;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {        // no live camera here (old browser, or a page without https): the system camera app
+    toast(window.isSecureContext === false ? "The live camera needs an https page: opening the system camera." : "No live camera in this browser: opening the system camera."); $("imgCap").click(); return;
+  }
+  $("camDlg").showModal(); await startCam();
+}
+async function startCam() {
+  stopCam(); camSay("Starting the camera…");
+  const v = $("camVideo");
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: camFacing }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+    if (!$("camDlg").open) { stopCam(); return; }
+    v.srcObject = camStream; await v.play().catch(() => {});
+    const st = camStream.getVideoTracks()[0].getSettings ? camStream.getVideoTracks()[0].getSettings() : {};
+    v.style.transform = (st.facingMode ? st.facingMode === "user" : camFacing === "user") ? "scaleX(-1)" : "";        // a front camera is shown as a mirror
+    $("camShot").disabled = false; camSay(camCount ? `${camCount} photo${camCount > 1 ? "s" : ""} added. Take another, or press Done.` : "Point the camera and press the button.");
+    try { $("camFlip").hidden = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "videoinput").length < 2; } catch (e) {}
+  } catch (e) {
+    const n = e && e.name;
+    camSay(n === "NotAllowedError" || n === "SecurityError" ? "The camera is blocked. Allow it in the browser (padlock next to the address), then reopen this window." : n === "NotFoundError" || n === "OverconstrainedError" ? "No camera found on this device." : n === "NotReadableError" ? "The camera is in use by another app." : "Could not start the camera: " + (e && e.message || e), true);
+    $("camSys").hidden = false;
+  }
+}
+function snapPhoto() {
+  const v = $("camVideo"); if (!v.videoWidth) return;
+  const k = Math.min(1, 1600 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement("canvas");
+  c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k); c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+  const f = $("camFlash"); f.classList.add("on"); requestAnimationFrame(() => requestAnimationFrame(() => f.classList.remove("on")));
+  board.addImage(c).then(() => { camCount++; camSay(`${camCount} photo${camCount > 1 ? "s" : ""} added. Take another, or press Done.`); }).catch((e) => camSay("Could not keep the photo: " + (e.message || e), true));
+}
+
 /* ---------- start ---------- */
 function onChange(type, data) {
   if (!board) return;
   if (type === "state") paintState();
-  else if (type === "selection" || type === "layout") placeSelBar();
+  else if (type === "selection" || type === "layout") { placeSelBar(); paintImgBar(); }
   else if (type === "graph") showPanel(data);
   else if (type === "graphEdit" && data === gObj) paintPanel();
   else if (type === "toast") toast(data);
 }
-buildRail(); buildBar(); buildPanel();
+buildRail(); buildBar(); buildPanel(); buildImages();
 board = createBoard($("cv"), { storageKey: "ardesia-v1", onChange });
 window.ardesia = board;
 paintState(); placeSelBar();
