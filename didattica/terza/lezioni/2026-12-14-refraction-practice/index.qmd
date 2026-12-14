@@ -1,0 +1,29 @@
+---
+title: "Refraction Practice: Refractive Index and Snell's Law"
+subtitle: "Quando la luce rallenta, di quanto si piega? Esercizi su n = c/v e sulla legge di Snell"
+date: 2026-12-14
+tipo: "Practice"
+categories: [Fisica]
+---
+
+## Esercizi
+
+Tredici esercizi in quattro parti, più due sfide per chi finisce prima o per casa. Parte A: velocità della luce e indice di rifrazione, *n* = *c*/*v*. Parte B: legge di Snell, anche all'inverso (dall'angolo di rifrazione a quello di incidenza). Parte C: le due relazioni insieme, fino all'angolo critico di una fibra ottica. Parte D: ragionamento, per capire quando una misura non può essere giusta e che cosa ci dice un errore della calcolatrice.
+
+Gli angoli si misurano sempre dalla normale e la calcolatrice va in gradi. Per ogni calcolo: equazione, sostituzione, risultato con l'unità, poi un controllo sul verso della deviazione.
+
+[Foglio di esercizi (PDF) ↗](terza_2026-12-14_refraction-practice.pdf){target="_blank" .btn .btn-outline-primary}
+
+## Indici di rifrazione usati negli esercizi
+
+Velocità della luce nel vuoto: *c* = 3.0 × 10^8^ m/s. Gli indici di rifrazione degli esercizi sono questi; quelli della plastica (C1), del liquido (C2) e del nucleo della fibra (C3) non sono dati: vanno ricavati.
+
+| Material | Refractive index *n* | Used in |
+|:--|:-:|:--|
+| Air | 1.00 | A3, B1, B2, B4, C1, C2, C3, D1, D2, E2 |
+| Water | 1.33 | A2, B1, B3 |
+| Perspex | 1.5 | B4 |
+| Glass | 1.52 | A3, B2, B3, D1, D2 |
+| Diamond | 2.4 | A1, E2 |
+| Material X | 1.4 | D3 |
+| Material Y | 1.8 | D3 |
