@@ -32,7 +32,7 @@ body.ard { height: 100vh; height: 100dvh; overscroll-behavior: none; -webkit-use
 .wrap { flex: 1 1 0; min-width: 0; position: relative; }
 .wrap canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 .selbar { position: absolute; z-index: 5; display: flex; gap: .35rem; padding: .3rem; background: var(--card); border: 1px solid var(--border); border-radius: var(--leaf-s); box-shadow: 0 6px 18px rgba(0,0,0,.25); }
-.selbar[hidden], .shapebar[hidden], .toast[hidden], .pop[hidden], .gpanel[hidden], .keys[hidden] { display: none; }
+.selbar[hidden], .shapebar[hidden], .imgmenu[hidden], .imgctl[hidden], .toast[hidden], .pop[hidden], .gpanel[hidden], .keys[hidden] { display: none; }
 .selbar button { min-height: 2.9rem; padding: .3rem .9rem; }
 button.danger { color: var(--danger); border-color: var(--danger); }
 .toast { position: absolute; left: 50%; bottom: 1rem; transform: translateX(-50%); background: var(--card); color: var(--fg); border: 1px solid var(--primary); border-radius: var(--leaf-s); padding: .6rem 1rem; z-index: 6; box-shadow: 0 6px 18px rgba(0,0,0,.25); max-width: 90%; text-align: center; }
@@ -128,3 +128,54 @@ button.add { align-self: flex-start; min-height: 2.6rem; }
 .shapebar button { width: 3rem; height: 3rem; min-width: 0; min-height: 0; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: var(--leaf-xs); }
 .shapebar button svg { width: 2.2rem; height: 2.2rem; }
 .shapebar button[aria-pressed="true"] { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+
+/* ---------- PDF dialog ---------- */
+#pdfDlg { padding: 0; border: 1px solid var(--border); border-radius: var(--leaf); background: var(--card); color: var(--fg); width: min(48rem, 94vw); max-height: 92vh; overflow: auto; }
+#pdfDlg::backdrop { background: rgba(0,0,0,.5); }
+#pdfDlg .dlg { display: flex; flex-direction: column; gap: .8rem; padding: 1rem; margin: 0; }
+#pdfDlg h2 { margin: 0; font-size: 1.25rem; font-weight: 500; }
+.pdf-body { display: flex; gap: 1rem; align-items: flex-start; flex-wrap: wrap; }
+.pdf-opts { flex: 1 1 22rem; display: flex; flex-direction: column; gap: .7rem; min-width: 0; }
+.pdf-opts .opt { display: flex; flex-direction: column; gap: .3rem; }
+.pdf-opts .opt[hidden], .pdf-opts input[hidden] { display: none; }
+.pdf-opts .lbl { font-size: .85rem; color: var(--muted); }
+.pseg { display: flex; flex-wrap: wrap; gap: .3rem; }
+.pseg button { min-height: 2.6rem; padding: .2rem .8rem; }
+.pseg button[aria-pressed="true"] { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+#pdfRange { min-height: 2.6rem; padding: .2rem .6rem; background: var(--card); color: var(--fg); border: 1px solid var(--border); border-radius: var(--leaf-xs); font: inherit; }
+#pdfRange.bad, #pdfInfo.bad { color: var(--danger); }
+.pdf-prev { flex: 0 1 20rem; display: flex; flex-direction: column; align-items: center; gap: .4rem; margin-inline: auto; }
+.pdf-prev .sheet { padding: .6rem; background: color-mix(in srgb, var(--fg) 12%, var(--card)); border-radius: var(--leaf-xs); max-width: 100%; }
+.pdf-prev canvas { display: block; max-width: 100%; height: auto; box-shadow: 0 2px 10px rgba(0,0,0,.3); background-image: linear-gradient(45deg, #ccc 25%, transparent 25%, transparent 75%, #ccc 75%), linear-gradient(45deg, #ccc 25%, #fff 25%, #fff 75%, #ccc 75%); background-size: 12px 12px; background-position: 0 0, 6px 6px; }
+#pdfInfo { margin: 0; font-size: .9rem; color: var(--muted); text-align: center; }
+.pdf-actions { display: flex; align-items: center; gap: .5rem; }
+.pdf-actions .grow { flex: 1; }
+.pdf-actions button { min-height: 3rem; padding: .3rem 1.1rem; }
+.pdf-actions button:disabled { opacity: .4; }
+
+/* ---------- images ---------- */
+.imgmenu { position: absolute; top: .6rem; left: .6rem; z-index: 5; display: flex; flex-direction: column; gap: .35rem; width: min(17rem, calc(100% - 1.2rem)); padding: .5rem; background: var(--card); border: 1px solid var(--border); border-radius: var(--leaf-s); box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+.imgmenu button { min-height: 3.2rem; justify-content: flex-start; text-align: left; padding: .3rem .8rem; }
+.imgmenu p { margin: .1rem .2rem 0; font-size: .8rem; color: var(--muted); }
+.imgctl { display: flex; align-items: center; gap: .35rem; }
+.imgctl .op { display: flex; align-items: center; gap: .4rem; font-size: .9rem; padding: 0 .4rem; }
+.imgctl input[type=range] { width: 7rem; accent-color: var(--primary); height: 2rem; }
+.imgctl .cropnote { font-size: .9rem; color: var(--muted); padding: 0 .4rem; }
+.selbar { flex-wrap: wrap; max-width: calc(100% - 1rem); }
+.rail #tools button[data-act="image"][aria-expanded="true"] { background: var(--card); color: var(--fg); border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary); }
+#camDlg { padding: 0; border: 1px solid var(--border); border-radius: var(--leaf); background: var(--card); color: var(--fg); width: min(42rem, 94vw); max-height: 94vh; overflow: auto; }
+#camDlg::backdrop { background: rgba(0,0,0,.6); }
+#camDlg .dlg { display: flex; flex-direction: column; gap: .7rem; padding: 1rem; margin: 0; }
+#camDlg h2 { margin: 0; font-size: 1.25rem; font-weight: 500; }
+.cam-view { position: relative; background: #000; border-radius: var(--leaf-xs); overflow: hidden; aspect-ratio: 4 / 3; max-height: 62vh; display: flex; justify-content: center; }
+.cam-view video { width: 100%; height: 100%; object-fit: contain; display: block; }
+.cam-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity .35s ease-out; }
+.cam-flash.on { opacity: .85; transition: none; }
+#camMsg { margin: 0; min-height: 1.4em; font-size: .92rem; color: var(--muted); }
+#camMsg.bad { color: var(--danger); }
+.cam-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.cam-actions .grow { flex: 1; }
+.cam-actions button { min-height: 3rem; padding: .3rem 1.1rem; }
+.cam-actions .shot { min-width: 10rem; font-size: 1.05rem; }
+.cam-actions button:disabled { opacity: .4; }
+body.dropping .wrap::after { content: "Drop the image here"; position: absolute; inset: .6rem; z-index: 7; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; background: color-mix(in srgb, var(--card) 70%, transparent); border: 3px dashed var(--primary); border-radius: var(--leaf); pointer-events: none; }

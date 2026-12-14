@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ardesia · Toolbox</title>
-<meta name="description" content="A digital whiteboard for the classroom screen: pen, highlighter, lines, vectors (solid, dashed, dotted), 2D and 3D shapes, colour fill, grid, graphs, lasso copy and paste, PDF export.">
+<meta name="description" content="A digital whiteboard for the classroom screen: pen, highlighter, lines, vectors (solid, dashed, dotted), 2D and 3D shapes, colour fill, grid, graphs, photos and images (file, paste, camera, crop, opacity), lasso copy and paste, PDF export.">
 <meta name="theme-color" content="#071d19">
 <link rel="stylesheet" href="toolbox.css">
 <link rel="stylesheet" href="vendor/mathlive/mathlive-fonts.css">
 <link rel="stylesheet" href="vendor/mathlive/mathlive-static.css">
 <link rel="stylesheet" href="board.css">
 <script src="toolbox.js"></script>
+<script src="refresh.js" defer></script>
 </head>
 <body class="ard">
   <div class="topbar">
@@ -30,10 +31,25 @@
     <div class="wrap" id="wrap">
       <canvas id="cv" role="img" aria-label="Whiteboard"></canvas>
       <div class="shapebar" id="shapebar" hidden aria-label="Shapes"></div>
+      <div class="imgmenu" id="imgmenu" hidden aria-label="Add an image">
+        <button type="button" id="imFile">🖼 Photo or file…</button>
+        <button type="button" id="imCam">📷 Camera…</button>
+        <p>You can also paste an image (Ctrl+V or the Paste button) or drop it on the board.</p>
+      </div>
       <div class="selbar" id="selbar" hidden>
-        <button type="button" id="sCopy">Copy</button>
-        <button type="button" id="sDup">Duplicate</button>
-        <button type="button" id="sDel" class="danger">Delete</button>
+        <span class="imgctl" id="imgCtl" hidden>
+          <button type="button" id="sCrop">✂ Crop</button>
+          <button type="button" id="sTurn" title="Turn 90°" aria-label="Turn 90 degrees">⟳ 90°</button>
+          <label class="op">Opacity <input type="range" id="sOp" min="10" max="100" step="5" aria-label="Opacity"></label>
+        </span>
+        <span class="imgctl" id="cropCtl" hidden>
+          <span class="cropnote">Drag the handles</span>
+          <button type="button" id="sCropReset">Reset crop</button>
+          <button type="button" id="sCropDone" class="primary">✓ Done</button>
+        </span>
+        <button type="button" id="sCopy" class="std">Copy</button>
+        <button type="button" id="sDup" class="std">Duplicate</button>
+        <button type="button" id="sDel" class="std danger">Delete</button>
       </div>
       <div class="toast" id="toast" role="status" hidden></div>
     </div>
@@ -78,8 +94,7 @@
     <button type="button" id="bZoom" aria-label="Reset zoom and position" title="Zoom (pinch with two fingers or Ctrl+wheel). Tap to reset.">⤢ 100%</button>
     <button type="button" id="bPaste" aria-label="Paste" title="Paste the copied objects">Paste</button>
     <span class="sep"></span>
-    <button type="button" id="bPdf" class="primary" title="Download every page as one PDF">⤓ PDF</button>
-    <button type="button" id="bShare" title="Share the PDF: Drive, Gmail, …" hidden>⇪ Share</button>
+    <button type="button" id="bPdf" class="primary" title="Export as PDF: sheet, colours, pages, grid">⤓ PDF</button>
     <button type="button" id="bMore" aria-haspopup="true" aria-expanded="false" aria-label="More">⋯</button>
 
     <div class="pop" id="popGrid" hidden>
@@ -90,13 +105,53 @@
       <label class="row"><input type="checkbox" id="gSnap"> Lines, vectors and shapes snap to the grid</label>
     </div>
     <div class="pop" id="popMore" hidden>
-      <label class="row"><input type="checkbox" id="pLight" checked> PDF on white paper (easy to print)</label>
       <label class="row">Fingers <select id="pPalm" aria-label="Palm rejection"><option value="auto">Auto: pen seen → fingers only move/zoom</option><option value="on">Always: fingers only move/zoom</option><option value="off">Fingers can draw</option></select></label>
       <button type="button" id="mClear">Clear this page</button>
       <button type="button" id="mDelPage" class="danger">Delete this page</button>
     </div>
   </div>
 
+
+  <dialog id="pdfDlg" aria-labelledby="pdfTitle">
+    <form method="dialog" class="dlg" id="pdfForm">
+      <h2 id="pdfTitle">Export PDF</h2>
+      <div class="pdf-body">
+        <div class="pdf-opts">
+          <div class="opt"><span class="lbl">Sheet</span>
+            <div class="pseg" data-opt="format" role="group" aria-label="Sheet"><button type="button" data-v="16:9">16:9 screen</button><button type="button" data-v="a4">A4</button><button type="button" data-v="a3">A3</button><button type="button" data-v="letter">Letter</button></div></div>
+          <div class="opt" id="oOrient"><span class="lbl">Orientation</span>
+            <div class="pseg" data-opt="orient" role="group" aria-label="Orientation"><button type="button" data-v="landscape">▭ Landscape</button><button type="button" data-v="portrait">▯ Portrait</button></div></div>
+          <div class="opt"><span class="lbl">Pages</span>
+            <div class="pseg" data-opt="pages" role="group" aria-label="Pages"><button type="button" data-v="all">All</button><button type="button" data-v="current">This page</button><button type="button" data-v="range">Range…</button></div>
+            <input type="text" id="pdfRange" placeholder="e.g. 1-3, 5" autocomplete="off" inputmode="numeric" aria-label="Pages to print" hidden></div>
+          <div class="opt" id="oPer"><span class="lbl">Pages on a sheet</span>
+            <div class="pseg" data-opt="per" role="group" aria-label="Pages on a sheet"><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="4">4</button><button type="button" data-v="6">6</button></div></div>
+          <div class="opt"><span class="lbl">Colours</span>
+            <div class="pseg" data-opt="colors" role="group" aria-label="Colours"><button type="button" data-v="paper" title="White paper, dark ink: the best for printing">White paper</button><button type="button" data-v="screen" title="As you see it now (dark themes use a lot of ink)">Screen theme</button><button type="button" data-v="bw" title="Black ink, fills in light grey: for photocopies">Black &amp; white</button><button type="button" data-v="gray" title="The colours turned into greys">Grayscale</button><button type="button" data-v="clear" title="No background: only the drawing, to paste on something else">Transparent</button></div></div>
+          <div class="opt"><span class="lbl">Grid</span>
+            <div class="pseg" data-opt="grid" role="group" aria-label="Grid"><button type="button" data-v="board" title="The grid chosen on the board">As on the board</button><button type="button" data-v="none">None</button><button type="button" data-v="grid">Squares</button><button type="button" data-v="dots">Dots</button><button type="button" data-v="lines">Lines</button></div></div>
+        </div>
+        <div class="pdf-prev"><div class="sheet"><canvas id="pdfPrev" aria-label="Preview of the first sheet"></canvas></div><p id="pdfInfo" role="status"></p></div>
+      </div>
+      <div class="pdf-actions"><button type="button" id="pdfCancel">Cancel</button><span class="grow"></span><button type="button" id="pdfShare" hidden>⇪ Share</button><button type="button" class="primary" id="pdfGo">⤓ Download</button></div>
+    </form>
+  </dialog>
+  <dialog id="camDlg" aria-labelledby="camTitle">
+    <div class="dlg">
+      <h2 id="camTitle">Camera</h2>
+      <div class="cam-view"><video id="camVideo" playsinline muted autoplay></video><div class="cam-flash" id="camFlash"></div></div>
+      <p id="camMsg" role="status"></p>
+      <div class="cam-actions">
+        <button type="button" id="camFlip" hidden>⇄ Switch camera</button>
+        <button type="button" id="camSys" hidden>Use the system camera</button>
+        <button type="button" class="primary shot" id="camShot" disabled>● Take photo</button>
+        <span class="grow"></span>
+        <button type="button" id="camDone">Done</button>
+      </div>
+    </div>
+  </dialog>
+  <input type="file" id="imgFile" accept="image/*" multiple hidden>
+  <input type="file" id="imgCap" accept="image/*" capture="environment" hidden>
   <noscript><p class="status">This tool needs JavaScript.</p></noscript>
   <script type="module" src="board.js"></script>
 </body>
