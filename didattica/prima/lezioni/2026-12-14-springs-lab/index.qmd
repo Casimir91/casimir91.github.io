@@ -25,3 +25,9 @@ Una pagina per gruppo, sul portatile. La molla vera risponde, la pagina controll
 :::
 
 [Apri le slide a schermo intero ↗](slides.html){target="_blank" .btn .btn-outline-primary}
+
+## Materiali e indicazioni per lo studio
+
+Dieci esercizi per casa su peso, equilibrio, allungamento e costante elastica, con griglie per il grafico e per il diagramma delle forze.
+
+[Homework: Springs and forces (PDF) ↗](1A_14-12_Springs_homework.pdf){target="_blank" .btn .btn-outline-primary}
