@@ -949,6 +949,7 @@ const LOOKAHEAD = 0.12, TICK_MS = 25, LATE = 0.05;
 // how far ahead the loop is scheduled: more in light mode (a busy phone), much more in a hidden page (its timers are slowed down)
 const ahead = () => (document.hidden ? 1.2 : LITE ? 0.2 : LOOKAHEAD);
 let playing = false, step = 0, nextT = 0, timer = 0;
+window.TbRefreshGuard = () => (playing ? 'Playback is running: stop it first.' : null);   // the Update button waits
 const queue = [];   // steps waiting to be shown by the playhead
 const hits = [];    // recent hits, for the triggered mix oscilloscope: { t, id, seg: {win: Float32Array|null} }
 let cur = -1;

@@ -5,7 +5,7 @@
 const CACHE = 'thumb-app';
 const FILES = [
   'thumb.html', 'thumb.js', 'thumb.css', 'thumb-edit.js', 'radial.js', 'radial.css', 'calculator-engine.js',
-  'toolbox.css', 'toolbox.js', 'thumb.webmanifest',
+  'toolbox.css', 'toolbox.js', 'refresh.js', 'thumb.webmanifest',
   'vendor/mathlive/mathlive.min.mjs', 'vendor/mathlive/mathlive-fonts.css', 'vendor/mathlive/mathlive-static.css',
   '../img/thumb-192.png', '../img/thumb-512.png', '../img/thumb-maskable-512.png', '../img/thumb-apple-180.png',
 ].map((f) => new URL(f, self.location).href);

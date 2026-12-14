@@ -25,14 +25,35 @@
     });
   }
 
+  // «↻ Aggiorna»: la logica è quella del Toolbox (/toolbox/refresh.js), caricata solo al primo tocco
+  const loadRefresh = () => window.TbRefresh ? Promise.resolve(window.TbRefresh) : new Promise((ok, no) => {
+    const s = document.createElement("script");
+    s.src = "/toolbox/refresh.js"; s.setAttribute("data-manual", "");
+    s.onload = () => (window.TbRefresh ? ok(window.TbRefresh) : no()); s.onerror = no;
+    document.head.appendChild(s);
+  });
+  const updateButton = (cls) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = cls; b.textContent = "↻ Aggiorna";
+    b.title = "Cerca una versione più recente di questa pagina e ricarica";
+    b.addEventListener("click", async () => {
+      try { (await loadRefresh()).run(b); }
+      catch (e) { alert("Sei offline: resta la versione salvata."); }
+    });
+    return b;
+  };
+
   document.addEventListener("DOMContentLoaded", () => {
+    // appena ricaricata dal pulsante «Aggiorna»: refresh.js dice «Aggiornato ✓»
+    try { if (sessionStorage.getItem("tb-refreshed")) loadRefresh().catch(() => {}); } catch (e) {}
     // icona e nome per iPhone/iPad: quelli della classe, non quelli generali del sito
     document.querySelectorAll('link[rel="apple-touch-icon"]:not([data-classe])').forEach((l) => l.remove());
     document.querySelectorAll('meta[name="apple-mobile-web-app-title"]').forEach((m) => { m.content = nome; });
 
     const css = document.createElement("style");
     css.textContent = ".classe-install{margin:.25rem 0 1rem}.classe-note{display:inline-block;margin-left:.75rem}" +
-      ".classe-back{position:fixed;left:.75rem;bottom:calc(.75rem + env(safe-area-inset-bottom));z-index:1050;box-shadow:0 2px 10px rgba(0,0,0,.3)}";
+      ".classe-dock{position:fixed;left:.75rem;bottom:calc(.75rem + env(safe-area-inset-bottom));z-index:1050;display:flex;gap:.5rem}" +
+      ".classe-dock .btn{box-shadow:0 2px 10px rgba(0,0,0,.3)}";
     document.head.appendChild(css);
 
     if (!standalone && isHome()) {
@@ -48,15 +69,21 @@
         if (ask) { ask.prompt(); await ask.userChoice; ask = null; btn.hidden = true; return; }
         note.textContent = "Tocca Condividi, poi «Aggiungi a schermata Home».";
       });
-      box.append(btn, note);
+      box.append(btn, updateButton("btn btn-outline-secondary btn-sm ms-2"), note);
       const head = document.getElementById("title-block-header") || document.querySelector("main");
       if (head) head.appendChild(box);
     }
 
-    if (standalone && !isHome()) {         // nell'app non c'è il tasto "indietro" del browser (iPhone/iPad)
-      const a = document.createElement("a");
-      a.className = "btn btn-primary btn-sm classe-back"; a.href = base; a.textContent = "← " + nome;
-      document.body.appendChild(a);
+    if (standalone) {                      // nell'app non ci sono né "indietro" né "ricarica" del browser (iPhone/iPad)
+      const dock = document.createElement("div");
+      dock.className = "classe-dock";
+      if (!isHome()) {
+        const a = document.createElement("a");
+        a.className = "btn btn-primary btn-sm classe-back"; a.href = base; a.textContent = "← " + nome;
+        dock.appendChild(a);
+      }
+      dock.appendChild(updateButton("btn btn-secondary btn-sm"));
+      document.body.appendChild(dock);
     }
   });
 
