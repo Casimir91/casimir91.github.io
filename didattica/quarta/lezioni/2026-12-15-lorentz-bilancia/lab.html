@@ -67,6 +67,10 @@ header{border-bottom:4px solid var(--p)}
 .coin.off{background:transparent;border-color:var(--line)}
 .sw{width:46px;min-height:46px;padding:0;border-radius:50%;border:3px solid var(--line);box-shadow:none}
 .sw.on{border-color:var(--ink);box-shadow:0 0 0 3px var(--p)}
+#avatar{position:fixed;top:12px;left:12px;z-index:8;width:132px;padding:8px 8px 6px;border:3px solid var(--p);border-radius:18px;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 4px 0 var(--p)}
+#avatar svg{width:110px;height:auto}
+#avName{font-size:13px;font-weight:800;line-height:1.15;text-align:center;max-width:116px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:1300px){#avatar{top:auto;bottom:12px}}
 #toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,40px);background:var(--p);color:var(--onG);font-weight:800;padding:14px 26px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;z-index:9}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .tut{background:var(--g2);border-left:6px solid var(--g)}
@@ -90,6 +94,7 @@ dialog#shop .row{margin:8px 0 16px;flex-wrap:wrap}
 </head>
 <body>
 
+<button id="avatar" aria-label="La tua skin: apri le skin"><svg viewBox="80 112 150 102" id="avSvg"></svg><span id="avName"></span></button>
 <header class="noprint"><div class="in">
 <button id="theme" aria-label="Tema chiaro o scuro">☾</button><button id="shopBtn" class="pulse" aria-label="Apri le skin">🎭 Skin · 🪙 <span id="wal">3</span></button><span id="pts">0 punti</span>
 <h1 id="ttl">Bilancia di corrente</h1>
@@ -279,7 +284,9 @@ dialog#shop .row{margin:8px 0 16px;flex-wrap:wrap}
 
 <style>
 @media print{
- :root,:root[data-theme=dark]{--bg:#fff;--ink:#0f201b;--mut:#56675f;--g:#004D43;--onG:#fff;--g2:#e3f1ec;--p:#D6336C;--line:#d6e0db;--soft:#fff;--ok:#137a46;--ko:#b3261e;--gridc:#1d7a63;--g:#004D43!important;--p:#D6336C!important;--g2:#e3f1ec!important;--p2:#fbe4ec!important;color-scheme:light}
+ :root,:root[data-theme=dark]{--bg:#fff;--ink:#0f201b;--mut:#56675f;--g:#004D43;--onG:#fff;--g2:#e3f1ec;--p:#D6336C;--line:#d6e0db;--soft:#fff;--ok:#137a46;--ko:#b3261e;--gridc:#1d7a63;color-scheme:light}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #avatar{display:none!important}
  header,nav,.noprint,.gate,main>section:not(#s7){display:none!important}
  #s7{display:block!important}
  body{font-size:12px}
@@ -356,6 +363,7 @@ function applySkin(tmp) {
   r.setProperty('--g2', `color-mix(in srgb, ${c[0]} 14%, var(--bg))`); r.setProperty('--p2', `color-mix(in srgb, ${c[1]} 16%, var(--bg))`);
   r.setProperty('--head', dark ? `color-mix(in srgb, ${c[0]} 30%, #0b1512)` : c[0]); r.setProperty('--onG', dark ? '#06130f' : '#ffffff');
   const t = $('ttl'); if (t) t.textContent = S.build.name.trim() || 'Bilancia di corrente';
+  if (typeof drawAvatar === 'function' && $('avSvg')) try { drawAvatar($('avSvg')); } catch {}
 }
 function applyBuild() { LW = S.build.L && S.build.N ? S.build.L / 100 * S.build.N : .04; }
 function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2200); }
@@ -557,7 +565,7 @@ const RENDER = {};
 
 /* ---------- 0 SQUADRA E COSTRUZIONE ---------- */
 RENDER[0] = () => {
-  bind('grp', () => S.grp, v => S.grp = v);
+  bind('grp', () => S.grp, v => { S.grp = v; drawAvatar($('avSvg')); });
   $('names').innerHTML = S.names.slice(0, 2).map((n, i) => `<label style="display:block;margin-top:8px">Studente ${i + 1}${i === 1 ? ' (lascia vuoto se lavori da solo)' : ''}<input data-n="${i}" value="${esc(n)}" placeholder="nome cognome"></label>`).join('');
   $('names').querySelectorAll('input').forEach(e => e.oninput = () => { S.names[+e.dataset.n] = e.value; save(); roles(); });
   roles();
@@ -755,7 +763,14 @@ $('pImp').onchange = async () => {
     $('pMsg').textContent = '✓ Profilo caricato.';
   } catch { $('pMsg').textContent = '✗ Non riesco a leggere il file.'; }
 };
-function redrawRigs() { if (S.step === 0) paintBuild(); else if (S.step === 1 || S.step === 2) drawSim(); }
+function drawAvatar(s) {
+  if (!s) return; s.innerHTML = '';
+  el('rect', { x: 85, y: 192, width: 140, height: 18, rx: 2, fill: 'var(--mut)', 'fill-opacity': .6 }, s);
+  drawPoles(s);
+  if (s.id === 'avSvg') $('avName').textContent = String(S.grp || '').trim() || 'il tuo team';
+}
+$('avatar').onclick = () => $('shopBtn').click();
+function redrawRigs() { drawAvatar($('avSvg')); if (S.step === 0) paintBuild(); else if (S.step === 1 || S.step === 2) drawSim(); }
 function drawRig(s = $('rig'), I = simI, D = simDir) {
   s.innerHTML = ''; const r = simRead(I, D), n = S.build.N || 1, nm = S.build.name.trim();
   el('line', { x1: 20, y1: 250, x2: 360, y2: 250, stroke: 'var(--line)', 'stroke-width': 2 }, s);
@@ -841,10 +856,10 @@ $('cLock').onclick = () => {
 /* ---------- 3 GRAFICO ---------- */
 const AX = { x0: 60, x1: 580, y0: 20, y1: 380 };
 const XS = [[1, .1], [2, .5], [3, .5], [3.5, .5], [4, .5], [5, 1], [6, 1]];
-const WS = [[2, .5], [4, 1], [6, 1], [8, 2], [10, 2], [12, 2], [15, 5], [20, 5], [25, 5], [30, 5], [40, 10], [50, 10], [60, 10], [80, 20], [100, 20], [120, 20]];
+const WS = [[2, .5], [4, 1], [6, 1], [8, 2], [10, 2], [12, 2], [15, 5], [20, 5], [25, 5], [30, 5], [40, 10], [50, 10], [60, 10], [80, 20], [100, 20], [120, 20], [150, 50], [200, 50], [250, 50], [300, 50], [400, 100], [500, 100]];
 function scale() {
   const Gd = goodRows(), mx = Math.max(...Gd.map(o => o.a), .5), mw = Math.max(...Gd.map(o => o.F), 1);
-  const [xm, xM] = XS.find(a => a[0] >= mx * 1.05) || XS.at(-1), [wm, wM] = WS.find(a => a[0] >= mw * 1.05) || WS.at(-1);
+  const [xm, xM] = XS.find(a => a[0] >= mx * 1.05) || [Math.ceil(mx * 1.05), 1], [wm, wM] = WS.find(a => a[0] >= mw * 1.05) || [Math.ceil(mw * 1.05 / 100) * 100, 100];
   const xmin = (AX.x1 - AX.x0) / (xm / xM * 10) >= 4 ? xM / 10 : xM / 5, wmin = (AX.y1 - AX.y0) / (wm / wM * 10) >= 4 ? wM / 10 : wM / 5;
   return { xm, xM, wm, wM, xmin, wmin, X: x => AX.x0 + x / xm * (AX.x1 - AX.x0), Y: w => AX.y1 - w / wm * (AX.y1 - AX.y0), IX: px => (px - AX.x0) / (AX.x1 - AX.x0) * xm, IY: py => (AX.y1 - py) / (AX.y1 - AX.y0) * wm };
 }
@@ -1084,7 +1099,7 @@ RENDER[LAST] = () => {
   const dp = N(S.cal.rp) - r0(), dm = N(S.cal.rm) - r0();
   $('report').innerHTML = `<div class="rep">
   <h2>Bilancia di corrente · Fisica 4A · 15 dicembre 2026</h2>
-  <p style="font-size:17px"><b>Team ${esc(S.grp)}</b> · ${names.map(esc).join(' · ')}</p>
+  <svg viewBox="80 112 150 102" id="repAv" style="width:120px;float:right"></svg><p style="font-size:17px"><b>Team ${esc(S.grp)}</b> · ${names.map(esc).join(' · ')}</p>
   <div class="card"><h3 style="margin-top:0">La bilancia «${esc(bd.name.trim() || 'senza nome')}»</h3><svg viewBox="0 58 380 204" id="repRig" style="max-width:380px;display:block"></svg>
    <p>Magnete <b>${MG.n}</b> · filo nel campo <b>L = ${bd.L} cm</b> · <b>N = ${bd.N}</b> ${bd.N === 1 ? 'passaggio' : 'passaggi'} (N·L = ${f(LW, 3)} m).</p>
    <p>Sensibilità: <b>${f(k / G, 2)} g per ogni ampere</b>. Con la risoluzione del display (0,01 g) la bilancia distingue variazioni di corrente di circa <b>${f(0.01 / (k / G), 3)} A</b>.</p>
@@ -1106,13 +1121,14 @@ RENDER[LAST] = () => {
   <div class="card"><h3 style="margin-top:0">Domande: ${quizPts()} / ${QUIZ.length} giuste</h3>
    ${QUIZ.map((Q, i) => { const a = S.q[Q.id] ? S.q[Q.id].sel : null, ok = a === Q.c; return `<p style="margin:.5em 0"><b>${ok ? '✓' : '✗'} ${i + 1}. ${Q.q}</b><br>Tua risposta: ${a != null ? esc(Q.o[a]) : '–'}${ok ? '' : ` · giusta: <b>${esc(Q.o[Q.c])}</b>`}<br><span class="mut">${esc((!ok && a != null && Q.fb[a] ? Q.fb[a] + ' ' : '') + (Q.fb[Q.c] || ''))}</span></p>`; }).join('')}
   </div>
-  <p class="mut">Classifica: ${totalPts(true)} punti (sfida ${ce.pts} · incognita ${me.pts} · grafico ${plotPts()} · anomalo ${anomPts()} · commesse ${ctPts()} · domande ${quizPts()}). I punti sono un gioco, non fanno media.${Object.keys(S.unlocked).length ? ' Passi sbloccati dal docente: ' + Object.keys(S.unlocked).map(s => +s).join(', ') + '.' : ''}</p>
+  <p class="mut">Classifica: ${totalPts(true)} punti (sfida ${ce.pts} · incognita ${me.pts} · grafico ${plotPts()} · commesse ${ctPts()} · domande ${quizPts()}). I punti sono un gioco, non fanno media.${Object.keys(S.unlocked).length ? ' Passi sbloccati dal docente: ' + Object.keys(S.unlocked).map(s => +s).join(', ') + '.' : ''}</p>
   </div>`;
-  drawGK($('repG'), true); drawRig($('repRig'), 0, 1);
+  drawGK($('repG'), true); drawRig($('repRig'), 0, 1); drawAvatar($('repAv'));
 };
 $('print').onclick = () => {
   const t = document.title; document.title = `Bilancia di corrente 4A - Team ${String(S.grp).replace(/[^A-Za-zÀ-ÿ0-9 ]+/g, '')}`;
-  window.print(); setTimeout(() => document.title = t, 1000);
+  const th = document.documentElement.dataset.theme; document.documentElement.dataset.theme = 'light'; applySkin(); RENDER[LAST]();
+  window.print(); setTimeout(() => { document.title = t; document.documentElement.dataset.theme = th; applySkin(); RENDER[LAST](); }, 1000);
 };
 
 const TKEY = 'bilancia-corrente-theme';
