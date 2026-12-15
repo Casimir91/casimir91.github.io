@@ -6,7 +6,7 @@ Uso (dalla radice del sito; richiede rsvg-convert: brew install librsvg):
     python3 scripts/gen-tool-icons.py --palette scelte.json  # colori scelti nella pagina "Icone dei tool"
     python3 scripts/gen-tool-icons.py --out /tmp/prova       # altra cartella
 
-Per ogni tool (clock, calculator, weighted, classkit, stats, snake, graph, wordle, arkana, alba):
+Per ogni tool (clock, calculator, weighted, classkit, stats, snake, graph, wordle, arkana, alba, ardesia):
   <id>.svg           favicon vettoriale (angoli arrotondati)
   <id>-32.png        favicon bitmap per schede e Safari
   <id>-apple-180.png apple-touch-icon (a tutto campo: iOS applica la sua maschera)
@@ -14,7 +14,7 @@ Per ogni tool (clock, calculator, weighted, classkit, stats, snake, graph, wordl
 Per Colours (usa i nomi gia' presenti nel sito):
   colors-192.png, colors-512.png, colors-maskable-512.png, colors-apple-180.png, colors-og.png (256)
 
-Thumb, Groovebox: set PWA (192, 512, maskable, apple, og). Mosaicus: og + mosaicus-app-192/512.png (da copiare in mosaicus/app/icons/icon-192/512.png; icon.svg si ricolora a mano).
+Thumb, Groovebox, Ardesia: set PWA (192, 512, maskable, apple, og); Ardesia anche svg e 32 px. Mosaicus: og + mosaicus-app-192/512.png (da copiare in mosaicus/app/icons/icon-192/512.png; icon.svg si ricolora a mano).
 Il Timer e' una scheda di Clock: usa le immagini di Clock.
 
 Ruoli di colore: bg sfondo, acc accento, sec secondario, dim tessere spente, mid linee e tessere medie.
@@ -25,6 +25,7 @@ import argparse, json, math, os, subprocess
 ap = argparse.ArgumentParser()
 ap.add_argument("--out", default=None)
 ap.add_argument("--palette", default=None, help="JSON esportato dalla pagina Icone dei tool")
+ap.add_argument("--only", nargs="+", default=None, help="genera solo queste icone (es. --only ardesia)")
 args = ap.parse_args()
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = args.out or os.path.join(ROOT, "img")
@@ -34,8 +35,9 @@ G = {"bg": "#071D19", "acc": "#C6F432", "sec": "#1A8E7B"}   # Acid notte
 AMB = "#F2B84B"
 OG_PX = 256        # anteprima social: sotto i 300 px WhatsApp mostra la scheda compatta (miniatura a sinistra)
 OWN_BG = {"alba": "#003945"}   # Alba: petrolio di Electro dreams, come la pagina (oro sul petrolio)
-IDS = ["clock", "calculator", "weighted", "classkit", "stats", "graph", "wordle", "arkana", "alba", "colors", "thumb", "groovebox", "mosaicus", "report"]
-PWA = ("colors", "thumb", "groovebox")   # icone con set PWA: 192, 512, maskable, apple, og
+IDS = ["clock", "calculator", "weighted", "classkit", "stats", "graph", "wordle", "arkana", "alba", "colors", "thumb", "groovebox", "mosaicus", "report", "ardesia"]
+PWA = ("colors", "thumb", "groovebox", "ardesia")   # icone con set PWA: 192, 512, maskable, apple, og
+FAVICON_TOO = ("ardesia",)   # di questi PWA si scrivono anche <id>.svg e <id>-32.png (le pagine non hanno icone proprie)
 
 PAL = json.load(open(args.palette)) if args.palette else {}
 if PAL.get("globale") and not PAL.get("icone"):
@@ -135,6 +137,10 @@ def glyph(i, c):
         return (f'<rect x="124" y="80" width="264" height="352" rx="30" fill="none" stroke="{acc}" stroke-width="26"/>'
                 f'{Ln(172,150,296,150,acc,24)}{Ln(172,206,340,206,sec,18)}{Ln(172,246,300,246,sec,18)}'
                 f'<polyline points="172,380 226,328 276,352 340,288" fill="none" stroke="{acc}" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>')
+    if i == "ardesia":   # triangolo rettangolo (accento) e pi greco (secondario) a fianco
+        return (f'<polygon points="64,392 64,176 240,392" fill="{acc}" stroke="{acc}" stroke-width="16" stroke-linejoin="round"/>'
+                f'<g fill="none" stroke="{sec}" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">'
+                f'<path d="M276 196 H436"/><path d="M311.2 196 L305.2 384"/><path d="M394.4 196 V332 Q394.4 388 428.4 378"/></g>')
     raise KeyError(i)
 
 
@@ -152,6 +158,8 @@ def render(text, path, size):
 
 
 for i in IDS:
+    if args.only and i not in args.only:
+        continue
     c = resolve(i)
     body = glyph(i, c)
     P = lambda name: os.path.join(OUT, name)
@@ -162,6 +170,9 @@ for i in IDS:
         render(svg(c["bg"], body, False, sc), P(f"{i}-maskable-512.png"), 512)
         render(svg(c["bg"], body, False), P(f"{i}-apple-180.png"), 180)
         render(svg(c["bg"], body, False), P(f"{i}-og.png"), OG_PX)
+        if i in FAVICON_TOO:
+            open(P(f"{i}.svg"), "w").write(svg(c["bg"], body, True))
+            render(svg(c["bg"], body, True), P(f"{i}-32.png"), 32)
     elif i == "mosaicus":
         render(svg(c["bg"], body, False), P("mosaicus-og.png"), OG_PX)
         render(svg(c["bg"], body, True), P("mosaicus-app-192.png"), 192)

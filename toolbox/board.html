@@ -4,7 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ardesia · Toolbox</title>
+<!-- tool-meta:start (generato da scripts/apply-tool-meta.py: non modificare a mano) -->
 <meta name="description" content="A digital whiteboard for the classroom screen: pen, highlighter, lines, vectors (solid, dashed, dotted), 2D and 3D shapes, colour fill, grid, graphs, photos and images (file, paste, camera, crop, opacity), lasso copy and paste, PDF export.">
+<link rel="icon" type="image/svg+xml" href="../img/ardesia.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../img/ardesia-32.png">
+<link rel="apple-touch-icon" href="../img/ardesia-apple-180.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ermesfrosi.it">
+<meta property="og:title" content="Ardesia · Toolbox">
+<meta property="og:description" content="A digital whiteboard for the classroom screen: pen, highlighter, lines, vectors (solid, dashed, dotted), 2D and 3D shapes, colour fill, grid, graphs, photos and images (file, paste, camera, crop, opacity), lasso copy and paste, PDF export.">
+<meta property="og:url" content="https://ermesfrosi.it/toolbox/board.html">
+<meta property="og:image" content="https://ermesfrosi.it/img/ardesia-og.png">
+<meta property="og:image:width" content="256">
+<meta property="og:image:height" content="256">
+<meta property="og:image:alt" content="Triangolo rettangolo verde e pi greco">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Ardesia · Toolbox">
+<meta name="twitter:description" content="A digital whiteboard for the classroom screen: pen, highlighter, lines, vectors (solid, dashed, dotted), 2D and 3D shapes, colour fill, grid, graphs, photos and images (file, paste, camera, crop, opacity), lasso copy and paste, PDF export.">
+<meta name="twitter:image" content="https://ermesfrosi.it/img/ardesia-og.png">
+<!-- tool-meta:end -->
 <meta name="theme-color" content="#071d19">
 <link rel="stylesheet" href="toolbox.css">
 <link rel="stylesheet" href="vendor/mathlive/mathlive-fonts.css">
@@ -12,11 +30,18 @@
 <link rel="stylesheet" href="board.css">
 <script src="toolbox.js"></script>
 <script src="refresh.js" defer></script>
+<link rel="manifest" href="board.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ardesia">
+<script src="board-app.js" defer></script>
 </head>
 <body class="ard">
   <div class="topbar">
     <a href="index.html">← Toolbox</a>
     <span class="status" id="hint">Ardesia · whiteboard</span>
+    <button type="button" class="toggle tb-q" id="pwaBtn" hidden aria-label="Install as an app" title="Install as an app (works offline)">⤓</button>
+    <button type="button" class="toggle tb-q" id="fsBtn" hidden aria-pressed="false" aria-label="Full screen" title="Full screen"><svg class="i-in" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="i-out" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
     <div class="themebar" id="themebar"></div>
   </div>
 

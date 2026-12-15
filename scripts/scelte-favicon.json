@@ -11,5 +11,6 @@
 "groovebox":{"bg":"#293133","acc":"#00ff40","dim":"#197f6d","mid":"#08d6ad"},
 "colors":{"bg":"#293133","acc":"#00ff40","mid":"#00ff86","sec":"#00ffcc"},
 "arkana":{"bg":"#293133","acc":"#00ff40"},
+"ardesia":{"bg":"#293133","acc":"#00ff40","sec":"#00ffcc","mid":"#08d6ad"},
 "wordle":{"bg":"#293133","acc":"#00ff40","dim":"#197f6d","mid":"#08d6ad","amb":"#342304"}},
 "modificateAMano":{"wordle":{"amb":"#342304"}}}

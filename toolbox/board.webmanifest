@@ -1,0 +1,17 @@
+{
+  "id": "ardesia",
+  "name": "Ardesia",
+  "short_name": "Ardesia",
+  "description": "A digital whiteboard for the classroom screen: pen, vectors, graphs, pages, PDF. Works offline.",
+  "lang": "en",
+  "start_url": "board.html?source=pwa",
+  "scope": "board.html",
+  "display": "standalone",
+  "background_color": "#293133",
+  "theme_color": "#071d19",
+  "icons": [
+    { "src": "../img/ardesia-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "../img/ardesia-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "../img/ardesia-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
