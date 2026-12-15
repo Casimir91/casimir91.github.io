@@ -271,6 +271,56 @@ svg text{font-family:var(--sans)}
   <aside class="notes">~8 min. Parti dalla domanda buffa: «come si pesa una corrente?». Una corrente non ha massa: la «pesiamo» perché il campo di un magnete spinge il filo, e il filo (fisso) spinge indietro il magnete, che sta su una bilancia: è la bilancia di corrente (current balance, ampere balance), lo strumento con cui Kelvin misurava le correnti. Descrivi l'apparato: magnete sul piatto, filo teso fra i poli e fissato a un supporto indipendente. Previsione numerica a mano alzata, si conta (Maiusc+clic annulla): 2,0 A, L = 4 cm, B = 0,13 T. NON risolvere ora: si chiude alla slide «Il conteggio» dopo il laboratorio. Risposta: F = iLB = 2,0 · 0,040 · 0,13 = 10,4 mN → Δm = F/g = 1,06 g (B). Controllo ordini di grandezza: A (0,01 g) vorrebbe F ≈ 0,1 mN, C (100 g) quasi 1 N: servirebbe un magnete 100 volte più forte. Misconcezione attesa: «il filo non tocca il magnete, quindi non succede niente»; è proprio ciò che la bilancia smentisce. Il libro (p. 374) pone la stessa domanda sul principio della dinamica da invocare.</aside>
 </section>
 
+<!-- 2b · STRUMENTI: animazione del fenomeno (bilancia di corrente) -->
+<section data-background-color="#FFFFFF" class="m-st" id="animSec">
+  <div class="s">
+    <div class="topic">Magnetismo · Forza di Lorentz</div>
+    <h2 style="margin-bottom:10px">Che cosa succede quando passa la corrente</h2>
+    <div class="cols">
+      <div class="l23">
+        <svg viewBox="0 30 640 380" width="100%" id="anSvg" aria-label="Animazione della bilancia di corrente">
+          <defs><marker id="ahP" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#D6336C"/></marker>
+                <marker id="ahI" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#00302A"/></marker></defs>
+          <line x1="20" y1="400" x2="620" y2="400" stroke="#00302A" stroke-width="3"/>
+          <path d="M300 214V70H560V400" fill="none" stroke="#8a9a95" stroke-width="7"/>
+          <text x="560" y="58" font-size="20" fill="#56675f" text-anchor="middle">supporto fisso</text>
+          <rect x="150" y="340" width="300" height="56" rx="8" fill="#DCE6E3" stroke="#00302A" stroke-width="2"/>
+          <rect x="222" y="350" width="156" height="34" rx="5" fill="#0a1f17"/>
+          <text id="anDisp" x="300" y="375" font-size="22" font-weight="800" fill="#7CFF9B" text-anchor="middle" font-family="monospace">183,74 g</text>
+          <g id="anMag" style="transition:transform .8s">
+            <rect x="170" y="328" width="260" height="12" fill="#b8c6c1"/>
+            <rect x="200" y="298" width="200" height="30" rx="3" fill="#8a9a95"/>
+            <rect x="200" y="160" width="68" height="140" rx="3" fill="#FF7AB2"/>
+            <rect x="332" y="160" width="68" height="140" rx="3" fill="#004D43"/>
+            <text x="234" y="290" font-size="28" font-weight="800" fill="#00302A" text-anchor="middle">N</text>
+            <text x="366" y="290" font-size="28" font-weight="800" fill="#fff" text-anchor="middle">S</text>
+            <g stroke="#00302A" stroke-width="2.5" marker-end="url(#ahI)" opacity=".55"><line x1="272" y1="176" x2="322" y2="176"/><line x1="272" y1="284" x2="322" y2="284"/></g>
+            <text x="300" y="150" font-size="22" font-weight="800" fill="#00302A" text-anchor="middle" opacity=".7">B →</text>
+            <g id="anR" style="opacity:0;transition:opacity .6s"><line x1="172" y1="300" x2="172" y2="196" stroke="#D6336C" stroke-width="9" marker-end="url(#ahP)"/>
+              <text x="150" y="240" font-size="28" font-weight="800" fill="#D6336C" text-anchor="end">−F</text><text x="150" y="266" font-size="18" font-weight="700" fill="#D6336C" text-anchor="end">sul magnete</text></g>
+          </g>
+          <g id="anWB" style="opacity:0;transition:opacity .6s">
+            <circle cx="300" cy="230" r="44" fill="none" stroke="#00302A" stroke-width="2.5" stroke-dasharray="10 9" class="anSpin"/>
+            <circle cx="300" cy="230" r="78" fill="none" stroke="#00302A" stroke-width="2.5" stroke-dasharray="10 9" class="anSpin"/>
+            <text x="390" y="140" font-size="20" font-weight="700" fill="#00302A">campo del filo</text>
+          </g>
+          <circle id="anW" cx="300" cy="230" r="16" fill="#fff" stroke="#00302A" stroke-width="3"/>
+          <g id="anX" stroke="#00302A" stroke-width="3" style="opacity:0"><line x1="290" y1="220" x2="310" y2="240"/><line x1="310" y1="220" x2="290" y2="240"/></g>
+          <circle id="anD" cx="300" cy="230" r="4" fill="#00302A" style="opacity:0"/>
+          <g id="anF" style="opacity:0;transition:opacity .6s"><line id="anFl" x1="300" y1="250" x2="300" y2="292" stroke="#D6336C" stroke-width="7" marker-end="url(#ahP)"/>
+            <text id="anFt" x="290" y="282" font-size="24" font-weight="800" fill="#D6336C" text-anchor="end">F</text></g>
+        </svg>
+      </div>
+      <div class="card" style="font-size:25px;line-height:1.35" data-prevent-swipe>
+        <div id="anCap" style="min-height:250px"></div>
+        <button class="btn" id="anInv" style="font-size:21px;margin-top:10px">⇄ inverti la corrente</button>
+      </div>
+    </div>
+    <span class="fragment" data-an="1"></span><span class="fragment" data-an="2"></span><span class="fragment" data-an="3"></span><span class="fragment" data-an="4"></span>
+  </div>
+  <aside class="notes">~3 min, prima della formula. Quattro clic, uno per fenomeno; il numero della domanda iniziale resta aperto (il display non mostra quanto cala). 1: accendo ⊗: il campo del magnete (da N a S) spinge il filo in basso, F = i L × B (pollice nel foglio, dita a destra, il palmo spinge giù). 2: il filo non scende, è fisso al supporto: e la bilancia? 3: con la corrente il filo è a sua volta un magnete (Ørsted, 4/12): il suo campo gira in senso orario attorno al filo; a sinistra del filo punta in su e spinge il polo N in su, a destra punta in giù e spinge il polo S in su (un polo sud va contro il campo). 4: −F sul magnete, terzo principio: il magnete preme meno sul piatto, la lettura cala. Il pulsante «inverti» ribalta tutto: lettura che sale. Errore atteso (emerso il 15/12): «la forza sul filo è in giù, quindi la bilancia segna di più»: la bilancia pesa il magnete, non il filo. Contrasto: nel problema modello 3 del libro è il filo ad essere appeso alla bilancia e la lettura sale.</aside>
+</section>
+
 <!-- 3 · STRUMENTI: la legge e l'anatomia della formula -->
 <section data-background-color="#FFFFFF" class="m-st">
   <div class="s">
@@ -503,6 +553,9 @@ svg text{font-family:var(--sans)}
   </div>
   <aside class="notes">Il check formativo è un Google Form a scelta multipla su Classroom (Quiz assignment), non entra in nessuna media. In questa lezione va assegnato come compito prima della lezione del 22/12: non c'è il tempo in aula.</aside>
 </section>
+
+<style>.anSpin{animation:anRot 3s linear infinite}.anRev .anSpin{animation-direction:reverse}@keyframes anRot{to{stroke-dashoffset:-38}}</style>
+
 
 </div></div>
 <script>/*!
@@ -1136,7 +1189,39 @@ svg text{font-family:var(--sans)}
   };
 })(window);
 </script>
-
+<script>
+(function () {
+  var sec = document.getElementById('animSec'), st = 0, dir = 1, $ = function (i) { return document.getElementById(i); };
+  var CAP = [
+    'Corrente spenta: il magnete sta sul piatto, il filo è fermo su un supporto e <b>non tocca</b> la bilancia.',
+    'Accendo la corrente (⊗, entra nel foglio). Il campo del magnete spinge il filo: <b>F = i L × B</b>, verso il basso.',
+    'Ma il filo è fissato al supporto e non si muove. E la bilancia? Con la corrente il filo diventa <b>a sua volta un magnete</b> (Ørsted): il suo campo gira attorno al filo.',
+    'Il campo del filo spinge entrambi i poli del magnete verso l\'alto: <b>−F</b>, azione e reazione.',
+    'Il magnete preme meno sul piatto: <b>la lettura cala</b>. La bilancia pesa il magnete, non il filo.'
+  ];
+  function upd() {
+    var on = st >= 1, up = dir > 0;
+    $('anX').style.opacity = on && up ? 1 : 0; $('anD').style.opacity = on && !up ? 1 : 0;
+    $('anW').setAttribute('fill', on ? '#FFE1EE' : '#fff');
+    $('anF').style.opacity = st >= 1 ? 1 : 0;
+    $('anFl').setAttribute('y1', up ? 250 : 210); $('anFl').setAttribute('y2', up ? 292 : 168); $('anFt').setAttribute('y', up ? 282 : 196);
+    $('anWB').style.opacity = st >= 2 ? 1 : 0; $('anSvg').classList.toggle('anRev', !up);
+    $('anR').style.opacity = st >= 3 ? 1 : 0;
+    var r = $('anR').querySelector('line'); r.setAttribute('y1', up ? 300 : 196); r.setAttribute('y2', up ? 196 : 300);
+    $('anMag').style.transform = st >= 4 ? (up ? 'translateY(-4px)' : 'translateY(3px)') : 'none';
+    $('anDisp').textContent = st >= 4 ? (up ? '▼ cala' : '▲ sale') : '183,74 g';
+    var c = CAP[st];
+    if (!up && st >= 1) c = c.replace('(⊗, entra nel foglio)', '(⊙, esce dal foglio)').replace('verso il basso', 'verso l\'alto').replace('verso l\'alto: <b>−F</b>', 'verso il basso: <b>−F</b>').replace('preme meno', 'preme di più').replace('la lettura cala', 'la lettura sale');
+    $('anCap').innerHTML = c;
+  }
+  $('anInv').addEventListener('click', function () { dir = -dir; upd(); this.blur(); });
+  Deck.onReady(function () {
+    Reveal.on('fragmentshown', function (e) { if (sec.contains(e.fragment) && e.fragment.dataset.an) { st = +e.fragment.dataset.an; upd(); } });
+    Reveal.on('fragmenthidden', function (e) { if (sec.contains(e.fragment) && e.fragment.dataset.an) { st = +e.fragment.dataset.an - 1; upd(); } });
+  });
+  upd();
+})();
+</script>
 <script>Deck.start({});</script>
 </body>
 </html>
