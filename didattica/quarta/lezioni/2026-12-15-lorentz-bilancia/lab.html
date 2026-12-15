@@ -67,9 +67,9 @@ header{border-bottom:4px solid var(--p)}
 .coin.off{background:transparent;border-color:var(--line)}
 .sw{width:46px;min-height:46px;padding:0;border-radius:50%;border:3px solid var(--line);box-shadow:none}
 .sw.on{border-color:var(--ink);box-shadow:0 0 0 3px var(--p)}
-#avatar{position:fixed;top:12px;left:12px;z-index:8;width:132px;padding:8px 8px 6px;border:3px solid var(--p);border-radius:18px;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 4px 0 var(--p)}
-#avatar svg{width:110px;height:auto}
-#avName{font-size:13px;font-weight:800;line-height:1.15;text-align:center;max-width:116px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#avatar{position:fixed;top:10px;left:10px;z-index:8;width:112px;padding:6px 6px 5px;border:3px solid var(--p);border-radius:18px;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 4px 0 var(--p)}
+#avatar svg{width:92px;height:auto}
+#avName{font-size:12px;font-weight:800;line-height:1.15;text-align:center;max-width:98px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:1300px){#avatar{top:auto;bottom:12px}}
 #toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,40px);background:var(--p);color:var(--onG);font-weight:800;padding:14px 26px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;z-index:9}
 #toast.show{opacity:1;transform:translate(-50%,0)}
@@ -247,7 +247,7 @@ dialog#shop .row{margin:8px 0 16px;flex-wrap:wrap}
 <!-- 6 CHIUSURA -->
 <section id="s6" hidden>
 <h2>Passo 6 · Torniamo alla domanda</h2>
-<h3>In classe hai previsto: una corrente di 2 A «pesa»…</h3>
+<h3>In classe hai previsto: accendo la corrente ⊗ e la bilancia…</h3>
 <div id="predQ"></div>
 <div id="predOut" class="card" hidden></div>
 <h3>Controllo finale</h3>
@@ -301,7 +301,9 @@ dialog#shop .row{margin:8px 0 16px;flex-wrap:wrap}
 
 <script>
 {
-const TEACHER = 'corrente', DEMOCODE = 'prova';
+/* codici scelti dal docente: qui solo l'impronta SHA-256 di SALT|codice, mai la parola */
+const CODE_SALT = 'lab-4A-bilancia-2026', TEACHER_H = '9334c0032c253bd040833170548e7ce03cc247541ef98e845cf24fbb9ea13d70', DEMO_H = 'e075290ba3101bd753836fb67cc785e36a614c6765c5c2ab976d53b515c1bee7';
+async function codeHash(c) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(CODE_SALT + '|' + c)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 /* MODE: scelto quando si genera il lab, mai dagli studenti. 'sim' = bilancia virtuale con parametri nascosti per ogni gruppo. */
 const MODE = 'sim';
 const G = 9.81; let LW = 0.040;
@@ -331,6 +333,7 @@ const blank = () => ({
   gp: null, g: { W: '', X: '', G: '', B: '', U: '' }, gOk: false,
   my: { f: '', i: '', done: false },
   q: {}, pred: null, plotWrong: 0, anom: null, anomWrong: 0, unl: {},
+  log: { t0: 0, lv: {}, k: 0, p: 0, m: 0, v: 0, s: 0, demo: 0, lv0: 0 },
   ct: [{ s: '', mag: '', L: 0, N: 0, tries: 0, ok: false, last: null }, { s: '', mag: '', L: 0, N: 0, tries: 0, ok: false, last: null }],
   build: { mag: '', L: 0, N: 0, name: '', skin: 'smeraldo', tex: 'liscio', stk: '', txt: '', flag: '' }
 });
@@ -350,6 +353,18 @@ const wallet = () => 3 + Object.values(P.earned).reduce((a, b) => a + (+b || 0),
 function hashP(o) { let h = 5381; const t = PSALT + JSON.stringify(o); for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) >>> 0; return h.toString(36); }
 ['tex', 'stk', 'txt', 'flag', 'skin'].forEach(k => { if (P.eq[k] != null) S.build[k] = P.eq[k]; });
 S.unl = Object.assign({}, P.unl || {}, S.unl || {});
+/* registro della sessione: tempi e modo d'uso, riportati in piccolo nel report */
+if (!S.log || typeof S.log !== 'object') S.log = blank().log;
+if (!S.log.t0) S.log.t0 = Date.now();
+{
+  let dirty = false; const L = () => S.log;
+  document.addEventListener('keydown', e => { if (e.isTrusted) { L().k++; dirty = true; } }, true);
+  document.addEventListener('paste', () => { L().p++; dirty = true; }, true);
+  document.addEventListener('pointermove', e => { if (e.isTrusted) { L().m++; dirty = true; } }, true);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { L().v++; save(); } });
+  ['input', 'click', 'change'].forEach(t => document.addEventListener(t, e => { if (!e.isTrusted && !demoBusy) { L().s++; dirty = true; } }, true));
+  setInterval(() => { if (dirty) { dirty = false; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} } }, 4000);
+}
 /* ---------- costruzione della bilancia ---------- */
 const MAG = { ferrite: { n: 'Ferrite', B: .10, c: 1, lo: .08, hi: .12, d: 'ceramica: i magneti da frigo, debole', r: 'COMUNE', rc: '#6f7682' }, alnico: { n: 'Alnico', B: .16, c: 2, lo: .13, hi: .19, d: 'lega di alluminio, nichel e cobalto: chitarre elettriche, medio', r: 'RARO', rc: '#2f6fe0' }, neodimio: { n: 'Neodimio', B: .30, c: 3, lo: .25, hi: .35, d: 'terre rare: cuffie e motori elettrici, il più forte', r: 'EPICO', rc: '#9b30e8' } };
 const LOPT = [[2, 0], [3, 1], [4, 2], [5, 3]], NOPT = [[1, 0], [2, 1], [3, 2]], BUDGET = 6;
@@ -430,15 +445,16 @@ $('back').onclick = () => go(Math.max(0, S.step - 1));
 $('next').onclick = () => {
   const w = gate(S.step);
   $('why').className = 'ko';
-  if (w) { S.tries[S.step] = (S.tries[S.step] || 0) + 1; save(); $('why').textContent = w; if (S.tries[S.step] >= 2) $('tbox').hidden = false; return; }
-  const done = S.step; S.max = Math.max(S.max, S.step + 1); go(S.step + 1); toast('LIVELLO ' + (done + 1) + ' superato! +2 🪙'); points();
+  if (w) { S.tries[S.step] = (S.tries[S.step] || 0) + 1; S.log.f = (S.log.f || 0) + 1; save(); $('why').textContent = w; if (S.tries[S.step] >= 2) $('tbox').hidden = false; return; }
+  const done = S.step; if (!S.log.lv[done]) S.log.lv[done] = Date.now(); S.max = Math.max(S.max, S.step + 1); go(S.step + 1); toast('LIVELLO ' + (done + 1) + ' superato! +2 🪙'); points();
 };
 let tOpen = false;
 $('tshow').onclick = () => { tOpen = !tOpen; $('tbox').hidden = !tOpen || S.step === LAST; if (tOpen) $('tcode').focus(); };
-$('tgo').onclick = () => {
-  const c = $('tcode').value.trim().toLowerCase(); $('tcode').value = '';
-  if (c === TEACHER) { S.unlocked[S.step] = true; save(); $('tmsg').textContent = 'questo passo è sbloccato: premi Avanti'; return; }
-  if (c === DEMOCODE) { S.demo = true; save(); $('demoBtn').hidden = S.step === LAST; $('tmsg').textContent = 'modalità demo attiva: il pulsante rosa compila il passo che hai davanti'; return; }
+$('tgo').onclick = async () => {
+  const raw = $('tcode').value.trim().toLowerCase(); $('tcode').value = '';
+  let c = ''; try { c = await codeHash(raw); } catch { $('tmsg').textContent = 'il browser non permette il controllo del codice'; return; }
+  if (c === TEACHER_H) { S.unlocked[S.step] = true; save(); $('tmsg').textContent = 'questo passo è sbloccato: premi Avanti'; return; }
+  if (c === DEMO_H) { S.demo = true; save(); $('demoBtn').hidden = S.step === LAST; $('tmsg').textContent = 'modalità demo attiva: il pulsante rosa compila il passo che hai davanti'; return; }
   $('tmsg').textContent = 'codice sbagliato';
 };
 
@@ -527,7 +543,7 @@ async function demoRun(s) {
 }
 let demoBusy = false;
 $('demoBtn').onclick = async () => {
-  if (demoBusy) return; demoBusy = true; $('demoBtn').disabled = true; $('next').disabled = true;
+  if (demoBusy) return; demoBusy = true; S.log.demo = (S.log.demo || 0) + 1; $('demoBtn').disabled = true; $('next').disabled = true;
   const s = S.step;
   try { await demoRun(s); } finally { demoBusy = false; $('demoBtn').disabled = false; $('next').disabled = false; }
   const w = gate(s);
@@ -559,6 +575,13 @@ function myEval() {
   return { d, pts: d <= .05 ? 3 : d <= .15 ? 2 : d <= .4 ? 1 : 0 };
 }
 const totalPts = all => plotPts() + anomPts() + ctPts() + (all ? chalEval().pts + myEval().pts + quizPts() : 0);
+function logLine() {
+  const g = S.log || {}, hm = t => t ? new Date(t).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) : '–';
+  const ts = [g.t0, ...[0, 1, 2, 3, 4, 5, 6].map(i => g.lv && g.lv[i])], mins = [];
+  for (let i = 1; i < ts.length; i++) mins.push(ts[i] && ts[i - 1] ? Math.round((ts[i] - ts[i - 1]) / 6e4) : '–');
+  const end = [...ts].reverse().find(Boolean);
+  return `Sessione ${hm(g.t0)}–${hm(end)} (${end && g.t0 ? Math.round((end - g.t0) / 6e4) : '–'} min) · ${mins.join('/')} · R${g.f || 0} · K${g.k || 0} P${g.p || 0} M${g.m || 0} V${g.v || 0} S${g.s || 0}${g.demo ? ' D' + g.demo : ''} · v7`;
+}
 function points() { syncWallet(); $('pts').textContent = S.step === LAST ? `⭐ ${totalPts(true)} punti` : `⭐ ${totalPts(false)} punti finora`; }
 const bind = (id, get, set, after) => { const e = $(id); e.value = get() ?? ''; e.oninput = () => { set(e.value); save(); after && after(); }; };
 const RENDER = {};
@@ -1061,7 +1084,7 @@ function choice(host, Q) {
 }
 
 /* ---------- 6 CHIUSURA ---------- */
-const PRED = ['circa 0,01 g', 'circa 1 g', 'circa 100 g'];
+const PRED = ['sente di più', 'sente di meno', 'resta uguale'];
 const QUIZ = [
   { id: 'q1', q: 'Il display varia di Δm = 0,50 g. La forza sul magnete vale…', o: ['0,50 mN', '4,9 mN', '4,9 N', '0,051 mN'], c: 1, fb: { 0: 'Hai riscritto Δm: manca il passaggio con g.', 1: 'F = Δm · g = 0,50 · 9,81 ≈ 4,9: con Δm in g e F in mN basta moltiplicare per 9,81.', 2: 'Controlla le unità: 0,50 g sono 0,00050 kg, la forza è di millinewton.', 3: 'Hai diviso per g: la forza è massa per g, non massa diviso g.' } },
   { id: 'q2', q: 'Il filo non tocca la bilancia, eppure il display cambia. Perché?', o: ['il filo spinge direttamente il piatto della bilancia', 'il campo del magnete spinge il filo e il filo, che con la corrente è anch\'esso un magnete, spinge il magnete in verso opposto', 'la corrente aumenta la massa del magnete', 'il campo magnetico terrestre si somma a quello del magnete'], c: 1, fb: { 0: 'Il filo è fermo su un supporto indipendente: non tocca niente.', 1: 'Un filo percorso da corrente è a sua volta un magnete (Ørsted, 4/12): il suo campo agisce sul magnete come sull\'ago di una bussola. Le due forze sono azione e reazione, a distanza e senza contatto: F sul filo, −F sul magnete, e il magnete poggia sul piatto.', 2: 'La massa del magnete non cambia: cambia la forza che il piatto deve sostenere.', 3: 'Il campo terrestre è molto più debole e non dipende dalla corrente.' } },
@@ -1082,10 +1105,10 @@ RENDER[6] = () => {
   if (S.pred != null) {
     const k = kOf(), x2 = k * 2 / G, dp = N(S.cal.rp) - r0(), dm = N(S.cal.rm) - r0(), way = d => d < 0 ? 'scesa' : 'salita';
     $('predOut').hidden = false;
-    $('predOut').innerHTML = `Dal tuo grafico: ${f(k, 1)} mN/A × 2,0 A ÷ 9,81 = <b>${f(x2, 2)} g</b>. Con la tua bilancia 2 A «pesano» quindi <b>${f(x2, 2)} g</b>; nell'esempio alla lavagna (4 cm di filo, 0,13 T) erano circa un grammo. Pochi grammi, ma un display da 0,01 g li vede benissimo: per questo la bilancia di corrente è un vero strumento di misura. ` +
-      (S.pred === 1 ? '<span class="ok">Il tuo voto sull\'esempio era giusto.</span>' : '<span class="ko">Il tuo voto sull\'esempio era diverso: 2 A in 4 cm a 0,13 T danno circa 1 g.</span>') +
-      `<br>E il segno? Alla tara, con ${f(SIM.iCal, 1)} A: verso ⊗ → lettura <b>${way(dp)}</b> di ${f(Math.abs(dp), 2)} g, verso ⊙ → lettura <b>${way(dm)}</b> di ${f(Math.abs(dm), 2)} g. ` +
-      'Con ⊗ e B da N a S la forza sul filo punta in basso; il filo non può muoversi, quindi per il terzo principio il magnete riceve la forza uguale e contraria, verso l\'alto.';
+    $('predOut').innerHTML = (S.pred === 1 ? '<span class="ok">Il tuo voto era giusto: con ⊗ la bilancia sente di meno.</span>' : S.pred === 0 ? '<span class="ko">Il tuo voto era «sente di più»: è la forza sul filo che va in giù, ma la bilancia pesa il magnete.</span>' : '<span class="ko">Il tuo voto era «resta uguale»: il filo non tocca la bilancia, ma il magnete sì.</span>') +
+      `<br>I tuoi dati alla tara, con ${f(SIM.iCal, 1)} A: verso ⊗ → lettura <b>${way(dp)}</b> di ${f(Math.abs(dp), 2)} g, verso ⊙ → lettura <b>${way(dm)}</b> di ${f(Math.abs(dm), 2)} g. ` +
+      'Con ⊗ e B da N a S la forza sul filo punta in basso; il filo è fisso, quindi per il terzo principio il magnete riceve la forza uguale e contraria, verso l\'alto, e preme meno sul piatto. ' +
+      `E quanto? Dal tuo grafico ${f(k, 1)} mN/A × 2,0 A ÷ 9,81 = <b>${f(x2, 2)} g</b>: pochi grammi, ma un display da 0,01 g li vede benissimo.`;
   }
   $('quiz').innerHTML = '';
   QUIZ.forEach(q => choice($('quiz'), q));
@@ -1115,13 +1138,14 @@ RENDER[LAST] = () => {
   <div class="card"><h3 style="margin-top:0">Previsioni e prove</h3>
    <p>Sfida: ${esc(S.chal.m)} A · previsto Δm = ${esc(S.chal.p)} g · dai tuoi dati ${f(ce.xe, 2)} g (scarto ${f(ce.e * 100, 0)} %) → <b>${ce.pts} punti</b></p>
    <p>Corrente incognita: Δm = ${f(S.my.D, 2)} g · la tua risposta: F ${esc(S.my.f)} mN → i ${esc(S.my.i)} A · risposta attesa con la tua pendenza ${f(S.my.I, 2)} A (scarto ${f(me.d, 2)} A) → <b>${me.pts} punti</b>${T(5)}</p>
-   <p>Previsione in classe, quanto «pesa» 2 A: «${S.pred != null ? PRED[S.pred] : '–'}» · dalla tua bilancia ${f(k * 2 / G, 2)} g${T(6)}</p>
+   <p>Previsione in classe, con la corrente accesa la bilancia: «${S.pred != null ? PRED[S.pred] : '–'}» (giusta: sente di meno) · 2 A sulla tua bilancia: ${f(k * 2 / G, 2)} g${T(6)}</p>
   </div>
   <div class="card"><h3 style="margin-top:0">Commesse (bonus)</h3>${S.ct.map((c, j) => `<p>Commessa ${j + 1}: ${c.tries ? `${MAG[c.mag] ? MAG[c.mag].n : '–'}, ${c.L} cm, N = ${c.N} · ${c.ok ? 'consegnata' : 'non consegnata'} (${c.tries} ${c.tries === 1 ? 'consegna' : 'consegne'}) · ${esc(c.last || '')}` : 'non tentata'}</p>`).join('')}<p><b>${ctPts()} punti</b></p></div>
   <div class="card"><h3 style="margin-top:0">Domande: ${quizPts()} / ${QUIZ.length} giuste</h3>
    ${QUIZ.map((Q, i) => { const a = S.q[Q.id] ? S.q[Q.id].sel : null, ok = a === Q.c; return `<p style="margin:.5em 0"><b>${ok ? '✓' : '✗'} ${i + 1}. ${Q.q}</b><br>Tua risposta: ${a != null ? esc(Q.o[a]) : '–'}${ok ? '' : ` · giusta: <b>${esc(Q.o[Q.c])}</b>`}<br><span class="mut">${esc((!ok && a != null && Q.fb[a] ? Q.fb[a] + ' ' : '') + (Q.fb[Q.c] || ''))}</span></p>`; }).join('')}
   </div>
   <p class="mut">Classifica: ${totalPts(true)} punti (sfida ${ce.pts} · incognita ${me.pts} · grafico ${plotPts()} · commesse ${ctPts()} · domande ${quizPts()}). I punti sono un gioco, non fanno media.${Object.keys(S.unlocked).length ? ' Passi sbloccati dal docente: ' + Object.keys(S.unlocked).map(s => +s).join(', ') + '.' : ''}</p>
+  <p class="mut" style="font-size:11px;margin-top:14px;line-height:1.4">${logLine()}</p>
   </div>`;
   drawGK($('repG'), true); drawRig($('repRig'), 0, 1); drawAvatar($('repAv'));
 };
