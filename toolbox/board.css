@@ -54,7 +54,7 @@ button.danger { color: var(--danger); border-color: var(--danger); }
 .seg button[aria-pressed="true"] { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
 
 /* ---------- graph panel ---------- */
-.gpanel { flex: 0 0 min(410px, 42vw); display: flex; flex-direction: column; min-height: 0; background: var(--surface); border-left: 1px solid var(--border); -webkit-user-select: auto; user-select: auto; }
+.gpanel { --kh: clamp(30px, 6.4vh, 3.1rem); flex: 0 0 min(410px, 42vw); display: flex; flex-direction: column; min-height: 0; overflow: hidden; background: var(--surface); border-left: 1px solid var(--border); -webkit-user-select: auto; user-select: auto; }
 .gp-head { display: flex; align-items: center; gap: .35rem; padding: .4rem .5rem; border-bottom: 1px solid var(--border); }
 .gp-head b { flex: 1; font-weight: 500; }
 .gp-head > button { min-width: 2.6rem; min-height: 2.6rem; padding: .2rem; }
@@ -63,8 +63,8 @@ button.danger { color: var(--danger); border-color: var(--danger); }
 .angle button { min-width: 0; min-height: 2.6rem; padding: .2rem .55rem; font-size: .8rem; border-radius: 0; }
 .angle button:first-child { border-radius: var(--leaf-xs); }
 .angle button[aria-pressed="true"] { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
-.gp-fns { flex: 0 0 auto; max-height: 46%; overflow-y: auto; padding: .5rem .5rem 0; overscroll-behavior: contain; }
-.gp-body { flex: 1 1 0; min-height: 0; overflow-y: auto; padding: .5rem; display: flex; flex-direction: column; gap: .5rem; overscroll-behavior: contain; }
+.gp-fns { flex: 0 1 auto; min-height: 3.4rem; max-height: 46%; overflow-y: auto; padding: .5rem .5rem 0; overscroll-behavior: contain; }
+.gp-body { flex: 1 1 0; min-height: 3rem; overflow-y: auto; padding: .5rem; display: flex; flex-direction: column; gap: .5rem; overscroll-behavior: contain; }
 .fnlist { display: flex; flex-direction: column; gap: .4rem; }
 .fn { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; background: var(--card); border: 1px solid var(--border); border-left: 6px solid var(--col, var(--primary)); border-radius: var(--leaf); padding: .3rem .4rem; }
 .fn.active { box-shadow: 0 0 0 2px var(--col, var(--primary)); }
@@ -96,21 +96,23 @@ button.add { align-self: flex-start; min-height: 2.6rem; }
 /* ---------- keypad (same idea as Ipazia) ---------- */
 .keys { flex: 0 0 auto; padding: .4rem; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: .35rem; }
 .ktabs { display: flex; gap: .3rem; }
-.ktabs button { flex: 1; min-height: 2.3rem; padding: .2rem; }
+.ktabs button { flex: 1; min-height: clamp(26px, 4.8vh, 2.3rem); padding: .2rem; }
 .ktabs button[aria-selected="true"] { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
 .kpad { display: grid; grid-template-columns: repeat(6, 1fr); gap: .3rem; }
-.kpad button { min-width: 0; min-height: 3.1rem; padding: .1rem; font-size: 1.1rem; }
+.kpad button { min-width: 0; min-height: var(--kh); padding: .1rem; font-size: clamp(.85rem, 2.6vh, 1.1rem); line-height: 1; }
 .kpad button.fn2 { background: var(--fn); color: var(--fn-fg); }
 .kpad button.op { border-color: var(--op-line); }
 .kpad button.hero { background: var(--hero); border-color: var(--hero-border); }
 .kpad button.ctl { color: var(--muted); }
 
-/* short screens (tablet in landscape): smaller keypad so the function row and the graph stay visible */
-@media (max-height: 760px) {
-  .kpad button { min-height: 2.5rem; font-size: 1rem; } .ktabs button { min-height: 2rem; } .keys { padding: .3rem; gap: .25rem; }
-  .gp-head > button, .angle button { min-height: 2.3rem; }
-}
-@media (max-height: 560px) { .kpad button { min-height: 2.1rem; } .gp-head { padding: .25rem .4rem; } }
+/* short screens (LIM, tablet in landscape): keys, tabs and header buttons shrink with the screen height (see --kh on .gpanel), so the keypad always fits under the function rows */
+.gp-head > button, .angle button { min-height: clamp(32px, 5.4vh, 2.6rem); }
+@media (max-height: 760px) { .keys { padding: .3rem; gap: .25rem; } .gp-fns { max-height: 36%; } }
+@media (max-height: 560px) { .gp-head { padding: .25rem .4rem; } }
+@supports (height: 1dvh) { .gpanel { --kh: clamp(30px, 6.4dvh, 3.1rem); } }
+/* wide layout: key height follows the real height of the panel (container query units), so a bigger system font or an extra bar cannot push the keypad out of view */
+@media (min-width: 761px) { @supports (width: 1cqw) { .gpanel { container-type: size; --kh: clamp(26px, 6.6cqh, 3.1rem); } } }
+@container (max-height: 380px) { .gp-body { min-height: 0; } .gp-fns { min-height: 2.6rem; } }   /* very short panel: keypad and function row first, the rest scrolls or hides */
 /* narrow windows: the graph panel becomes a sheet at the bottom */
 @media (max-width: 760px) {
   .stage { flex-direction: column; }
@@ -118,7 +120,7 @@ button.add { align-self: flex-start; min-height: 2.6rem; }
   .rail #tools, .rail #colors, .rail #sizes, .rail #dashes { display: flex; } .rail .grp { flex-direction: row; } .rail .grp + .grp { border-top: none; padding-top: 0; border-left: 1px solid var(--border); padding-left: .55rem; }
   .rail button { width: 3rem; height: 3rem; }
   .wrap { flex: 1 1 0; min-height: 0; width: 100%; }
-  .gpanel { position: absolute; left: 0; right: 0; bottom: 0; max-height: 62%; flex-basis: auto; z-index: 7; border-left: none; border-top: 1px solid var(--border); }
+  .gpanel { overflow: visible; position: absolute; left: 0; right: 0; bottom: 0; max-height: 62%; flex-basis: auto; z-index: 7; border-left: none; border-top: 1px solid var(--border); }
 }
 
 /* ---------- shapes palette (over the board, at the top) ---------- */
@@ -179,3 +181,12 @@ button.add { align-self: flex-start; min-height: 2.6rem; }
 .cam-actions .shot { min-width: 10rem; font-size: 1.05rem; }
 .cam-actions button:disabled { opacity: .4; }
 body.dropping .wrap::after { content: "Drop the image here"; position: absolute; inset: .6rem; z-index: 7; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; background: color-mix(in srgb, var(--card) 70%, transparent); border: 3px dashed var(--primary); border-radius: var(--leaf); pointer-events: none; }
+
+/* ---------- app (PWA): install and full screen buttons in the top bar ---------- */
+.ard .topbar .tb-q { flex: 0 0 auto; min-width: 2.25rem; min-height: 2.25rem; padding: .3rem .6rem; font-size: .95rem; font-weight: 600; color: var(--primary); border-color: var(--primary); display: inline-grid; place-items: center; }
+.ard .topbar .tb-q[hidden] { display: none; }
+.ard .topbar .tb-q svg { width: 1.25rem; height: 1.25rem; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+#fsBtn .i-out { display: none; } #fsBtn.on .i-in { display: none; } #fsBtn.on .i-out { display: block; }
+@media (pointer: coarse) { .ard .topbar .tb-q { min-width: 2.75rem; min-height: 2.75rem; } }
+/* installed app: no browser bar, so "← Toolbox" has nowhere to lead back from */
+html.app .ard .topbar > a { display: none; }

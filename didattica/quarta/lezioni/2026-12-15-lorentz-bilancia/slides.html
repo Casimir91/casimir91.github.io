@@ -215,7 +215,7 @@ svg text{font-family:var(--sans)}
 <body>
 <div class="reveal"><div class="slides">
 <!-- Lorentz I · gamma (4A) · 15/12/2026 · motivo linee-di-campo (piccolo), copertina e Check con reticolo.
-     Tempi: gancio 8' · strumenti ~28' · laboratorio 50' (lab.html) · chiusura ~8' · spettrometro (anticipo) 3' · cuscinetto ~1'. -->
+     Tempi: gancio 6' · animazione 3' · strumenti ~15' · laboratorio 55-60' (lab.html) · riconteggio 5' · cuscinetto. Portatori di carica, F ⊥ v, calcolo e spettrometro spostati a Lorentz II (slides_spostate_LorentzII.html). -->
 
 <!-- 1 · COPERTINA -->
 <section data-background-color="#004D43" class="m-cv">
@@ -230,12 +230,12 @@ svg text{font-family:var(--sans)}
   <aside class="notes">Non leggere il titolo: passa subito alla domanda. [S = vista relatore · F = schermo intero · B = schermo nero · Esc = panoramica]</aside>
 </section>
 
-<!-- 2 · APERTURA: la domanda resta aperta fino alla slide 9 -->
+<!-- 2 · APERTURA: la domanda resta aperta fino al riconteggio -->
 <section data-background-color="#FFC531" class="m-ap">
   <div class="s ap">
     <div class="motif" data-motivo="linee-di-campo" data-colore="ink" data-opacity=".55" data-scale=".42" data-w="1.6"></div>
     <p class="bigq z" style="max-width:610px;margin-bottom:14px">Come si pesa una corrente?</p>
-    <p class="z" style="max-width:600px;font-size:30px;font-weight:600;margin:0 0 6px">Un filo di 4&nbsp;cm, percorso da 2,0&nbsp;A, sta nel campo di un magnete da 0,13&nbsp;T. Di quanto cambia la lettura della bilancia?</p>
+    <p class="z" style="max-width:600px;font-size:32px;font-weight:600;margin:0 0 6px">Il magnete sta sulla bilancia, il filo è fisso e non la tocca. Accendo la corrente: la bilancia…</p>
     <div class="schema z" style="position:absolute;right:70px;top:44px;width:450px;height:auto;padding:12px 8px 8px;flex-direction:column">
       <svg viewBox="0 0 480 330" width="100%" aria-label="magnete appoggiato su una bilancia, con un filo fisso tra i poli">
         <g stroke="#00302A" stroke-width="3" fill="none">
@@ -260,15 +260,15 @@ svg text{font-family:var(--sans)}
           <text x="340" y="82" font-size="20" font-weight="700">filo fisso</text>
         </g>
       </svg>
-      <div class="small" style="margin:2px 0 0;font-size:22px;text-align:center">i&nbsp;=&nbsp;2,0&nbsp;A · L&nbsp;=&nbsp;4&nbsp;cm · B&nbsp;=&nbsp;0,13&nbsp;T</div>
+      <div class="small" style="margin:2px 0 0;font-size:22px;text-align:center">corrente entrante nel foglio, B da N a S</div>
     </div>
     <div class="z">
       <ul class="w-poll" data-poll="bilancia" data-correct="1" data-prevent-swipe>
-        <li>A · circa 0,01 g</li><li>B · circa 1 g</li><li>C · circa 100 g</li>
+        <li>A · sente di più</li><li>B · sente di meno</li><li>C · resta uguale</li>
       </ul>
     </div>
   </div>
-  <aside class="notes">~8 min. Parti dalla domanda buffa: «come si pesa una corrente?». Una corrente non ha massa: la «pesiamo» perché il campo di un magnete spinge il filo, e il filo (fisso) spinge indietro il magnete, che sta su una bilancia: è la bilancia di corrente (current balance, ampere balance), lo strumento con cui Kelvin misurava le correnti. Descrivi l'apparato: magnete sul piatto, filo teso fra i poli e fissato a un supporto indipendente. Previsione numerica a mano alzata, si conta (Maiusc+clic annulla): 2,0 A, L = 4 cm, B = 0,13 T. NON risolvere ora: si chiude alla slide «Il conteggio» dopo il laboratorio. Risposta: F = iLB = 2,0 · 0,040 · 0,13 = 10,4 mN → Δm = F/g = 1,06 g (B). Controllo ordini di grandezza: A (0,01 g) vorrebbe F ≈ 0,1 mN, C (100 g) quasi 1 N: servirebbe un magnete 100 volte più forte. Misconcezione attesa: «il filo non tocca il magnete, quindi non succede niente»; è proprio ciò che la bilancia smentisce. Il libro (p. 374) pone la stessa domanda sul principio della dinamica da invocare.</aside>
+  <aside class="notes">~6 min. Domanda buffa: «come si pesa una corrente?». Una corrente non ha massa: la «pesiamo» perché il campo del magnete spinge il filo e il filo, fisso, spinge indietro il magnete che sta sul piatto. È la bilancia di corrente (current balance, ampere balance), lo strumento con cui Kelvin misurava le correnti. Descrivi l'apparato: magnete sul piatto, filo fra i poli fissato a un supporto indipendente. Previsione concettuale a mano alzata, si contano i voti (Maiusc+clic annulla). Risposta: B, sente di meno (forza sul filo in basso, reazione sul magnete in alto). Misconcezioni attese: «il filo non tocca, non succede niente» (C) e «la forza è in giù, quindi pesa di più» (A: è la forza sul filo, ma la bilancia pesa il magnete; errore emerso in 4A il 15/12). Il libro (p. 374) pone la stessa domanda sul principio della dinamica da invocare.</aside>
 </section>
 
 <!-- 2b · STRUMENTI: animazione del fenomeno (bilancia di corrente) -->
@@ -377,58 +377,6 @@ svg text{font-family:var(--sans)}
   <aside class="notes">~5 min. Fai fare il gesto a tutta la classe con la mano destra (non c'è modo migliore di impararlo). Configurazione del libro: corrente verso destra, B uscente (punti), forza verso il basso: controlla con la mano. Verifica col prodotto vettoriale: x × z = −y, quindi F verso il basso. Errore atteso: usare la mano sinistra (regola di Fleming, che i ragazzi conoscono dalle medie/IGCSE con la corrente convenzionale: nei due casi va bene se si è coerenti, ma non si mescolano) oppure scambiare il ruolo di dita e pollice. NON mostrare ancora la configurazione del laboratorio: la domanda iniziale resta aperta.</aside>
 </section>
 
-<!-- 5 · STRUMENTI: come dipende F da i, B, L e θ -->
-<section data-background-color="#FFFFFF" class="m-st">
-  <div class="s">
-    <div class="topic">Magnetismo · Forza di Lorentz</div>
-    <h2 style="margin-bottom:18px">Come cambia F con l'angolo e con i, B, L</h2>
-    <div class="w-plot" data-fn="1000*i*L*B*sin(x*pi/180)" data-x="0,180" data-y="0,40"
-         data-params="i:3:0:3:0.1:i (A)|B:0.15:0.05:0.2:0.01:B (T)|L:0.04:0.02:0.06:0.005:L (m)"
-         data-labels="θ (°),F (mN)" data-tex="F = i\,L\,B\,\sin\theta"></div>
-  </div>
-  <aside class="notes">~5 min. PRIMA di muovere i cursori chiedi: «dove vale zero? dove è massimo? se raddoppio i, cosa succede alla curva?». Poi verifica: F è proporzionale a i, B e L (la curva si scala), a θ segue il seno: massimo a 90°, nullo a 0° e 180°. L'intervallo dei cursori è quello del laboratorio (i fino a 3,0 A, B fra 0,05 e 0,20 T). F è in mN, quindi con i = 3,0 A, B = 0,15 T, L = 0,040 m il massimo è 18 mN: controllo 1000 × 3,0 × 0,040 × 0,15 = 18.</aside>
-</section>
-
-<!-- 6 · STRUMENTI: dal filo alla carica in moto, un passo per clic -->
-<section data-background-color="#FFFFFF" class="m-st">
-  <div class="s">
-    <div class="topic">Magnetismo · Forza di Lorentz</div>
-    <h2 style="margin-bottom:22px">Dal filo alla carica in moto</h2>
-    <div class="steps" style="gap:16px">
-      <div class="step fragment fade-up"><div class="n">1</div><div><div class="f tex">\vec F=i\,\vec L\times\vec B</div><div class="c">la forza sul filo è la somma delle forze sui suoi portatori di carica</div></div></div>
-      <div class="step fragment fade-up"><div class="n">2</div><div><div class="f tex">i\,\vec L=N\,q\,\vec v\qquad N=n\,A\,L</div><div class="c">N portatori di carica q (+e o −e) e velocità di deriva (drift velocity) v: q v ha sempre il verso della corrente</div></div></div>
-      <div class="step fragment fade-up"><div class="n">3</div><div><div class="f tex">\vec F=N\,\bigl(q\,\vec v\times\vec B\bigr)</div><div class="c">N portatori, la stessa forza su ciascuno</div></div></div>
-      <div class="step fragment fade-up"><div class="n">4</div><div><div class="f tex">\vec F_q=q\,\vec v\times\vec B\qquad F=|q|\,v\,B\sin\theta</div><div class="c">forza di Lorentz (Lorentz force) su una carica: il segno è dentro q</div></div></div>
-    </div>
-    <div class="src">Libro di testo, cap. «Fenomeni magnetici fondamentali», pp. 388–389.</div>
-  </div>
-  <aside class="notes">~7 min. Un passo per clic: fai prevedere la riga successiva. Idea: la forza sul filo è la somma delle forze sui singoli portatori; dividendo per N resta la forza su UNA carica. Nel passo 2 è nascosto il punto delicato: per q positiva v ha il verso della corrente, per q negativa (elettroni, q = −e) v è opposta alla corrente, ma il prodotto q v⃗ ha comunque il verso della corrente; per questo la formula vale per qualsiasi segno senza giochi di segni. θ è ora l'angolo fra v e B. Controllo numerico (valori tipici da tabella, da verificare): rame, n ≈ 8,5×10²⁸ m⁻³, A = 1,0 mm², i = 2,0 A → v = i/(nAe) ≈ 1,5×10⁻⁴ m/s. Con B = 0,13 T la forza su un elettrone è e·v·B ≈ 3,1×10⁻²⁴ N; in L = 0,040 m ci sono N = nAL ≈ 3,4×10²¹ portatori, e N·e·v·B = 1,04×10⁻² N = i L B: i conti tornano. Errore atteso: sbagliare il verso per le cariche negative; il segno sta dentro q, basta usare q e v⃗ così come sono.</aside>
-</section>
-
-<!-- 7 · STRUMENTI: F perpendicolare a v -->
-<section data-background-color="#FFFFFF" class="m-st">
-  <div class="s">
-    <div class="topic">Magnetismo · Forza di Lorentz</div>
-    <h2>La forza devia, non accelera</h2>
-    <div class="cols">
-      <div class="l23">
-        <div class="card" style="padding-top:34px;padding-bottom:34px"><div class="f64 tex block" style="font-size:60px">\vec F\perp\vec v</div>
-          <p class="fragment fade-up" style="font-size:32px;margin:18px 0 0">cambia la <b>direzione</b> della velocità, non il suo <b>modulo</b></p></div>
-      </div>
-      <div class="schema"><svg viewBox="0 0 300 296" width="92%" aria-label="carica positiva con velocità verso destra, campo entrante, forza verso l'alto">
-        <defs><pattern id="cross7" width="75" height="52" patternUnits="userSpaceOnUse"><circle cx="37.5" cy="26" r="11" fill="none" stroke="#00302A" stroke-width="2.5"/><path d="M30 19L45 33M45 19L30 33" stroke="#00302A" stroke-width="2.5"/></pattern></defs>
-        <rect x="0" y="0" width="300" height="260" rx="14" fill="url(#cross7)" opacity=".4"/>
-        <circle cx="150" cy="156" r="15" fill="#FF7AB2" stroke="#00302A" stroke-width="3"/>
-        <g fill="none" stroke="#00302A" stroke-width="6"><path d="M167 156H244"/></g><path d="M240 143L266 156L240 169Z" fill="#00302A"/>
-        <g fill="none" stroke="#D6336C" stroke-width="6"><path d="M150 138V74"/></g><path d="M136 80L150 52L164 80Z" fill="#D6336C"/>
-        <g font-size="26" font-weight="800" stroke="#fff" stroke-width="6" paint-order="stroke"><text x="214" y="188" fill="#00302A">v</text><text x="122" y="112" fill="#D6336C">F</text></g><text x="14" y="286" font-size="24" font-weight="800" fill="#00302A">B entrante · q &gt; 0</text>
-        </svg></div>
-    </div>
-    <div class="src">Libro di testo, cap. «Fenomeni magnetici fondamentali», p. 389.</div>
-  </div>
-  <aside class="notes">~2 min. Una riga sola: F⃗ = q v⃗ × B⃗ è sempre perpendicolare a v⃗, quindi può solo girare la velocità, non farla crescere o calare. Non parlare di lavoro: confonde e qui non serve. Fai notare sul disegno che, appena la carica si sposta, v cambia direzione e F la segue: sarà il moto circolare del 12/1. Domanda del libro (p. 388): una carica può mantenere v costante in un campo uniforme? Sì, se v è parallela a B (θ = 0°): è nel compito. Se chiedono «e il motore?»: la forza sul filo compie lavoro quando il filo si muove, ma è lezione del 12/1 o più avanti.</aside>
-</section>
-
 <!-- 8 · LABORATORIO: la bilancia di corrente (virtuale) -->
 <section data-background-color="#FFFFFF" class="m-es">
   <div class="s">
@@ -460,89 +408,19 @@ svg text{font-family:var(--sans)}
     <p class="ri-top z">Come si pesa una corrente?</p>
     <div class="z" style="margin-top:46px"><div class="w-recap" data-poll="bilancia"></div></div>
   </div>
-  <aside class="notes">Riconta le previsioni della slide 2 (predict). Poi: «quanti grammi pesano 2,0 A sulla vostra bilancia? e con l'esempio della lavagna (4 cm, 0,13 T)?». Ognuno ha un numero diverso perché ha costruito una bilancia diversa; nell'esempio erano 1,06 g. Il display da 0,01 g permette di distinguere variazioni di corrente dell'ordine di 0,01 A: un vero strumento di misura.</aside>
+  <aside class="notes">Riconta le previsioni dell'apertura. Risposta: sente di meno, con ⊗ e B da N a S (con ⊙ sente di più). Poi: «quanti grammi pesavano 2,0 A sulla vostra bilancia?». Ognuno ha un numero diverso perché ha costruito una bilancia diversa (con 4 cm, 1 passaggio e 0,13 T sarebbero 1,06 g). Il display da 0,01 g distingue variazioni di corrente di pochi centesimi di ampere: un vero strumento di misura.</aside>
 </section>
 
-<!-- 10 · RISPOSTA: perché scende (terzo principio) -->
-<section data-background-color="#FFFFFF" class="m-ri">
-  <div class="s">
-    <div class="topic">Magnetismo · Forza di Lorentz</div>
-    <h2>Perché la corrente si pesa</h2>
-    <div class="cols">
-      <div class="l23">
-        <div class="card"><ul style="font-size:30px;margin:0">
-          <li class="fragment fade-up">il campo del magnete spinge il filo verso il <b>basso</b>: <span class="tex">\vec F=i\,\vec L\times\vec B</span></li>
-          <li class="fragment fade-up">il filo è fisso: per il <b>terzo principio</b> spinge il magnete verso l'<b>alto</b> con <span class="tex">-\vec F</span></li>
-          <li class="fragment fade-up" style="margin-bottom:0">la bilancia sente il magnete più leggero: <span class="tex">\Delta m=F/g</span> e la corrente è «pesata»</li>
-        </ul></div>
-      </div>
-      <div class="schema" style="height:auto;padding:10px"><svg viewBox="0 0 300 300" width="100%" aria-label="forza sul filo verso il basso e forza sul magnete verso l'alto">
-        <g stroke="#00302A" stroke-width="3" fill="none"><rect x="30" y="250" width="240" height="30" rx="5" fill="#DCE6E3"/><rect x="70" y="212" width="160" height="28" fill="#9AA9A5"/><rect x="70" y="112" width="48" height="100" fill="#FF7AB2"/><rect x="182" y="112" width="48" height="100" fill="#8FD3FF"/>
-          <circle cx="150" cy="150" r="12" fill="#fff"/><path d="M142 142L158 158M158 142L142 158"/><path d="M150 138V92H282" stroke="#9AA9A5"/></g>
-        <g fill="none" stroke="#D6336C" stroke-width="6"><path d="M150 166V186"/><path d="M206 108V52"/></g>
-        <path d="M137 184L150 208L163 184Z" fill="#D6336C"/><path d="M193 58L206 30L219 58Z" fill="#D6336C"/>
-        <g font-size="22" font-weight="800" fill="#00302A"><text x="92" y="168" text-anchor="middle">N</text><text x="206" y="168" text-anchor="middle">S</text></g>
-        <g font-size="22" font-weight="800" fill="#D6336C"><text x="166" y="204">F</text><text x="226" y="46">−F</text></g>
-        <text x="150" y="296" font-size="20" text-anchor="middle" fill="#00302A">azione e reazione</text></svg></div>
-    </div>
-  </div>
-  <aside class="notes">Explain, parte 1. La forza sul filo la calcola la regola della mano destra; la lettura della bilancia, però, risponde alla forza sul MAGNETE. Le due forze sono azione e reazione: stessa intensità, versi opposti, applicate a corpi diversi. Con corrente uscente (⊙) il verso si inverte e la lettura sale: è esattamente ciò che hanno trovato alla tappa 1 del laboratorio (m₊ e m₋ da parti opposte rispetto a m₀). Così la corrente si pesa: dal Δm si ricava F e dalla pendenza della retta F–i il prodotto B·N·L; tarata la bilancia, dal Δm si ricava una corrente incognita (è il boss finale). Contrasto con il libro (problema modello 3): lì il filo è appeso alla bilancia, quindi la bilancia sente direttamente la forza sul filo (peso + F) e la lettura sale. Qui è il magnete sulla bilancia: lettura che scende.</aside>
-</section>
-
-<!-- 11 · RISPOSTA: il calcolo a passi guidati e il confronto con la tabella -->
-<section data-background-color="#FFFFFF" class="m-ri">
-  <div class="s">
-    <div class="topic">Magnetismo · Forza di Lorentz</div>
-    <h2>Il calcolo, un passo alla volta</h2>
-    <div style="display:flex;gap:40px;align-items:flex-start">
-      <div class="steps" style="gap:22px;flex:1">
-        <div class="step fragment fade-up"><div class="n">1</div><div><div class="f tex" style="font-size:32px">i=2{,}0\ \mathrm{A},\quad L=0{,}040\ \mathrm{m},\quad B=0{,}13\ \mathrm{T}</div><div class="c">dati di esempio: la tua bilancia ha altri B, L e N</div></div></div>
-        <div class="step fragment fade-up"><div class="n">2</div><div><div class="f tex" style="font-size:30px">F=i\,L\,B=2{,}0\cdot0{,}040\cdot0{,}13=1{,}04\times10^{-2}\ \mathrm{N}</div><div class="c">cioè 10,4 mN</div></div></div>
-        <div class="step fragment fade-up"><div class="n">3</div><div><div class="f tex" style="font-size:34px">\Delta m=\dfrac{F}{g}=\dfrac{1{,}04\times10^{-2}}{9{,}81}\ \mathrm{kg}</div><div class="c">= 1,06 g: la lettura cala di circa un grammo</div></div></div>
-      </div>
-      <div class="card fragment fade-up" style="width:310px;flex:none"><div style="font-size:30px;font-weight:800;line-height:1.2;margin-bottom:10px">Il tuo Δm a 2,0&nbsp;A?</div><div style="font-size:26px">Confrontalo con 1,06&nbsp;g. Se è diverso, da che cosa dipende la differenza?</div></div>
-    </div>
-  </div>
-  <aside class="notes">Un passo per clic: fai prevedere la riga successiva. Controllo: 2,0 × 0,040 × 0,13 = 0,0104 N; 0,0104 / 9,81 = 1,06×10⁻³ kg. Observe: ogni gruppo legge il suo Δm a 2,0 A dalla tabella. Explain: lo scarto non è un errore: dipende da B (ferrite ≈ 0,10 T, alnico ≈ 0,16 T, neodimio ≈ 0,30 T), da L (2–5 cm) e da N (1–3 passaggi). Per esempio con neodimio, 5 cm e 3 passaggi la bilancia pesa circa 4,6 g per ampere. Chiedi sensibilità (g/A) e B trovati e confrontali: la dispersione è fisica, non d'esecuzione. Se resta tempo: chiedi dove sarebbe la retta se il filo fosse inclinato di 30° rispetto a B (pendenza × sin 30° = ×0,5). Se manca il tempo si sacrifica questa slide, mai il riconteggio (slide 9) e il terzo principio (slide 10).</aside>
-</section>
-
-<!-- 12 · ANTICIPO: e se la carica è libera? (spettrometro, 12/1) -->
-<section data-background-color="#FFFFFF" class="m-ra">
-  <div class="s">
-    <div class="topic">Magnetismo · Prossima lezione</div>
-    <h2>E se la carica è libera?</h2>
-    <div class="cols">
-      <div class="l23">
-        <div class="card"><ul style="font-size:30px;margin:0">
-          <li class="fragment fade-up">nel vuoto non c'è il filo: la carica va dove la porta <span class="tex">\vec F</span></li>
-          <li class="fragment fade-up">se <span class="tex">\vec F\perp\vec v</span> sempre, che traiettoria viene fuori?</li>
-          <li class="fragment fade-up" style="margin-bottom:0">il raggio dipende dalla massa: <b>pesare gli atomi</b> con un campo magnetico, lo <b>spettrometro di massa</b> (mass spectrometer)</li>
-        </ul></div>
-      </div>
-      <div class="schema"><svg viewBox="0 0 300 296" width="92%" aria-label="carica che entra in un campo entrante e percorre un semicerchio">
-        <defs><pattern id="cross12" width="75" height="52" patternUnits="userSpaceOnUse"><circle cx="37.5" cy="26" r="11" fill="none" stroke="#00302A" stroke-width="2.5"/><path d="M30 19L45 33M45 19L30 33" stroke="#00302A" stroke-width="2.5"/></pattern></defs>
-        <rect x="0" y="0" width="300" height="260" rx="14" fill="url(#cross12)" opacity=".4"/>
-        <path d="M70 250V190A80 80 0 0 1 230 190" fill="none" stroke="#00302A" stroke-width="5" stroke-dasharray="2 0"/>
-        <circle cx="70" cy="200" r="13" fill="#FF7AB2" stroke="#00302A" stroke-width="3"/><path d="M70 222L60 244L80 244Z" fill="#00302A"/>
-        <g fill="none" stroke="#D6336C" stroke-width="6"><path d="M83 200H122"/></g><path d="M118 188L140 200L118 212Z" fill="#D6336C"/>
-        <g font-size="26" font-weight="800" stroke="#fff" stroke-width="6" paint-order="stroke"><text x="126" y="182" fill="#D6336C">F</text><text x="86" y="250" fill="#00302A">v</text></g>
-        <text x="14" y="286" font-size="24" font-weight="800" fill="#00302A">12 gennaio</text>
-        </svg></div>
-    </div>
-  </div>
-  <aside class="notes">~3 min, solo un anticipo: non svilupparlo. Domanda: «se la forza è sempre perpendicolare alla velocità, che traiettoria descrive la carica?» (circonferenza). Il raggio r = m v/(q B) dipende dalla massa: è l'idea dello spettrometro di massa (libro, pp. 391–396), che faremo il 12/1 come laboratorio nello stesso stile di oggi: scegli lo ione e la tensione, il rivelatore ti dà r, e dal grafico di r² contro V ricavi la massa di un isotopo incognito. La bilancia di oggi resta l'applicazione già vista: stesso F, ma su un filo.</aside>
-</section>
-
-<!-- 13 · PER CASA -->
+<!-- 13 · ESERCIZI CONSIGLIATI -->
 <section class="m-es">
   <div class="s">
-    <div class="topic">Magnetismo · Per casa</div>
-    <h2 style="margin-bottom:22px">Per casa</h2>
-    <div class="stem"><div class="badge">1</div><div><b>Problema modello 3</b> (p. 387): filo di rame appeso a una bilancia, <span class="tex">B</span> uscente. Disegna le forze e calcola la lettura.<div class="small muted" style="margin-top:6px">Controllo: il libro dà 34 g.</div></div></div>
+    <div class="topic">Magnetismo · Forza su un filo</div>
+    <h2 style="margin-bottom:22px">Esercizi consigliati</h2>
+    <div class="stem"><div class="badge">1</div><div><b>Problema modello 3</b> (p. 387): filo di rame appeso a una bilancia, <span class="tex">B</span> uscente. Qui sulla bilancia c'è il filo: disegna le forze e calcola la lettura.<div class="small muted" style="margin-top:6px">Controllo: il libro dà 34 g.</div></div></div>
     <div class="stem"><div class="badge">2</div><div><b>Problema modello 1</b> (pp. 377–378): forza per unità di lunghezza sul filo 1 con tre correnti ai vertici di un triangolo.<div class="small muted" style="margin-top:6px">Controllo: <span class="tex">1{,}4\times10^{-5}\ \mathrm{N/m}</span>.</div></div></div>
-    <div class="stem" style="margin-bottom:0"><div class="badge">3</div><div><b>Fermati a pensare</b> (p. 388): una particella carica può mantenere <span class="tex">\vec v</span> costante in un campo uniforme? A quali condizioni?</div></div>
+    <div class="stem" style="margin-bottom:0"><div class="badge">3</div><div><b>La bilancia del laboratorio.</b> Magnete su una bilancia che segna 215,40 g; filo fisso con 2 passaggi, 3,0 cm nel campo, <span class="tex">B=0{,}30\ \mathrm T</span>. (a) Lettura con 1,5 A entrante. (b) La bilancia segna 214,56 g: quanto vale i? (c) E se inverti la corrente?<div class="small muted" style="margin-top:6px">Controllo: (a) 212,65 g · (b) 0,46 A · (c) 218,15 g.</div></div></div>
   </div>
-  <aside class="notes">Il compito sostituisce gli esercizi standard (22') e il ragionamento per competenza (14') non fatti in aula. Soluzione del 3: sì, se v è parallela a B (sin θ = 0, F = 0), oppure se q v = 0. Il problema modello 1 usa la legge di Ampère (forza fra fili paralleli) e prepara l'esempio dei due fili e della definizione dell'ampere, spostato alla lezione del 5/2. Valori dei risultati dal riepilogo del capitolo (problema 3: 34 g; problema 1: 1,4×10⁻⁵ N/m).</aside>
+  <aside class="notes">Esercizi consigliati, non obbligatori. 1 e 3 sono speculari: nel problema modello 3 il FILO è appeso alla bilancia (la lettura sale con la forza in basso), nel 3 il MAGNETE è sulla bilancia (la lettura cala, terzo principio). Soluzione del 3: (a) F = N i L B = 2 · 1,5 · 0,030 · 0,30 = 0,027 N → Δm = F/g = 2,75 g → 215,40 − 2,75 = 212,65 g. (b) Δm = 0,84 g → F = 8,24 mN → i = F/(N L B) = 8,24×10⁻³/0,018 = 0,458 A ≈ 0,46 A. (c) La reazione sul magnete va in basso: 215,40 + 2,75 = 218,15 g. Il problema modello 1 usa la legge di Ampère e prepara l'esempio dei due fili (5/2). Risultati dei problemi modello dal riepilogo del capitolo (34 g; 1,4×10⁻⁵ N/m).</aside>
 </section>
 
 <!-- 14 · CHECK -->
