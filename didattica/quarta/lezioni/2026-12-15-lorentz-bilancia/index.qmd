@@ -1,0 +1,27 @@
+---
+title: "Lorentz force: the current balance"
+subtitle: "Come si pesa una corrente? Costruisci la tua bilancia e scoprilo"
+date: 2026-12-15
+tipo: "Lab"
+categories: [Fisica]
+---
+
+::: {.callout-note appearance="simple" icon=false}
+Si parte da una domanda: come si pesa una corrente? Un filo fisso passa fra i poli di un magnete appoggiato su una bilancia. Si ricava la forza su un filo percorso da corrente, si passa alla forza su una carica in moto (positiva o negativa) e si vede che la forza devia senza accelerare. Poi un laboratorio-gioco simulato: ogni coppia costruisce la propria bilancia (magnete, lunghezza e passaggi del filo) e compra le skin con le monete dei livelli, la tara, ricava il campo B dalla pendenza del grafico F–i e la usa come amperometro. Si chiude la domanda con il terzo principio. In coda, un anticipo sullo spettrometro di massa (12/1).
+
+**Percorso:** forza su un filo, F = iLB sin θ · regola della mano destra · dal filo alla carica, F = qv × B · F ⊥ v · costruzione della bilancia · tara e segno · tabella e grafico F–i · pendenza = B·N·L · amperometro · terzo principio · e se la carica è libera?
+:::
+
+## Il laboratorio
+
+Una pagina per coppia, sul portatile. Si costruisce la bilancia, poi la natura risponde e la pagina controlla. Monete e skin restano salvate nel browser per i prossimi laboratori. Il report si può salvare in PDF con i nomi di tutti; il laboratorio non fa media.
+
+[Apri il laboratorio ↗](lab.html){target="_blank" .btn .btn-primary}
+
+## Slide della lezione
+
+::: {style="position: relative; padding-top: 56.25%;"}
+<iframe src="slides.html" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" allowfullscreen></iframe>
+:::
+
+[Apri le slide a schermo intero ↗](slides.html){target="_blank" .btn .btn-outline-primary}

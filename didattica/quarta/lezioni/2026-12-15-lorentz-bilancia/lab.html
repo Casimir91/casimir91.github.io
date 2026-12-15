@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bilancia di corrente · 4A</title>
+<meta name="claude:search" content="Gioco-laboratorio di fisica: costruisci la tua bilancia di corrente (magnete, filo, passaggi), tarala con misure vere, traccia il grafico della forza in funzione della corrente, ricava il campo magnetico dalla pendenza e usala come amperometro. Livelli, monete, colori personalizzabili e punteggio di gruppo.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--ink:#0f201b;--mut:#56675f;--g:#004D43;--onG:#ffffff;--g2:#e3f1ec;--p:#D6336C;--p2:#fbe4ec;--line:#d6e0db;--soft:#f2f6f4;--ok:#137a46;--ko:#b3261e;--warn:#8a5a00;--gridc:#1d7a63;--head:#004D43;--inbg:#ffffff;--inln:#b9c7c0;color-scheme:light}
+:root[data-theme=dark]{--bg:#0b1512;--ink:#e6f0eb;--mut:#9db1a8;--g:#7fd6b8;--onG:#062019;--g2:#12302a;--p:#ff6fa3;--p2:#3a1626;--line:#26372f;--soft:#13211c;--ok:#5fd39a;--ko:#ff8a80;--warn:#f2c14e;--gridc:#5fbfa0;--head:#0f3a32;--inbg:#0f1c18;--inln:#36504a;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Plus Jakarta Sans",system-ui,"Segoe UI",sans-serif}
+h1,h2,h3{line-height:1.1;margin:0 0 .45em;font-weight:800}
+h2{font-size:clamp(32px,3.6vw,44px)}h3{font-size:23px;margin-top:1.4em}
+p{margin:.4em 0 .9em;max-width:70ch}
+b{font-weight:800}
+button,input,select,textarea{font:inherit;font-size:18px}
+button{min-height:50px;padding:0 22px;border-radius:12px;border:2px solid var(--g);background:var(--g);color:var(--onG);font-weight:800;cursor:pointer}
+button.sec{background:transparent;color:var(--ink);border-color:var(--line)}
+button.sec.on{border-color:var(--p);background:var(--p2)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--p);outline-offset:2px}
+input,select,textarea{min-height:48px;padding:6px 12px;border:2px solid var(--inln);border-radius:10px;background:var(--inbg);color:var(--ink);width:100%;font-weight:600}
+input.sm{width:130px}
+.ok{color:var(--ok);font-weight:800}.ko{color:var(--ko);font-weight:800}.warn{color:var(--warn);font-weight:800}.mut{color:var(--mut);font-size:16px}
+.card{background:var(--soft);border-radius:18px;padding:22px 24px;margin:16px 0}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:24px;align-items:start}
+.steps label{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+table{border-collapse:collapse;width:100%}
+th{text-align:left;font-size:16px;color:var(--mut);font-weight:800;padding:6px 8px;border-bottom:2px solid var(--line)}
+td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+svg{display:block;width:100%;height:auto;user-select:none;touch-action:none}
+.gate{margin-top:30px;padding-top:20px;border-top:2px solid var(--line)}
+.teacher{margin-top:12px;padding:12px 16px;border:2px dashed var(--p);border-radius:12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:var(--head);color:#fff;padding:22px 16px 0}
+header .in{max-width:1000px;margin:0 auto}
+header h1{font-size:clamp(36px,4.6vw,52px);font-weight:800}
+#theme{float:right;min-height:40px;padding:0 14px;margin:4px 0 0 10px;background:transparent;border:2px solid #cfe7de;color:#fff}
+header p{color:#cfe7de;margin:0 0 12px}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{background:transparent;border:0;border-radius:12px 12px 0 0;color:#cfe7de;padding:0 14px;flex:none;font-weight:700;font-size:17px}
+nav button[aria-current=true]{background:var(--bg);color:var(--ink)}
+nav button:disabled{opacity:.45}
+main{max-width:1000px;margin:0 auto;padding:28px 16px 80px}
+section[hidden]{display:none}
+#pts{float:right;background:var(--p);color:var(--onG);border-radius:999px;padding:6px 16px;font-weight:800;font-size:17px;margin-top:6px}
+/* ===== arcade ===== */
+body{background-image:radial-gradient(circle at 15% -8%,color-mix(in srgb,var(--g) 14%,transparent),transparent 45%),radial-gradient(circle at 100% 30%,color-mix(in srgb,var(--p) 8%,transparent),transparent 40%);background-attachment:fixed}
+button{border-width:3px;border-radius:14px;box-shadow:0 4px 0 color-mix(in srgb,var(--g) 60%,#000);transition:transform .06s,box-shadow .06s}
+button:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--g) 60%,#000)}
+button.sec{box-shadow:0 4px 0 var(--line)}
+button.sec:active:not(:disabled){box-shadow:0 1px 0 var(--line)}
+button.sec.on{border-color:var(--p);background:var(--p2);box-shadow:0 4px 0 var(--p)}
+button small{font-weight:600;opacity:.9}
+nav button,#theme,#reset,#tshow{box-shadow:none!important;transform:none!important}
+.card{border:2px solid var(--line);border-radius:20px}
+h2[data-lv]::before{content:attr(data-lv);display:block;font-size:14px;letter-spacing:.24em;color:var(--p);font-weight:800;margin-bottom:6px}
+header{border-bottom:4px solid var(--p)}
+#xp{height:10px;border-radius:999px;background:rgba(255,255,255,.18);margin:8px 0 0;overflow:hidden}
+#xp span{display:block;height:100%;width:0;background:var(--p);transition:width .5s}
+.coin{display:inline-block;width:16px;height:16px;border-radius:50%;background:#f5b700;border:2px solid #a87a00;vertical-align:-3px;margin:0 2px}
+.coin.off{background:transparent;border-color:var(--line)}
+.sw{width:46px;min-height:46px;padding:0;border-radius:50%;border:3px solid var(--line);box-shadow:none}
+.sw.on{border-color:var(--ink);box-shadow:0 0 0 3px var(--p)}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,40px);background:var(--p);color:var(--onG);font-weight:800;padding:14px 26px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;z-index:9}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.tut{background:var(--g2);border-left:6px solid var(--g)}
+.mission{background:linear-gradient(135deg,var(--g2),var(--p2));border:2px solid var(--p)}
+.lcd{font-family:ui-monospace,Menlo,Consolas,monospace}
+#shopBtn{float:right;min-height:40px;padding:0 14px;margin:4px 0 0 10px;background:var(--p);border:2px solid var(--p);color:var(--onG);font-size:16px;box-shadow:none}
+dialog#shop{width:min(880px,94vw);max-height:92vh;border:3px solid var(--p);border-radius:22px;background:var(--bg);color:var(--ink);padding:22px 26px}
+dialog#shop::backdrop{background:rgba(0,0,0,.6)}
+dialog#shop .row{margin:8px 0 16px;flex-wrap:wrap}
+.rar{font-size:11px;letter-spacing:.12em;color:#fff;border-radius:6px;padding:2px 7px;margin-left:6px;font-weight:800;vertical-align:2px}
+.tx{min-width:118px}
+.tx.lk{opacity:.55}
+.fl{width:58px;min-height:44px;padding:4px;border-radius:10px;box-shadow:none}
+.fl.on,.tx.on,.st.on{border-color:var(--p);box-shadow:0 0 0 3px var(--p)}
+.st{min-width:52px;font-size:22px;padding:0 10px;box-shadow:none}
+.pr{display:block;font-size:12px;font-weight:700;opacity:.85}
+@keyframes pulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 color-mix(in srgb,var(--p) 70%,transparent)}50%{transform:scale(1.07);box-shadow:0 0 0 10px transparent}}
+#shopBtn.pulse{animation:pulse 1.2s infinite}
+@media (prefers-reduced-motion:reduce){#shopBtn.pulse{animation:none;outline:3px solid #fff}}
+</style>
+</head>
+<body>
+
+<header class="noprint"><div class="in">
+<button id="theme" aria-label="Tema chiaro o scuro">☾</button><button id="shopBtn" class="pulse" aria-label="Apri le skin">🎭 Skin · 🪙 <span id="wal">3</span></button><span id="pts">0 punti</span>
+<h1 id="ttl">Bilancia di corrente</h1>
+<p>Fisica 4A · 15 dicembre · la bilancia è virtuale: leggi il display, la pagina controlla</p>
+<nav id="nav"></nav><div id="xp" aria-hidden="true"><span></span></div>
+</div></header>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="shop" aria-label="Skin">
+ <h2 style="margin:0 0 6px">🎭 Skin · <span id="wal2"></span> 🪙</h2>
+ <p class="mut" style="margin:0 0 8px">Qui cambi solo l'aspetto: la fisica resta quella che hai scelto. Ciò che compri resta tuo anche nei prossimi laboratori. Monete: 3 di partenza, 2 per ogni livello superato, più i punti.</p>
+ <svg viewBox="0 58 380 204" id="rigShop" style="max-width:460px;display:block;margin:0 auto" aria-label="La tua bilancia"></svg>
+ <div id="buyBar" class="card" style="margin:10px 0;padding:10px 14px;position:sticky;top:0;z-index:2"></div>
+ <b>Texture dei magneti</b><div id="shTex" class="row"></div>
+ <b>Adesivo sul polo N</b><div id="shStk" class="row"></div>
+ <label>oppure scrivilo tu (al massimo 3 caratteri) <input id="shTxt" maxlength="3" class="sm" placeholder="67"></label>
+ <p></p><b>Bandiera sul polo S</b><div id="shFlag" class="row"></div>
+ <b>Colori dell'app</b><div id="shSkin" class="row"></div>
+ <div class="row" style="margin-top:10px"><button id="shClose">Chiudi</button><button id="pExp" class="sec">⬇ Scarica il profilo</button><button id="pImpB" class="sec">⬆ Carica un profilo</button><input type="file" id="pImp" accept=".json,application/json" hidden></div>
+ <p class="mut" id="pMsg" style="margin:6px 0 0"></p>
+</dialog>
+<main>
+
+<!-- 0 SQUADRA E COSTRUZIONE -->
+<section id="s0" hidden>
+<h2>La tua coppia e la tua bilancia</h2>
+<div class="card mission" id="startSkin"><b>🎭 Prima di iniziare: scegli la tua skin.</b> Apri <b>🎭 Skin</b> in alto. Parti con <b>3 monete 🪙</b>: ogni livello superato ne vale 2, ogni punto 1.</div>
+<div class="card mission"><b>Missione: pesare una corrente.</b> La forza magnetica sul filo spinge il magnete e il display della bilancia cambia. Qui <b>costruisci</b> la tua bilancia, la <b>tari</b> con misure vere e poi la usi come <b>amperometro</b> per scoprire una corrente che non vedi. Ogni coppia costruisce una bilancia diversa: i numeri sono diversi per tutti, la legge è la stessa.</div>
+<div class="two">
+ <div class="card">
+  <b>1 · La coppia</b><br>
+  <label>Nome del team <input id="grp" maxlength="24" placeholder="es. I Neodimi"></label>
+  <div id="names"></div>
+ </div>
+ <div class="card">
+  <b>Ruoli</b>
+  <div id="roles" class="mut" style="font-size:15px"></div>
+  <p class="mut">Scambiatevi i ruoli quando arrivate al grafico.</p>
+ </div>
+</div>
+<div class="card build">
+ <b style="font-size:21px">2 · Costruisci la tua bilancia</b>
+ <p class="mut">Le scelte di fisica sono <b>gratis</b>: ogni scelta cambia un simbolo della legge <b>F = i L B sin θ</b>. Quale? Dopo la tara la bilancia si sigilla.</p>
+ <div id="coins" style="margin-bottom:10px"></div>
+ <b>Magnete</b> <span class="mut">· debole, medio, potente</span>
+ <div id="bMag" class="row" style="margin:6px 0 14px"></div>
+ <b>Lunghezza del filo nel campo</b>
+ <div id="bL" class="row" style="margin:6px 0 14px"></div>
+ <b>Passaggi del filo nel traferro</b> <span class="mut">· il filo attraversa il campo più volte</span>
+ <div id="bN" class="row" style="margin:6px 0 14px"></div>
+ <div class="two">
+  <label>Nome della tua bilancia <input id="bName" maxlength="24" placeholder="es. Thunder 3000"></label>
+  <div><b>Colori</b><div id="bSkin" class="row" style="margin-top:8px"></div><p class="mut" style="margin:6px 0 0">Texture, adesivi («67», emoji, testo) e bandiere si comprano con le monete: pulsante <b>🎭 Skin</b> in alto, a ogni livello.</p></div>
+ </div>
+ <svg viewBox="0 58 380 204" id="rigPrev" style="max-width:480px;margin:14px auto 0" aria-label="Anteprima della tua bilancia"></svg>
+ <div id="bOut" class="mut" style="text-align:center"></div>
+</div>
+<div class="card" style="border-left:5px solid var(--p)">
+ <b>Come si lavora.</b> Ognuno ha un ruolo e lo fa · si resta al proprio banco · voce bassa. Questo laboratorio non fa media: serve a capire. I punti sono un gioco fra i gruppi.
+</div>
+</section>
+
+<!-- 1 TARA E SEGNO -->
+<section id="s1" hidden>
+<h2>Passo 1 · Tara e segno</h2>
+<p id="s1intro">Un magnete a U sta sul piatto di una bilancia. Un filo, fermo su un <b>supporto indipendente</b>, passa nel traferro e non tocca la bilancia. Prima di misurare, guarda cosa fa il display quando accendi la corrente, nei due versi.</p>
+<div class="card steps" id="calCard">
+ <label>1 · Corrente a zero. Leggi il display: <b>lettura a corrente zero</b> (zero reading) m₀ = <input id="r0" class="sm" inputmode="decimal"> g</label>
+ <label>2 · Imposta <b>2,0 A</b> con il verso <b>⊗ entrante</b>. Leggi: m₊ = <input id="rp" class="sm" inputmode="decimal"> g · rispetto a m₀ la lettura
+  <select id="sp" style="width:150px"><option value="">scegli…</option><option value="sale">sale</option><option value="scende">scende</option><option value="uguale">resta uguale</option></select></label>
+ <label>3 · Stessa corrente, verso <b>⊙ uscente</b>. Leggi: m₋ = <input id="rm" class="sm" inputmode="decimal"> g · rispetto a m₀ la lettura
+  <select id="sm" style="width:150px"><option value="">scegli…</option><option value="sale">sale</option><option value="scende">scende</option><option value="uguale">resta uguale</option></select></label>
+ <div id="calOut"></div>
+</div>
+</section>
+
+<!-- 2 MISURE -->
+<section id="s2" hidden>
+<h2>Passo 2 · Aumenta la corrente</h2>
+<p>Sali a passi di <b>0,5 A</b> (almeno 5 misure) e tieni lo stesso verso. Per ogni corrente scrivi la <b>lettura</b>, la variazione <b>Δm = |lettura − m₀|</b> e la forza <b>F = Δm · g</b> con g = 9,81 m/s². Con Δm in grammi e F in <b>millinewton</b> basta moltiplicare per 9,81.<br>La tua lettura a corrente zero è <b id="zl"></b>.</p>
+<table id="mtab"></table>
+<p class="mut">Il generatore del banco arriva a 3,0 A. Se una misura non torna con la tara del passo 1, la pagina te lo dice: rileggi il display.</p>
+<h3>Sfida · prevedi</h3>
+<p>Questa corrente <b>non</b> la imposti: la prevedi. Con la tua tabella prevedi Δm. Blocca la previsione: scopri com'è andata nel report, alla fine.</p>
+<div class="card steps" id="chal">
+ <label>Corrente <input id="cm" class="sm" inputmode="decimal"> A</label>
+ <label>Δm previsto <input id="cp" class="sm" inputmode="decimal"> g <button id="cLock">Blocca la previsione</button></label>
+ <div id="cOut"></div>
+</div>
+</section>
+
+<!-- 3 GRAFICO -->
+<section id="s3" hidden>
+<h2>Passo 3 · Il grafico</h2>
+<div class="card tut"><b>Come funziona un grafico.</b> Ogni riga della tabella diventa una <b>croce</b>: lungo il fondo la corrente, lungo il lato la forza. Poi si traccia <b>una sola retta</b> che passa il più vicino possibile a tutte le croci, con più o meno tante croci sopra quante sotto: è la <b>retta di miglior fit</b> (line of best fit). Non unisce i punti.</div>
+<h3>A · Riporta i punti</h3>
+<p id="plotPrompt"></p>
+<div class="card"><svg viewBox="0 0 600 440" id="gp" aria-label="Griglia della forza in funzione della corrente"></svg><div id="hover" class="mut" style="text-align:right">muovi il cursore sulla griglia</div></div>
+<h3>B · Retta di miglior fit</h3>
+<p>Trascina le due maniglie finché la retta segue le croci: i dati sono veri, quindi non stanno tutti allineati. Una sola retta, con croci sopra e sotto in numero simile.</p>
+<div id="lineOut" class="card"></div>
+</section>
+
+<!-- 4 PENDENZA E B -->
+<section id="s4" hidden>
+<h2>Passo 4 · La pendenza è B·N·L</h2>
+<div class="card tut">
+ <b>Pendenza</b> (gradient) dice quanto è ripida la retta: <b>pendenza = alzata ÷ base = ΔF ÷ Δi</b>. Muovi il cursore: il triangolo cresce, alzata e base cambiano, ma su una retta il rapporto resta uguale.
+ <svg viewBox="0 0 420 200" id="sdemo" style="max-width:520px;margin:8px 0" aria-label="Dimostrazione della pendenza"></svg>
+ <input type="range" id="sdemoR" min="1" max="8" value="3" step="1" style="max-width:520px" aria-label="Dimensione del triangolo">
+ <div id="sdemoOut"></div>
+</div>
+<p>Scegli due punti <b>sulla tua retta</b> (non le croci) e leggi le loro coordinate sulla griglia: il cursore ti aiuta. Il triangolo deve coprire <b>almeno metà della retta</b>. Perché? Ogni lettura sulla griglia sbaglia di circa mezza divisione: con alzata e base grandi quell'errore pesa meno sulla pendenza. <span id="lwTxt"></span></p>
+<div class="two">
+ <div class="card"><svg viewBox="0 0 600 440" id="gk" aria-label="La retta con due punti e il triangolo"></svg><div id="hoverK" class="mut" style="text-align:right">muovi il cursore sulla griglia</div></div>
+ <div class="card steps">
+  <div id="coords">
+   <label>P₁ · i₁ = <input id="gi1" class="sm" inputmode="decimal"> A, F₁ = <input id="gF1" class="sm" inputmode="decimal"> mN <span id="gP1k"></span></label>
+   <label>P₂ · i₂ = <input id="gi2" class="sm" inputmode="decimal"> A, F₂ = <input id="gF2" class="sm" inputmode="decimal"> mN <span id="gP2k"></span></label>
+   <div id="gBig"></div>
+  </div>
+  <label>ΔF = F₂ − F₁ = <input id="gW" class="sm" inputmode="decimal"> mN <span id="gWk"></span></label>
+  <label>Δi = i₂ − i₁ = <input id="gX" class="sm" inputmode="decimal"> A <span id="gXk"></span></label>
+  <label>pendenza = ΔF ÷ Δi = <input id="gG" class="sm" inputmode="decimal">
+   <select id="gU" style="width:130px"><option value="">unità…</option><option>mN/A</option><option>A/mN</option><option>mN</option><option>A</option></select> <span id="gGk"></span></label>
+  <label>pendenza = B·N·L, quindi B = pendenza ÷ (N·L) = <input id="gB" class="sm" inputmode="decimal"> T <span id="gBk"></span></label>
+  <div id="gOut"></div>
+ </div>
+</div>
+</section>
+
+<!-- 5 CORRENTE INCOGNITA -->
+<section id="s5" hidden>
+<h2>Passo 5 · Boss finale: la bilancia diventa amperometro</h2>
+<p>Un compagno accende la corrente con il verso ⊗, ma non guardi l'amperometro. Il display ha variato di <b id="myD"></b> rispetto allo zero. La tua pendenza è <b id="myK"></b>. Trova quanta corrente passa nel filo e blocca la risposta: scopri com'è andata nel report.</p>
+<div class="card steps">
+ <label>1 · F = Δm · g = <input id="mf" class="sm" inputmode="decimal"> mN</label>
+ <label>2 · i = F ÷ pendenza = <input id="mi" class="sm" inputmode="decimal"> A</label>
+ <button id="mGo" style="margin-top:8px">Blocca la nostra risposta</button>
+ <div id="mOut"></div>
+</div>
+<div class="card mission" id="bonus">
+ <b style="font-size:21px">LIVELLO BONUS · Commesse</b> <span class="mut">(facoltativo: punti extra e sblocca la skin Oro)</span>
+ <p>Un amperometro vero si progetta per un uso preciso. Tre parole: <b>portata</b> (full-scale range), la corrente massima che lo strumento misura; <b>sensibilità</b> (sensitivity), qui i grammi di Δm per ogni ampere; <b>risoluzione</b> (resolution), la più piccola variazione di corrente che si vede, cioè 0,01 g ÷ sensibilità. Due clienti ti chiedono uno strumento: progettalo tu. Per ogni commessa hai <b>due consegne</b>.</p>
+ <p class="mut">Scheda tecnica (valori nominali): ferrite 0,10 T · alnico 0,16 T · neodimio 0,30 T. Sensibilità in g/A = N·L·B ÷ g, con L in metri, B in tesla e il risultato × 1000.</p>
+ <div id="ct0"></div><div id="ct1"></div>
+</div>
+</section>
+
+<!-- 6 CHIUSURA -->
+<section id="s6" hidden>
+<h2>Passo 6 · Torniamo alla domanda</h2>
+<h3>In classe hai previsto: una corrente di 2 A «pesa»…</h3>
+<div id="predQ"></div>
+<div id="predOut" class="card" hidden></div>
+<h3>Controllo finale</h3>
+<p class="mut">Scegli una risposta per ogni domanda. Puoi cambiarla finché non apri il report: poi le risposte si bloccano e compare la correzione.</p>
+<div id="quiz"></div>
+</section>
+
+<!-- 7 REPORT -->
+<section id="s7" hidden>
+<div class="noprint card" style="background:var(--g2);border-left:6px solid var(--g)">
+ <b>Se vuoi consegnarlo.</b> Controlla i nomi, poi premi <b>Salva come PDF</b> e scegli «Salva come PDF» come stampante. Il caricamento su Classroom è facoltativo: questo laboratorio non fa media.
+ <div class="row" style="margin-top:10px"><button id="print">Salva come PDF</button></div>
+</div>
+<div id="report"></div>
+</section>
+
+<!-- SIM: apparato virtuale, mostrato solo se MODE === 'sim'; RENDER[1] e RENDER[2] lo spostano nel passo -->
+<div id="simbox" class="card" hidden>
+ <b>La tua bilancia</b> <span class="mut">· laboratorio virtuale: leggi tu il display, la pagina non lo fa per te</span>
+ <svg viewBox="0 58 380 204" id="rig" style="max-width:560px;margin:10px auto" aria-label="Magnete su una bilancia con il filo nel traferro"></svg>
+ <div class="row">
+  <button id="iMinus" class="sec">− 0,5 A</button><button id="iPlus">+ 0,5 A</button>
+  <button id="dirIn" class="sec">⊗ entrante</button><button id="dirOut" class="sec">⊙ uscente</button>
+  <b id="iLab"></b>
+ </div>
+</div>
+
+<div class="gate noprint" id="gate">
+ <div class="row"><button id="back" class="sec">← Indietro</button><button id="next">Avanti →</button><button id="demoBtn" hidden style="background:#D6336C;border-color:#D6336C;color:#fff">Demo: compila questo passo</button><span id="why" class="ko"></span></div>
+ <div class="teacher" id="tbox" hidden>Codice docente: <input id="tcode" type="password" class="sm" autocomplete="off"> <button id="tgo" class="sec">Invio</button> <span id="tmsg" class="mut"></span></div>
+ <p class="mut" style="margin-top:28px">I dati restano salvati in questo browser. <button id="reset" class="sec" style="min-height:34px;font-size:14px">Ricomincia</button> <button id="tshow" class="sec" style="min-height:34px;font-size:14px">Docente</button></p>
+</div>
+</main>
+
+<style>
+@media print{
+ :root,:root[data-theme=dark]{--bg:#fff;--ink:#0f201b;--mut:#56675f;--g:#004D43;--onG:#fff;--g2:#e3f1ec;--p:#D6336C;--line:#d6e0db;--soft:#fff;--ok:#137a46;--ko:#b3261e;--gridc:#1d7a63;--g:#004D43!important;--p:#D6336C!important;--g2:#e3f1ec!important;--p2:#fbe4ec!important;color-scheme:light}
+ header,nav,.noprint,.gate,main>section:not(#s7){display:none!important}
+ #s7{display:block!important}
+ body{font-size:12px}
+ main{padding:0;max-width:none}
+ .card{background:none;border:1px solid #ccc;break-inside:avoid}
+ h2{font-size:20px}
+ @page{size:A4;margin:14mm}
+}
+.rep table td,.rep table th{font-size:15px}
+.rep .grid2{display:grid;grid-template-columns:1fr 2fr;gap:14px;align-items:start}
+</style>
+
+<script>
+{
+const TEACHER = 'corrente', DEMOCODE = 'prova';
+/* MODE: scelto quando si genera il lab, mai dagli studenti. 'sim' = bilancia virtuale con parametri nascosti per ogni gruppo. */
+const MODE = 'sim';
+const G = 9.81; let LW = 0.040;
+const SIM = { step: .5, max: 3, bMin: .08, bMax: .20, mMin: 150, mMax: 260, salt: 7919, noise: .02, iCal: 2 };
+const KEY = 'bilancia-corrente-4A-2026-12-15-v2';
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const N = v => { if (v == null) return NaN; const s = String(v).trim().replace(',', '.'); return s === '' ? NaN : Number(s); };
+const near = (v, t, tol) => isFinite(v) && isFinite(t) && Math.abs(v - t) <= tol;
+const f = (x, d = 1) => isFinite(x) ? (+x).toFixed(d).replace('.', ',') : '–';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const el = (tag, a = {}, p) => { const e = document.createElementNS(NS, tag); let st = a.style || ''; for (const k in a) { if (k === 'style') continue; const v = String(a[k]); if ((k === 'fill' || k === 'stroke') && v.startsWith('var(')) st += `${k}:${v};`; else e.setAttribute(k, v); } if (st) e.setAttribute('style', st); if (p) p.append(e); return e; };
+const txt = (p, x, y, s, a = {}) => { const t = el('text', { x, y, 'font-size': 15, fill: 'var(--ink)', ...a }, p); t.textContent = s; return t; };
+const svgPt = (svg, e) => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); };
+const mk = (ok, tip) => ok == null ? '' : ok ? '<span class="ok">✓</span>' : `<span class="ko">✗ ${tip}</span>`;
+
+const STEPS = ['Coppia e bilancia', 'Tara e segno', 'Misure', 'Grafico', 'Pendenza e B', 'Amperometro', 'Chiusura', 'Report'];
+const LAST = STEPS.length - 1;
+const ROWS = 7;
+const blank = () => ({
+  v: 1, step: 0, max: 0, tries: {}, unlocked: {},
+  grp: '', names: ['', '', '', ''],
+  cal: { r0: '', rp: '', rm: '', sp: '', sm: '' },
+  rows: Array.from({ length: ROWS }, () => ({ m: '', r: '', x: '', F: '', kept: false })),
+  chal: { m: '', p: '', locked: false },
+  plot: [], line: null, lineOk: false,
+  gp: null, g: { W: '', X: '', G: '', B: '', U: '' }, gOk: false,
+  my: { f: '', i: '', done: false },
+  q: {}, pred: null, plotWrong: 0, anom: null, anomWrong: 0, unl: {},
+  ct: [{ s: '', mag: '', L: 0, N: 0, tries: 0, ok: false, last: null }, { s: '', mag: '', L: 0, N: 0, tries: 0, ok: false, last: null }],
+  build: { mag: '', L: 0, N: 0, name: '', skin: 'smeraldo', tex: 'liscio', stk: '', txt: '', flag: '' }
+});
+let S;
+try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch { S = blank(); }
+if (!S.build || typeof S.build !== 'object') S.build = blank().build;
+/* ---------- profilo persistente (monete e skin), condiviso fra i laboratori dello stesso sito ---------- */
+const PKEY = 'fisica-4A-profilo', LAB_ID = 'bilancia-2026-12-15', PSALT = 'gamma-4A-2026';
+const pblank = () => ({ app: PKEY, v: 1, names: [], earned: {}, spent: 0, owned: {}, eq: { tex: 'liscio', stk: '', txt: '', flag: '', skin: 'smeraldo' }, unl: {}, opened: false });
+let P; try { P = Object.assign(pblank(), JSON.parse(localStorage.getItem(PKEY) || 'null') || {}); } catch { P = pblank(); }
+const savePro = () => { try { localStorage.setItem(PKEY, JSON.stringify(P)); } catch {} };
+const save = () => {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {}
+  if (S && S.build) { ['tex', 'stk', 'txt', 'flag', 'skin'].forEach(k => P.eq[k] = S.build[k]); P.unl = Object.assign(P.unl || {}, S.unl || {}); P.names = S.names.filter(x => x.trim()); savePro(); }
+};
+const wallet = () => 3 + Object.values(P.earned).reduce((a, b) => a + (+b || 0), 0) - (P.spent || 0);
+function hashP(o) { let h = 5381; const t = PSALT + JSON.stringify(o); for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) >>> 0; return h.toString(36); }
+['tex', 'stk', 'txt', 'flag', 'skin'].forEach(k => { if (P.eq[k] != null) S.build[k] = P.eq[k]; });
+S.unl = Object.assign({}, P.unl || {}, S.unl || {});
+/* ---------- costruzione della bilancia ---------- */
+const MAG = { ferrite: { n: 'Ferrite', B: .10, c: 1, lo: .08, hi: .12, d: 'ceramica: i magneti da frigo, debole', r: 'COMUNE', rc: '#6f7682' }, alnico: { n: 'Alnico', B: .16, c: 2, lo: .13, hi: .19, d: 'lega di alluminio, nichel e cobalto: chitarre elettriche, medio', r: 'RARO', rc: '#2f6fe0' }, neodimio: { n: 'Neodimio', B: .30, c: 3, lo: .25, hi: .35, d: 'terre rare: cuffie e motori elettrici, il più forte', r: 'EPICO', rc: '#9b30e8' } };
+const LOPT = [[2, 0], [3, 1], [4, 2], [5, 3]], NOPT = [[1, 0], [2, 1], [3, 2]], BUDGET = 6;
+const costL = v => (LOPT.find(o => o[0] === v) || [0, 0])[1], costN = v => (NOPT.find(o => o[0] === v) || [0, 0])[1];
+const spent = () => (S.build.mag ? MAG[S.build.mag].c : 0) + costL(S.build.L) + costN(S.build.N);
+const buildOK = () => !!(S.build.mag && S.build.L && S.build.N);
+const SKINS = { smeraldo: { l: ['#004D43', '#D6336C'], d: ['#7fd6b8', '#ff6fa3'] }, elettrico: { l: ['#1740c9', '#d9540a'], d: ['#7aa2ff', '#ffa24d'] }, magenta: { l: ['#a3127a', '#0a7a68'], d: ['#ff7ad9', '#4de0c4'] }, solare: { l: ['#a64200', '#1a5fd1'], d: ['#ffb454', '#7fb0ff'] }, viola: { l: ['#5b2bd1', '#a87500'], d: ['#b79bff', '#ffd45e'] } };
+function applySkin(tmp) {
+  const dark = document.documentElement.dataset.theme === 'dark', k = SKINS[tmp || S.build.skin] || SKINS.smeraldo, c = dark ? k.d : k.l, r = document.documentElement.style;
+  r.setProperty('--g', c[0]); r.setProperty('--p', c[1]);
+  r.setProperty('--g2', `color-mix(in srgb, ${c[0]} 14%, var(--bg))`); r.setProperty('--p2', `color-mix(in srgb, ${c[1]} 16%, var(--bg))`);
+  r.setProperty('--head', dark ? `color-mix(in srgb, ${c[0]} 30%, #0b1512)` : c[0]); r.setProperty('--onG', dark ? '#06130f' : '#ffffff');
+  const t = $('ttl'); if (t) t.textContent = S.build.name.trim() || 'Bilancia di corrente';
+}
+function applyBuild() { LW = S.build.L && S.build.N ? S.build.L / 100 * S.build.N : .04; }
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2200); }
+
+/* ---------- derived data ---------- */
+const r0 = () => N(S.cal.r0);
+const calD = () => (Math.abs(N(S.cal.rp) - r0()) + Math.abs(N(S.cal.rm) - r0())) / 2;
+function calOK() {
+  const a = r0(), p = N(S.cal.rp), m = N(S.cal.rm);
+  if (![a, p, m].every(isFinite)) return false;
+  const dp = p - a, dm = m - a;
+  return Math.abs(dp) >= .1 && Math.abs(dm) >= .1 && dp * dm < 0 && near(Math.abs(dp), Math.abs(dm), .15 * Math.max(Math.abs(dp), Math.abs(dm))) && S.cal.sp === (dp < 0 ? 'scende' : 'sale') && S.cal.sm === (dm < 0 ? 'scende' : 'sale');
+}
+function rowState(i) {
+  const R = S.rows[i], a = N(R.m), r = N(R.r), x = N(R.x), F = N(R.F);
+  if (!isFinite(a) && !isFinite(r) && !isFinite(x) && !isFinite(F)) return { empty: true };
+  if (!(a > 0)) return { bad: 'scrivi la corrente in A' };
+  for (let j = 0; j < i; j++) { const aj = N(S.rows[j].m); if (isFinite(aj) && a <= aj) return { bad: 'ogni corrente deve essere maggiore della precedente' }; }
+  if (!isFinite(r)) return { bad: 'scrivi la lettura del display' };
+  if (!isFinite(x)) return { bad: 'scrivi Δm' };
+  if (!near(x, Math.abs(r - r0()), .011)) return { bad: near(x, r, .02) ? 'quella è la lettura: togli la lettura a corrente zero' : (x < 0 && near(-x, Math.abs(r - r0()), .011)) ? 'Δm si scrive positivo: il segno dice solo il verso' : 'Δm = |lettura − m₀|' };
+  if (x <= .02) return { bad: 'la lettura non è cambiata: hai acceso la corrente?' };
+  for (let j = 0; j < i; j++) { const xj = N(S.rows[j].x); if (isFinite(xj) && x <= xj) return { bad: 'più corrente, più Δm: leggi di nuovo' }; }
+  if (!isFinite(F)) return { bad: 'calcola F in mN' };
+  const Fe = x * G;
+  if (!near(F, Fe, Math.max(.05, .01 * Fe))) return { bad: near(F, x, .02 + .01 * x) ? 'hai riscritto Δm: manca g' : near(F, Fe / 1000, .001) ? 'quello è in N: la colonna è in mN' : 'F = Δm · 9,81 (Δm in g, F in mN)' };
+  const pred = a / SIM.iCal * calD();
+  if (!near(x, pred, Math.max(.05, .12 * pred) + noiseA()) && !R.kept) return { warn: `questo Δm non torna con la tua tara (circa ${f(pred, 2)} g attesi). Rileggi: display, corrente impostata, verso.`, pred };
+  return { ok: true };
+}
+const goodRows = () => S.rows.map((R, i) => ({ i, a: N(R.m), r: N(R.r), x: N(R.x), F: N(R.F), st: rowState(i) })).filter(o => o.st.ok);
+const lineSlope = () => S.line ? (S.line.b.w - S.line.a.w) / (S.line.b.x - S.line.a.x) : NaN;
+const kOf = () => N(S.g.G) > 0 ? N(S.g.G) : lineSlope();
+
+/* ---------- navigation and gates ---------- */
+function gate(s) {
+  if (S.unlocked[s]) return '';
+  if (s === 0) { const n = S.names.filter(x => x.trim().split(/\s+/).length >= 2).length; if (!String(S.grp).trim()) return 'Scrivi il nome del team.'; if (n < 1) return 'Scrivi nome e cognome (di entrambi, se siete in due).'; if (!buildOK()) return 'Costruisci la tua bilancia: scegli magnete, lunghezza del filo e passaggi (al massimo 6 monete).'; return ''; }
+  if (s === 1) return calOK() ? '' : 'Compila le tre letture e i due segni: con i due versi la lettura deve cambiare in direzioni opposte.';
+  if (s === 2) { if (goodRows().length < 5) return 'Servono almeno 5 misure con ✓.'; if (!S.chal.locked) return 'Blocca prima la previsione della sfida.'; return ''; }
+  if (s === 3) { if (S.plot.length < goodRows().length) return 'Riporta tutti i punti.'; if (S.anom !== trueAnom()) return trueAnom() == null ? 'La croce che hai segnato segue le altre: togli il segno.' : 'C\'è un risultato anomalo: trovalo e cliccaci sopra.'; if (!S.lineOk) return 'La retta di miglior fit non è ancora a posto.'; return ''; }
+  if (s === 4) return S.gOk ? '' : 'Finisci la pendenza: i due punti sulla retta, un triangolo grande e ogni casella con ✓.';
+  if (s === 5) return S.my.done ? '' : 'Trova la corrente e blocca la risposta.';
+  if (s === 6) { if (S.pred == null) return 'Scegli cosa hai votato in classe.'; if (QUIZ.some(q => !(S.q[q.id] && S.q[q.id].sel != null))) return 'Rispondi a tutte le domande del controllo finale.'; return ''; }
+  return '';
+}
+function go(s) {
+  if (s === LAST) S.locked = true;
+  S.step = s; save();
+  document.querySelectorAll('main>section').forEach(x => x.hidden = x.id !== 's' + s);
+  [...$('nav').children].forEach((b, j) => { b.setAttribute('aria-current', j === s); b.disabled = j > S.max; b.innerHTML = (j > S.max ? '🔒 ' : '') + (j === LAST ? 'FINALE · ' : 'LV' + (j + 1) + ' · ') + STEPS[j]; });
+  $('xp').firstElementChild.style.width = (S.max / LAST * 100) + '%';
+  checkUnlocks();
+  { const h = document.querySelector('#s' + s + ' h2'); if (h) h.dataset.lv = s === LAST ? 'FINALE' : 'LIVELLO ' + (s + 1); }
+  $('why').className = 'ko'; $('why').textContent = ''; $('tbox').hidden = !(tOpen || (S.tries[s] || 0) >= 2) || s === LAST; $('tmsg').textContent = ''; $('demoBtn').hidden = !S.demo || s === LAST;
+  $('back').disabled = s === 0; $('next').hidden = s === LAST;
+  if (s !== 1 && s !== 2) $('simbox').hidden = true;
+  RENDER[s] && RENDER[s]();
+  points();
+  window.scrollTo({ top: 0 });
+}
+STEPS.forEach((t, j) => { const b = document.createElement('button'); b.onclick = () => j <= S.max && go(j); $('nav').append(b); });
+$('back').onclick = () => go(Math.max(0, S.step - 1));
+$('next').onclick = () => {
+  const w = gate(S.step);
+  $('why').className = 'ko';
+  if (w) { S.tries[S.step] = (S.tries[S.step] || 0) + 1; save(); $('why').textContent = w; if (S.tries[S.step] >= 2) $('tbox').hidden = false; return; }
+  const done = S.step; S.max = Math.max(S.max, S.step + 1); go(S.step + 1); toast('LIVELLO ' + (done + 1) + ' superato! +2 🪙'); points();
+};
+let tOpen = false;
+$('tshow').onclick = () => { tOpen = !tOpen; $('tbox').hidden = !tOpen || S.step === LAST; if (tOpen) $('tcode').focus(); };
+$('tgo').onclick = () => {
+  const c = $('tcode').value.trim().toLowerCase(); $('tcode').value = '';
+  if (c === TEACHER) { S.unlocked[S.step] = true; save(); $('tmsg').textContent = 'questo passo è sbloccato: premi Avanti'; return; }
+  if (c === DEMOCODE) { S.demo = true; save(); $('demoBtn').hidden = S.step === LAST; $('tmsg').textContent = 'modalità demo attiva: il pulsante rosa compila il passo che hai davanti'; return; }
+  $('tmsg').textContent = 'codice sbagliato';
+};
+
+/* ---------- demo ---------- */
+function demoData() {
+  const m0 = +simRead(0, 1).toFixed(2), rows = [];
+  for (let a = SIM.step; a <= SIM.max + 1e-9 && rows.length < 6; a += SIM.step) {
+    const A = Math.round(a * 10) / 10, r = +simRead(A, 1).toFixed(2), x = +Math.abs(r - m0).toFixed(2);
+    rows.push([A, r, x, +(x * G).toFixed(2)]);
+  }
+  return { m0, rp: +simRead(SIM.iCal, 1).toFixed(2), rm: +simRead(SIM.iCal, -1).toFixed(2), rows };
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function typeIn(el, v) {
+  if (!el || el.disabled) return;
+  el.scrollIntoView({ block: 'center' }); el.focus(); el.value = '';
+  for (const ch of String(v)) { el.value += ch; el.dispatchEvent(new Event('input')); await sleep(40); }
+  el.blur(); await sleep(150);
+}
+async function press(el, wait = 350) { if (!el || el.disabled) return; el.scrollIntoView({ block: 'center' }); await sleep(200); el.click(); await sleep(wait); }
+async function pick(sel, v) { sel.scrollIntoView({ block: 'center' }); await sleep(200); sel.value = v; sel.dispatchEvent(new Event('change')); await sleep(250); }
+const q$ = sel => document.querySelector(sel);
+async function demoRun(s) {
+  if (s === 0) {
+    await typeIn($('grp'), S.grp || 'Team Demo');
+    const n = ['Demo Studente Uno', 'Demo Studente Due'];
+    for (let i = 0; i < 2; i++) await typeIn(q$(`[data-n="${i}"]`), n[i]);
+    await press(q$('[data-bm="alnico"]')); await press(q$('[data-bl="4"]')); await press(q$('[data-bn="2"]'));
+    if (!S.build.name) await typeIn($('bName'), 'Demo Mk1');
+  }
+  if (s === 1) {
+    const D = demoData();
+    simI = 0; simDir = 1; drawSim(); await sleep(400);
+    await typeIn($('r0'), D.m0.toFixed(2));
+    simI = SIM.iCal; simDir = 1; drawSim(); await sleep(500);
+    await typeIn($('rp'), D.rp.toFixed(2)); await pick($('sp'), D.rp < D.m0 ? 'scende' : 'sale');
+    simDir = -1; drawSim(); await sleep(500);
+    await typeIn($('rm'), D.rm.toFixed(2)); await pick($('sm'), D.rm < D.m0 ? 'scende' : 'sale');
+  }
+  if (s === 2) {
+    const D = demoData().rows;
+    for (let i = 0; i < D.length; i++) {
+      simI = D[i][0]; simDir = 1; drawSim(); await sleep(250);
+      await typeIn(q$(`[data-f="m"][data-i="${i}"]`), D[i][0]);
+      await typeIn(q$(`[data-f="r"][data-i="${i}"]`), D[i][1].toFixed(2));
+      await typeIn(q$(`[data-f="x"][data-i="${i}"]`), D[i][2].toFixed(2));
+      await typeIn(q$(`[data-f="F"][data-i="${i}"]`), D[i][3].toFixed(2));
+    }
+    if (!S.chal.locked) { await sleep(200); const k = kFit(), m = N($('cm').value); await typeIn($('cp'), (k * m / G * 0.98).toFixed(2)); await press($('cLock')); }
+  }
+  if (s === 3) {
+    $('gp').scrollIntoView({ block: 'center' });
+    let nx; while ((nx = nextToPlot())) { const c = scale(); S.plot.push({ i: nx.i, x: Math.round(nx.a / c.xmin) * c.xmin, w: Math.round(nx.F / c.wmin) * c.wmin, tx: nx.a, tw: nx.F }); save(); drawGP(); await sleep(450); }
+    if (trueAnom() != null && S.anom !== trueAnom()) { S.anom = trueAnom(); save(); drawGP(); await sleep(600); }
+    const c = scale(), F = lsq(S.plot.filter(p => p.i !== trueAnom()).map(p => ({ x: p.tx, w: p.tw }))), x1 = c.xm * .08, x2 = c.xm * .9, A = { ...S.line.a }, B = { ...S.line.b };
+    const T = { a: { x: x1, w: F.a + F.b * x1 }, b: { x: x2, w: F.a + F.b * x2 } };
+    for (let t = 1; t <= 20; t++) { const u = t / 20; S.line.a = { x: A.x + (T.a.x - A.x) * u, w: A.w + (T.a.w - A.w) * u }; S.line.b = { x: B.x + (T.b.x - B.x) * u, w: B.w + (T.b.w - B.w) * u }; drawGP(); await sleep(50); }
+    $('lineOut').scrollIntoView({ block: 'center' }); save();
+  }
+  if (s === 4) {
+    const c = scale(), T = tri(), t1 = Math.ceil((T.xa + (T.xb - T.xa) * .08) / c.xmin) * c.xmin, t2 = Math.floor((T.xb - (T.xb - T.xa) * .05) / c.xmin) * c.xmin;
+    const W1 = +(T.m * t1 + T.q).toFixed(2), W2 = +(T.m * t2 + T.q).toFixed(2), dW = +(W2 - W1).toFixed(2), dX = +(t2 - t1).toFixed(2), Gr = +(dW / dX).toFixed(3);
+    $('gk').scrollIntoView({ block: 'center' });
+    await typeIn($('gi1'), +t1.toFixed(2)); await typeIn($('gF1'), W1); await typeIn($('gi2'), +t2.toFixed(2)); await typeIn($('gF2'), W2);
+    await typeIn($('gW'), dW); await typeIn($('gX'), dX); await typeIn($('gG'), Gr);
+    await pick($('gU'), 'mN/A');
+    await typeIn($('gB'), +(Gr * 1e-3 / LW).toFixed(3));
+  }
+  if (s === 5) {
+    if (S.my.done) return;
+    await typeIn($('mf'), (S.my.D * G).toFixed(2)); await typeIn($('mi'), (S.my.D * G / kOf()).toFixed(2));
+    await press($('mGo'));
+    const sol = [['2', 'alnico', 5, 3], ['0,667', 'alnico', 2, 2]];
+    for (let j = 0; j < 2; j++) {
+      if (S.ct[j].ok) continue;
+      await typeIn($('cs' + j), sol[j][0]);
+      await press(q$(`#ct${j} [data-cm="${sol[j][1]}"]`)); await press(q$(`#ct${j} [data-cl="${sol[j][2]}"]`)); await press(q$(`#ct${j} [data-cn="${sol[j][3]}"]`));
+      await press($('cgo' + j), 500);
+    }
+  }
+  if (s === 6) {
+    await press(q$('#predQ button:nth-child(2)'), 500);
+    const cards = document.querySelectorAll('#quiz .card');
+    for (let i = 0; i < QUIZ.length; i++) await press(cards[i].querySelectorAll('button')[QUIZ[i].c], 250);
+  }
+}
+let demoBusy = false;
+$('demoBtn').onclick = async () => {
+  if (demoBusy) return; demoBusy = true; $('demoBtn').disabled = true; $('next').disabled = true;
+  const s = S.step;
+  try { await demoRun(s); } finally { demoBusy = false; $('demoBtn').disabled = false; $('next').disabled = false; }
+  const w = gate(s);
+  $('why').className = w ? 'ko' : 'ok';
+  $('why').textContent = w ? 'Demo: ' + w : '✓ Passo compilato: guardati intorno, poi premi Avanti.';
+  $('gate').scrollIntoView({ block: 'end' });
+};
+let resetArmed = false;
+$('reset').onclick = () => {
+  if (!resetArmed) { resetArmed = true; $('reset').textContent = 'Clicca ancora per cancellare tutto'; setTimeout(() => { resetArmed = false; $('reset').textContent = 'Ricomincia'; }, 4000); return; }
+  S = blank(); try { localStorage.removeItem(KEY); localStorage.removeItem(PKEY); } catch {} location.reload();
+};
+
+/* ---------- points ---------- */
+const plotPts = () => S.plot.length && !nextToPlot() ? (S.plotWrong === 0 ? 2 : S.plotWrong <= 2 ? 1 : 0) : 0;
+const quizPts = () => QUIZ.filter(q => S.q[q.id] && S.q[q.id].sel === q.c).length;
+const trueAnom = () => { const o = goodRows().find(o => Math.abs(o.a - anomI()) < .05); return o ? o.i : null; };
+const fitRows = () => goodRows().filter(o => o.i !== trueAnom());
+const anomPts = () => trueAnom() != null && S.anom === trueAnom() ? (S.anomWrong ? 0 : 1) : 0;
+function kFit() { const Gd = fitRows(); const sxf = Gd.reduce((a, o) => a + o.a * o.F, 0), sxx = Gd.reduce((a, o) => a + o.a * o.a, 0); return sxx > 0 ? sxf / sxx : NaN; }
+function chalEval() {
+  const C = S.chal, a = N(C.m), p = N(C.p), k = kFit(); if (!C.locked || !(k > 0)) return { pts: 0 };
+  const xe = k * a / G, e = Math.abs(p - xe) / xe;
+  return { xe, e, pts: e <= .05 ? 3 : e <= .1 ? 2 : e <= .2 ? 1 : 0 };
+}
+function myEval() {
+  if (!S.my.done || !isFinite(S.my.I)) return { pts: 0 };
+  const d = Math.abs(N(S.my.i) - S.my.I);
+  return { d, pts: d <= .05 ? 3 : d <= .15 ? 2 : d <= .4 ? 1 : 0 };
+}
+const totalPts = all => plotPts() + anomPts() + ctPts() + (all ? chalEval().pts + myEval().pts + quizPts() : 0);
+function points() { syncWallet(); $('pts').textContent = S.step === LAST ? `⭐ ${totalPts(true)} punti` : `⭐ ${totalPts(false)} punti finora`; }
+const bind = (id, get, set, after) => { const e = $(id); e.value = get() ?? ''; e.oninput = () => { set(e.value); save(); after && after(); }; };
+const RENDER = {};
+
+/* ---------- 0 SQUADRA E COSTRUZIONE ---------- */
+RENDER[0] = () => {
+  bind('grp', () => S.grp, v => S.grp = v);
+  $('names').innerHTML = S.names.slice(0, 2).map((n, i) => `<label style="display:block;margin-top:8px">Studente ${i + 1}${i === 1 ? ' (lascia vuoto se lavori da solo)' : ''}<input data-n="${i}" value="${esc(n)}" placeholder="nome cognome"></label>`).join('');
+  $('names').querySelectorAll('input').forEach(e => e.oninput = () => { S.names[+e.dataset.n] = e.value; save(); roles(); });
+  roles();
+  bind('bName', () => S.build.name, v => { S.build.name = v; applySkin(); });
+  paintBuild();
+};
+function paintBuild() {
+  const b = S.build, rest = own => 99 - ((b.mag && own !== 'm' ? MAG[b.mag].c : 0) + (b.L && own !== 'l' ? costL(b.L) : 0) + (b.N && own !== 'n' ? costN(b.N) : 0));
+  const coin = c => '<i class="coin"></i>'.repeat(c);
+  const chip = (attr, val, label, cost, on, ok) => `<button type="button" class="sec${on ? ' on' : ''}" ${attr}="${val}" ${ok ? '' : 'disabled'}>${label}</button>`;
+  $('bMag').innerHTML = Object.keys(MAG).map(k => chip('data-bm', k, `${MAG[k].n}<span class="rar" style="background:${MAG[k].rc}">${MAG[k].r}</span> <small>(${MAG[k].d})</small>`, MAG[k].c, b.mag === k, MAG[k].c <= rest('m'))).join('');
+  $('bL').innerHTML = LOPT.map(o => chip('data-bl', o[0], o[0] + ' cm', o[1], b.L === o[0], o[1] <= rest('l'))).join('');
+  $('bN').innerHTML = NOPT.map(o => chip('data-bn', o[0], o[0] + (o[0] === 1 ? ' passaggio' : ' passaggi'), o[1], b.N === o[0], o[1] <= rest('n'))).join('');
+  const used = 99 - rest('');
+  const sealed = S.max >= 1 && !S.unlocked[0];
+  if (sealed) ['bMag', 'bL', 'bN'].forEach(id => $(id).querySelectorAll('button').forEach(x => x.disabled = true));
+  $('coins').innerHTML = '';
+  $('bSkin').innerHTML = Object.keys(SKINS).map(k => `<button type="button" class="sw${b.skin === k ? ' on' : ''}" data-sk="${k}" aria-label="colore ${k}" style="background:${SKINS[k].l[0]}"></button>`).join('');
+  $('bOut').innerHTML = (sealed ? '🔒 <b>Bilancia sigillata dopo la tara</b>: le misure sono fatte con questa. Colori e adesivi si cambiano in 🎭 Skin. ' : '') + (buildOK() ? `<span class="ok">✓ Bilancia pronta.</span> ${MAG[b.mag].n} · filo da ${b.L} cm · ${b.N} ${b.N === 1 ? 'passaggio' : 'passaggi'} .` : 'Scegli magnete, lunghezza e passaggi.');
+  $('bMag').onclick = e => { const t = e.target.closest('[data-bm]'); if (!t || t.disabled || sealed) return; b.mag = t.dataset.bm; save(); applyBuild(); paintBuild(); };
+  $('bL').onclick = e => { const t = e.target.closest('[data-bl]'); if (!t || t.disabled || sealed) return; b.L = +t.dataset.bl; save(); applyBuild(); paintBuild(); };
+  $('bN').onclick = e => { const t = e.target.closest('[data-bn]'); if (!t || t.disabled || sealed) return; b.N = +t.dataset.bn; save(); applyBuild(); paintBuild(); };
+  $('bSkin').onclick = e => { const t = e.target.closest('[data-sk]'); if (!t || !buy('skin', t.dataset.sk)) return; b.skin = t.dataset.sk; save(); applySkin(); paintBuild(); };
+  drawRig($('rigPrev'), 0, 1);
+}
+function roles() {
+  const n = S.names.map((x, i) => x.trim() || `Studente ${i + 1}`);
+  const R = [['Operatore e lettore', 'imposta corrente e verso, legge il display'], ['Segretario e controllore', 'scrive sulla pagina, controlla zero, segno e unità']];
+  $('roles').innerHTML = R.map((r, i) => `<div style="margin-top:6px"><b>${r[0]}</b>: ${esc(n[i])} · <span>${r[1]}</span></div>`).join('');
+}
+
+/* ---------- 1 TARA E SEGNO ---------- */
+RENDER[1] = () => {
+  const out = () => {
+    const a = r0(), p = N(S.cal.rp), m = N(S.cal.rm); let h = '';
+    if ([a, p, m].every(isFinite)) {
+      const dp = p - a, dm = m - a, mx = Math.max(Math.abs(dp), Math.abs(dm));
+      if (calOK()) h = `<p class="ok">✓ Con ${f(SIM.iCal, 1)} A la lettura cambia di ${f(Math.abs(dp), 2)} g da una parte e di ${f(Math.abs(dm), 2)} g dall'altra: stesso modulo, segno opposto. La bilancia è pronta.</p>`;
+      else if (Math.abs(dp) < .1 || Math.abs(dm) < .1) h = '<p class="ko">✗ La lettura quasi non cambia: hai impostato 2,0 A? Rileggi il display.</p>';
+      else if (dp * dm > 0) h = '<p class="ko">✗ Con i due versi la lettura deve cambiare in direzioni opposte: controlla il verso (⊗ / ⊙) e rileggi.</p>';
+      else if (!near(Math.abs(dp), Math.abs(dm), .15 * mx)) h = '<p class="ko">✗ Con la stessa corrente le due variazioni devono avere lo stesso modulo: rileggi.</p>';
+      else h = '<p class="ko">✗ Controlla sale / scende: confronta ogni lettura con la lettura a corrente zero.</p>';
+    }
+    $('calOut').innerHTML = h;
+  };
+  bind('r0', () => S.cal.r0, v => S.cal.r0 = v, out);
+  bind('rp', () => S.cal.rp, v => S.cal.rp = v, out);
+  bind('rm', () => S.cal.rm, v => S.cal.rm = v, out);
+  $('sp').value = S.cal.sp; $('sp').onchange = () => { S.cal.sp = $('sp').value; save(); out(); };
+  $('sm').value = S.cal.sm; $('sm').onchange = () => { S.cal.sm = $('sm').value; save(); out(); };
+  out(); simPlace(1);
+};
+
+/* ---------- SIM: bilancia virtuale ---------- */
+function rng(seed) { let t = seed >>> 0; return () => { t += 0x6D2B79F5; let r = Math.imul(t ^ t >>> 15, 1 | t); r ^= r + Math.imul(r ^ r >>> 7, 61 | r); return ((r ^ r >>> 14) >>> 0) / 4294967296; }; }
+const gnum = () => { const t = String(S.grp || '').trim().toLowerCase(); let h = 7; for (const ch of t) h = (h * 31 + ch.charCodeAt(0)) % 9973; return t ? h + 1 : 0; };
+function simApp() { const R = rng(gnum() * SIM.salt + 12345); const M = MAG[S.build.mag] || MAG.ferrite; const B = M.B * (.95 + .1 * R()); const m0 = Math.round((SIM.mMin + (SIM.mMax - SIM.mMin) * R()) * 100) / 100; return { B, m0 }; }
+/* dir = +1: corrente entrante (⊗), la bilancia scende; dir = −1: uscente (⊙), la bilancia sale */
+const sigOf = i => 1000 * simApp().B * LW * i / G;
+const noiseA = () => .01 + .05 * sigOf(SIM.max);
+const anomI = () => 99; /* risultato anomalo disattivato (scelta del docente, 15/12) */
+function simRead(i, dir) {
+  const { m0 } = simApp(); if (!i) return m0;
+  const R = rng(gnum() * 131 + Math.round(i * 10) * 7 + (dir > 0 ? 3 : 11));
+  let d = sigOf(i) + (R() - .5) * 2 * noiseA();
+  if (Math.abs(i - anomI()) < .05) d += (gnum() % 2 ? 1 : -1) * .5 * sigOf(SIM.step);
+  return m0 - dir * d;
+}
+let simI = 0, simDir = 1;
+function simPlace(s) {
+  const b = $('simbox'); if (MODE !== 'sim') { b.hidden = true; return; }
+  b.hidden = false;
+  if (s === 1) $('s1').insertBefore(b, $('calCard'));
+  if (s === 2) $('s2').insertBefore(b, $('mtab'));
+  drawSim();
+}
+/* ---------- officina: skin dei magneti ---------- */
+const TEX = [
+  { k: 'liscio', n: 'Liscio' }, { k: 'pixel', n: 'Blocchi pixel' }, { k: 'mimetica', n: 'Leopardo' },
+  { k: 'neon', n: 'Neon', need: () => S.max >= 3, why: 'supera il LV3' },
+  { k: 'diamante', n: 'Diamante', need: () => S.my.done, why: 'batti il boss' },
+  { k: 'oro', n: 'Oro · LEGGENDARIO', need: () => S.ct.every(c => c.ok), why: 'completa le due commesse' },
+  { k: 'olografico', n: 'Olografico · MITICO', need: () => S.locked && totalPts(true) >= MAXP(), why: 'il punteggio massimo' }
+];
+const STK = ['', '67', '⚡', '💎', '🔥', '💀', '👑', '🐐', '🧲', '🚀', '🎯', '😎'];
+const FLAGS = { '': 'nessuna', it: 'Italia', us: 'Stati Uniti', fr: 'Francia', de: 'Germania', es: 'Spagna', jp: 'Giappone', br: 'Brasile', ar: 'Argentina', ua: 'Ucraina', ro: 'Romania', gr: 'Grecia' };
+const texOK = t => !t.need || S.unl[t.k];
+const PRICE = { tex: { liscio: 0, pixel: 3, mimetica: 3, neon: 10, diamante: 10, oro: 12, olografico: 15 }, stk: { '67': 10, '⚡': 10, '💎': 10 }, stkD: 2, flag: { it: 3, br: 3, ar: 3, gr: 2, fr: 2, es: 2, jp: 2, de: 2, us: 1, ua: 4, ro: 4 }, txt: 5, skin: 1 };
+const MAXP = () => 2 + 6 + 3 + 3 + QUIZ.length;
+const priceOf = (cat, k) => (k === '' || (cat === 'skin' && k === 'smeraldo')) ? 0 : cat === 'tex' ? PRICE.tex[k] : cat === 'stk' ? (PRICE.stk[k] || PRICE.stkD) : cat === 'flag' ? PRICE.flag[k] : PRICE[cat];
+const owns = (cat, k) => priceOf(cat, k) === 0 || !!P.owned[cat + ':' + k];
+function buy(cat, k) {
+  if (owns(cat, k)) return true;
+  const pr = priceOf(cat, k), w = wallet();
+  if (pr > w) { const m = `Ti servono ${pr} 🪙: ne hai ${w}. Supera un livello!`; toast(m); if ($('pMsg')) $('pMsg').textContent = m; return false; }
+  P.spent = (P.spent || 0) + pr; P.owned[cat + ':' + k] = 1; savePro(); toast(`Comprato per ${pr} 🪙`); return true;
+}
+const tag = (cat, k) => owns(cat, k) ? '' : `<span class="pr">${priceOf(cat, k)} 🪙</span>`;
+function syncWallet() {
+  const e = 2 * S.max + plotPts() + anomPts() + ctPts() + (S.step === LAST ? chalEval().pts + myEval().pts + quizPts() : 0);
+  if (e > (P.earned[LAB_ID] || 0)) { P.earned[LAB_ID] = e; savePro(); }
+  $('wal').textContent = wallet(); if ($('wal2')) $('wal2').textContent = wallet();
+  $('shopBtn').classList.toggle('pulse', !P.opened);
+}
+function checkUnlocks() {
+  TEX.forEach(t => { if (t.need && !S.unl[t.k] && t.need()) { S.unl[t.k] = true; save(); toast('🎁 Sbloccata la skin ' + t.n + ': la trovi in 🎭 Skin'); if (t.k === 'olografico') { P.owned['tex:olografico'] = 1; savePro(); toast('🌈 OLOGRAFICO: punteggio massimo! È tuo, gratis, anche nei prossimi laboratori'); } } });
+}
+function flag(s, code, x, y, w, h) {
+  const g = el('g', {}, s), R = (a, b, c, d, col) => el('rect', { x: x + a, y: y + b, width: c, height: d, fill: col }, g);
+  const v3 = cs => cs.forEach((c, i) => R(i * w / 3, 0, w / 3 + .3, h, c)), h3 = cs => cs.forEach((c, i) => R(0, i * h / 3, w, h / 3 + .3, c));
+  if (code === 'it') v3(['#009246', '#fff', '#ce2b37']);
+  else if (code === 'fr') v3(['#0055a4', '#fff', '#ef4135']);
+  else if (code === 'ro') v3(['#002b7f', '#fcd116', '#ce1126']);
+  else if (code === 'de') h3(['#000', '#dd0000', '#ffce00']);
+  else if (code === 'ua') { R(0, 0, w, h / 2, '#0057b7'); R(0, h / 2, w, h / 2, '#ffd700'); }
+  else if (code === 'es') { R(0, 0, w, h, '#aa151b'); R(0, h / 4, w, h / 2, '#f1bf00'); }
+  else if (code === 'ar') { h3(['#74acdf', '#fff', '#74acdf']); el('circle', { cx: x + w / 2, cy: y + h / 2, r: h / 8, fill: '#f6b40e' }, g); }
+  else if (code === 'jp') { R(0, 0, w, h, '#fff'); el('circle', { cx: x + w / 2, cy: y + h / 2, r: h * .3, fill: '#bc002d' }, g); }
+  else if (code === 'br') { R(0, 0, w, h, '#009c3b'); el('path', { d: `M${x + w / 2} ${y + 2}L${x + w - 3} ${y + h / 2}L${x + w / 2} ${y + h - 2}L${x + 3} ${y + h / 2}Z`, fill: '#ffdf00' }, g); el('circle', { cx: x + w / 2, cy: y + h / 2, r: h * .22, fill: '#002776' }, g); }
+  else if (code === 'us') { for (let i = 0; i < 7; i++) R(0, i * h / 7, w, h / 7 + .3, i % 2 ? '#fff' : '#b22234'); R(0, 0, w * .42, h * 4 / 7, '#3c3b6e'); for (let a = 0; a < 3; a++) for (let b = 0; b < 2; b++) el('circle', { cx: x + w * .08 + a * w * .13, cy: y + h * .14 + b * h * .27, r: .9, fill: '#fff' }, g); }
+  else if (code === 'gr') { for (let i = 0; i < 9; i++) R(0, i * h / 9, w, h / 9 + .3, i % 2 ? '#fff' : '#0d5eaf'); R(0, 0, h * 5 / 9, h * 5 / 9, '#0d5eaf'); R(h * 2 / 9, 0, h / 9, h * 5 / 9, '#fff'); R(0, h * 2 / 9, h * 5 / 9, h / 9, '#fff'); }
+  el('rect', { x, y, width: w, height: h, fill: 'none', stroke: '#222', 'stroke-width': .8 }, g);
+}
+function drawPoles(s) {
+  const id = s.id || 'r', b = s.id === 'rigShop' && prev ? { ...S.build, ...prevObj() } : S.build, t = b.tex || 'liscio', d = el('defs', {}, s);
+  const grad = (gid, cols) => { const lg = el('linearGradient', { id: gid, x1: 0, y1: 0, x2: 1, y2: 1 }, d); cols.forEach((c, i) => el('stop', { offset: i / (cols.length - 1), 'stop-color': c }, lg)); };
+  let fN = 'var(--p)', fS = 'var(--g)', ink = 'var(--onG)', extra = {};
+  if (t === 'oro') { grad('go-' + id, ['#7a5a12', '#ffe28a', '#c9971f', '#fff2c2', '#8f6a16']); fN = fS = `url(#go-${id})`; ink = '#2a1d00'; }
+  if (t === 'olografico') { grad('ho-' + id, ['#ff6ec7', '#7afcff', '#feff9c', '#b28dff', '#ff9a8b']); fN = fS = `url(#ho-${id})`; ink = '#1a1030'; }
+  if (t === 'diamante') { grad('di-' + id, ['#b9f2ff', '#ffffff', '#7fd3ff', '#e8fbff', '#5fb8e8']); fN = fS = `url(#di-${id})`; ink = '#073a52'; }
+  if (t === 'neon') { const fl = el('filter', { id: 'gl-' + id, x: '-30%', y: '-30%', width: '160%', height: '160%' }, d); el('feGaussianBlur', { stdDeviation: 2.5, result: 'b' }, fl); const m = el('feMerge', {}, fl); el('feMergeNode', { in: 'b' }, m); el('feMergeNode', { in: 'SourceGraphic' }, m); fN = fS = '#0b0b14'; extra = { stroke: 'var(--p)', 'stroke-width': 3, filter: `url(#gl-${id})` }; ink = 'var(--p)'; }
+  el('rect', { x: 85, y: 120, width: 40, height: 72, rx: 2, fill: fN, ...extra }, s);
+  el('rect', { x: 185, y: 120, width: 40, height: 72, rx: 2, fill: fS, ...extra }, s);
+  if (t === 'pixel') {
+    const pt = el('pattern', { id: 'px-' + id, width: 10, height: 10, patternUnits: 'userSpaceOnUse' }, d);
+    el('rect', { width: 5, height: 5, fill: '#000', 'fill-opacity': .22 }, pt); el('rect', { x: 5, y: 5, width: 5, height: 5, fill: '#000', 'fill-opacity': .12 }, pt); el('rect', { x: 5, width: 5, height: 5, fill: '#fff', 'fill-opacity': .18 }, pt);
+    [85, 185].forEach(x => el('rect', { x, y: 120, width: 40, height: 72, fill: `url(#px-${id})` }, s));
+  }
+  if (t === 'mimetica') {
+    const pt = el('pattern', { id: 'cm-' + id, width: 40, height: 40, patternUnits: 'userSpaceOnUse' }, d);
+    el('rect', { width: 40, height: 40, fill: '#d9a441', 'fill-opacity': .75 }, pt); [[8, 9, 5, 4], [27, 22, 6, 4], [12, 31, 4, 3], [32, 5, 4, 3], [20, 12, 3, 2]].forEach(([cx, cy, rx, ry]) => { el('ellipse', { cx, cy, rx, ry, fill: 'none', stroke: '#2a1a0a', 'stroke-width': 2.2 }, pt); el('ellipse', { cx, cy, rx: rx * .45, ry: ry * .45, fill: '#7a4a1a' }, pt); });
+    [85, 185].forEach(x => el('rect', { x, y: 120, width: 40, height: 72, fill: `url(#cm-${id})` }, s));
+  }
+  txt(s, 105, 184, 'N', { 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 800, fill: ink });
+  txt(s, 205, 184, 'S', { 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 800, fill: ink });
+  const st = (b.txt || '').trim() || b.stk;
+  if (st) { el('rect', { x: 88, y: 128, width: 34, height: 26, rx: 6, fill: '#fff', 'fill-opacity': .92, stroke: '#222', 'stroke-width': 1 }, s); txt(s, 105, 147, st, { 'text-anchor': 'middle', 'font-size': [...st].length > 2 ? 11 : 15, 'font-weight': 900, fill: '#111' }); }
+  if (b.flag) flag(s, b.flag, 190, 130, 30, 20);
+}
+let prev = null;
+const prevObj = () => !prev ? {} : prev.cat === 'tex' ? { tex: prev.k } : prev.cat === 'stk' ? { stk: prev.k, txt: '' } : prev.cat === 'flag' ? { flag: prev.k } : prev.cat === 'txt' ? { txt: prev.k } : {};
+const NAMES = { tex: k => (TEX.find(t => t.k === k) || {}).n, stk: k => 'adesivo ' + k, flag: k => 'bandiera ' + FLAGS[k], skin: k => 'colori ' + k, txt: k => 'testo «' + k + '»' };
+function paintShop() {
+  const b = { ...S.build, ...prevObj() }, on = (cat, k, cur) => (prev && prev.cat === cat ? prev.k === k : cur === k) ? ' on' : '';
+  syncWallet();
+  $('shTex').innerHTML = TEX.map(t => `<button type="button" class="sec tx${on('tex', t.k, b.tex || 'liscio')}${texOK(t) ? '' : ' lk'}" data-tx="${t.k}" ${texOK(t) ? '' : 'disabled'}>${texOK(t) ? '' : '🔒 '}${t.n}${texOK(t) ? tag('tex', t.k) : `<br><small>${t.why}</small>`}</button>`).join('');
+  $('shStk').innerHTML = STK.map(k => `<button type="button" class="sec st${on('stk', k, b.txt ? null : b.stk)}" data-st="${k}">${k || '∅'}${tag('stk', k)}</button>`).join('');
+  $('shFlag').innerHTML = Object.keys(FLAGS).map(k => `<button type="button" class="sec fl${on('flag', k, b.flag)}" data-fl="${k}" aria-label="${FLAGS[k]}" title="${FLAGS[k]}">${k ? `<svg viewBox="0 0 30 20" width="42" height="28" id="fl-${k}"></svg>` : '∅'}${tag('flag', k)}</button>`).join('');
+  Object.keys(FLAGS).forEach(k => { if (k) flag($('fl-' + k), k, 0, 0, 30, 20); });
+  $('shSkin').innerHTML = Object.keys(SKINS).map(k => `<button type="button" class="sw${on('skin', k, S.build.skin)}" data-sk="${k}" aria-label="colore ${k}" style="background:${SKINS[k].l[0]}">${owns('skin', k) ? '' : '<span style="font-size:11px;color:#fff;font-weight:800">1🪙</span>'}</button>`).join('');
+  if (document.activeElement !== $('shTxt')) $('shTxt').value = b.txt || ''; $('shTxt').placeholder = owns('txt', 'x') ? '67' : '5 🪙';
+  if (prev) { const pr = priceOf(prev.cat, prev.cat === 'txt' ? 'x' : prev.k), w = wallet(); $('buyBar').innerHTML = `👀 Anteprima: <b>${esc(NAMES[prev.cat](prev.k))}</b> · <button id="buyBtn" ${pr > w ? 'disabled' : ''}>Compra e indossa · ${pr} 🪙</button> <button id="buyNo" class="sec">Annulla</button>${pr > w ? ` <span class="ko">ne hai ${w}: supera altri livelli</span>` : ''}`; }
+  else $('buyBar').innerHTML = '<span class="mut">Clicca un oggetto per provarlo: lo compri solo se ti piace.</span>';
+  applySkin(prev && prev.cat === 'skin' ? prev.k : null);
+  drawRig($('rigShop'), 0, 1);
+}
+function equip(cat, k) { const b = S.build; if (cat === 'tex') b.tex = k; else if (cat === 'stk') { b.stk = k; b.txt = ''; } else if (cat === 'flag') b.flag = k; else if (cat === 'skin') b.skin = k; else if (cat === 'txt') b.txt = k; save(); applySkin(); redrawRigs(); }
+$('shopBtn').onclick = () => { checkUnlocks(); P.opened = true; savePro(); prev = null; paintShop(); $('shop').showModal(); };
+$('shClose').onclick = () => $('shop').close();
+$('shop').addEventListener('close', () => { prev = null; applySkin(); redrawRigs(); });
+$('shop').onclick = e => {
+  const t = e.target.closest('button'); if (!t || t.disabled) return;
+  if (t.id === 'buyBtn') { const c = prev.cat, k = prev.k; if (buy(c, c === 'txt' ? 'x' : k)) { equip(c, k); prev = null; } paintShop(); return; }
+  if (t.id === 'buyNo') { prev = null; paintShop(); return; }
+  const c = t.dataset.tx ? 'tex' : t.dataset.st != null ? 'stk' : t.dataset.fl != null ? 'flag' : t.dataset.sk ? 'skin' : null; if (!c) return;
+  const k = t.dataset.tx || t.dataset.st || t.dataset.fl || t.dataset.sk || '';
+  if (owns(c, k)) { prev = null; equip(c, k); } else prev = { cat: c, k };
+  paintShop();
+};
+$('shTxt').oninput = () => { const v = $('shTxt').value; if (owns('txt', 'x') || !v) { prev = null; equip('txt', v); } else prev = { cat: 'txt', k: v }; paintShop(); };
+$('pExp').onclick = () => {
+  const d = { ...P, sig: undefined }; d.sig = hashP({ ...P, sig: undefined });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 1)], { type: 'application/json' }));
+  a.download = 'profilo-fisica-4A-' + ((P.names[0] || 'coppia').replace(/[^A-Za-zÀ-ÿ0-9]+/g, '-')) + '.json'; a.click();
+  $('pMsg').textContent = 'Profilo scaricato: conservalo e caricalo al prossimo laboratorio se usi un altro computer.';
+};
+$('pImpB').onclick = () => $('pImp').click();
+$('pImp').onchange = async () => {
+  const fl = $('pImp').files[0]; if (!fl) return;
+  try {
+    const d = JSON.parse(await fl.text()), sig = d.sig; delete d.sig;
+    if (d.app !== PKEY || hashP({ ...d, sig: undefined }) !== sig) { $('pMsg').textContent = '✗ File non valido o modificato a mano.'; return; }
+    P = Object.assign(pblank(), d); savePro();
+    ['tex', 'stk', 'txt', 'flag', 'skin'].forEach(k => { if (P.eq[k] != null) S.build[k] = P.eq[k]; }); S.unl = Object.assign({}, P.unl, S.unl); save(); applySkin(); paintShop(); redrawRigs();
+    $('pMsg').textContent = '✓ Profilo caricato.';
+  } catch { $('pMsg').textContent = '✗ Non riesco a leggere il file.'; }
+};
+function redrawRigs() { if (S.step === 0) paintBuild(); else if (S.step === 1 || S.step === 2) drawSim(); }
+function drawRig(s = $('rig'), I = simI, D = simDir) {
+  s.innerHTML = ''; const r = simRead(I, D), n = S.build.N || 1, nm = S.build.name.trim();
+  el('line', { x1: 20, y1: 250, x2: 360, y2: 250, stroke: 'var(--line)', 'stroke-width': 2 }, s);
+  el('rect', { x: 55, y: 218, width: 200, height: 32, rx: 4, fill: 'var(--mut)', 'fill-opacity': .3, stroke: 'var(--mut)' }, s);
+  el('rect', { x: 100, y: 222, width: 110, height: 24, rx: 3, fill: '#0a1f17', stroke: 'var(--inln)', 'stroke-width': 2 }, s);
+  txt(s, 155, 239, f(r, 2) + ' g', { 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 800, fill: '#7CFF9B', 'font-family': 'ui-monospace,Menlo,Consolas,monospace' });
+  el('rect', { x: 65, y: 210, width: 180, height: 8, rx: 2, fill: 'var(--soft)', stroke: 'var(--inln)' }, s);
+  el('rect', { x: 85, y: 192, width: 140, height: 18, rx: 2, fill: 'var(--mut)', 'fill-opacity': .6 }, s);
+  drawPoles(s);
+  el('line', { x1: 132, y1: 176, x2: 172, y2: 176, stroke: 'var(--ink)', 'stroke-width': 2 }, s);
+  el('path', { d: 'M180 176 L170 170 L170 182 Z', fill: 'var(--ink)' }, s);
+  txt(s, 155, 190, 'B', { 'text-anchor': 'middle', 'font-weight': 800, 'font-size': 13 });
+  el('rect', { x: 346, y: 100, width: 8, height: 150, fill: 'var(--mut)', 'fill-opacity': .5 }, s);
+  const ys = n === 1 ? [150] : n === 2 ? [140, 158] : [130, 146, 162], rr = n === 1 ? 8 : 6;
+  el('line', { x1: 155, y1: 100, x2: 350, y2: 100, stroke: 'var(--mut)', 'stroke-width': 3 }, s);
+  el('line', { x1: 155, y1: 100, x2: 155, y2: ys[0] - rr, stroke: 'var(--mut)', 'stroke-width': 3 }, s);
+  ys.forEach(y => {
+    el('circle', { cx: 155, cy: y, r: rr, fill: I > 0 ? 'var(--p2)' : 'var(--soft)', stroke: 'var(--ink)', 'stroke-width': 2 }, s);
+    if (I > 0) {
+      if (D > 0) { el('line', { x1: 155 - rr * .55, y1: y - rr * .55, x2: 155 + rr * .55, y2: y + rr * .55, stroke: 'var(--ink)', 'stroke-width': 2 }, s); el('line', { x1: 155 + rr * .55, y1: y - rr * .55, x2: 155 - rr * .55, y2: y + rr * .55, stroke: 'var(--ink)', 'stroke-width': 2 }, s); }
+      else el('circle', { cx: 155, cy: y, r: 2.2, fill: 'var(--ink)' }, s);
+    }
+  });
+  txt(s, 322, 70, 'supporto', { 'text-anchor': 'middle', 'font-size': 12, fill: 'var(--mut)' });
+  txt(s, 322, 86, 'indipendente', { 'text-anchor': 'middle', 'font-size': 12, fill: 'var(--mut)' });
+  el('rect', { x: 262, y: 140, width: 76, height: 40, rx: 6, fill: 'var(--soft)', stroke: 'var(--inln)', 'stroke-width': 2 }, s);
+  txt(s, 300, 157, `i = ${f(I, 1)} A`, { 'text-anchor': 'middle', 'font-weight': 800 });
+  txt(s, 300, 173, D > 0 ? '⊗ entrante' : '⊙ uscente', { 'text-anchor': 'middle', 'font-size': 12, fill: 'var(--mut)' });
+  if (S.build.mag) txt(s, 40, 78, `${nm || 'la tua bilancia'} · ${MAG[S.build.mag].n}`, { 'font-size': 13, 'font-weight': 700, fill: 'var(--mut)' });
+}
+function drawSim() {
+  $('iLab').textContent = simI ? `${f(simI, 1)} A, verso ${simDir > 0 ? '⊗ entrante' : '⊙ uscente'}` : 'corrente spenta';
+  $('iMinus').disabled = simI <= 0; $('iPlus').disabled = simI >= SIM.max - 1e-9;
+  $('dirIn').classList.toggle('on', simDir > 0); $('dirOut').classList.toggle('on', simDir < 0);
+  drawRig();
+}
+$('iPlus').onclick = () => { simI = Math.min(SIM.max, Math.round((simI + SIM.step) * 10) / 10); drawSim(); };
+$('iMinus').onclick = () => { simI = Math.max(0, Math.round((simI - SIM.step) * 10) / 10); drawSim(); };
+$('dirIn').onclick = () => { simDir = 1; drawSim(); };
+$('dirOut').onclick = () => { simDir = -1; drawSim(); };
+
+/* ---------- 2 MISURE ---------- */
+RENDER[2] = () => {
+  $('zl').textContent = f(r0(), 2) + ' g';
+  const t = $('mtab');
+  t.innerHTML = '<tr><th>#</th><th>i / A</th><th>lettura / g</th><th>Δm / g</th><th>F / mN</th><th style="width:30%"></th></tr>' +
+    S.rows.map((R, i) => `<tr><td>${i + 1}</td>${['m', 'r', 'x', 'F'].map(k => `<td><input class="sm" style="width:104px" inputmode="decimal" data-f="${k}" data-i="${i}" value="${esc(R[k])}"></td>`).join('')}<td id="rk${i}"></td></tr>`).join('');
+  t.querySelectorAll('input').forEach(e => e.oninput = () => { const R = S.rows[+e.dataset.i]; R[e.dataset.f] = e.value; R.kept = false; S.plot = S.plot.filter(p => p.i !== +e.dataset.i); S.lineOk = false; save(); marks(); });
+  marks();
+  chalDefault();
+  bind('cm', () => S.chal.m, v => { S.chal.m = v; S.chal.userSet = true; });
+  bind('cp', () => S.chal.p, v => S.chal.p = v);
+  chalUI(); simPlace(2);
+};
+function chalDefault() {
+  if (S.chal.locked || S.chal.userSet) return;
+  const as = goodRows().map(o => o.a); if (as.length < 2) return;
+  const step = as.at(-1) - as.at(-2); S.chal.m = String(+(as.at(-1) + 2 * step).toFixed(1));
+  if ($('cm') && document.activeElement !== $('cm')) $('cm').value = S.chal.m;
+}
+function marks() {
+  chalDefault();
+  S.rows.forEach((R, i) => {
+    const s = rowState(i), c = $('rk' + i);
+    if (s.empty) c.innerHTML = '';
+    else if (s.ok) c.innerHTML = '<span class="ok">✓</span>';
+    else if (s.warn) { c.innerHTML = `<span class="warn">⚠ ${s.warn}</span> <button class="sec" style="min-height:32px;font-size:14px" data-keep="${i}">Riletto: tengo il valore</button>`; c.querySelector('button').onclick = () => { S.rows[i].kept = true; save(); marks(); }; }
+    else c.innerHTML = `<span class="ko">✗ ${s.bad}</span>`;
+  });
+}
+function chalUI() {
+  const C = S.chal;
+  $('cm').disabled = $('cp').disabled = $('cLock').disabled = !!C.locked;
+  if (C.locked) $('cOut').innerHTML = `<p class="ok">Previsione bloccata: Δm = ${esc(C.p)} g a ${esc(C.m)} A. Lo scopri nel report.</p>`;
+}
+$('cLock').onclick = () => {
+  const a = N(S.chal.m), p = N(S.chal.p);
+  if (!(a > 0) || !(p > 0)) { $('cOut').innerHTML = '<p class="ko">Scrivi la corrente e il Δm previsto.</p>'; return; }
+  if (S.rows.some(R => N(R.m) === a)) { $('cOut').innerHTML = '<p class="ko">Questa corrente l\'hai già misurata: scegline una nuova.</p>'; return; }
+  S.chal.locked = true; save(); chalUI();
+};
+
+/* ---------- 3 GRAFICO ---------- */
+const AX = { x0: 60, x1: 580, y0: 20, y1: 380 };
+const XS = [[1, .1], [2, .5], [3, .5], [3.5, .5], [4, .5], [5, 1], [6, 1]];
+const WS = [[2, .5], [4, 1], [6, 1], [8, 2], [10, 2], [12, 2], [15, 5], [20, 5], [25, 5], [30, 5], [40, 10], [50, 10], [60, 10], [80, 20], [100, 20], [120, 20]];
+function scale() {
+  const Gd = goodRows(), mx = Math.max(...Gd.map(o => o.a), .5), mw = Math.max(...Gd.map(o => o.F), 1);
+  const [xm, xM] = XS.find(a => a[0] >= mx * 1.05) || XS.at(-1), [wm, wM] = WS.find(a => a[0] >= mw * 1.05) || WS.at(-1);
+  const xmin = (AX.x1 - AX.x0) / (xm / xM * 10) >= 4 ? xM / 10 : xM / 5, wmin = (AX.y1 - AX.y0) / (wm / wM * 10) >= 4 ? wM / 10 : wM / 5;
+  return { xm, xM, wm, wM, xmin, wmin, X: x => AX.x0 + x / xm * (AX.x1 - AX.x0), Y: w => AX.y1 - w / wm * (AX.y1 - AX.y0), IX: px => (px - AX.x0) / (AX.x1 - AX.x0) * xm, IY: py => (AX.y1 - py) / (AX.y1 - AX.y0) * wm };
+}
+function grid(s, c) {
+  s.innerHTML = '';
+  for (let x = 0; x <= c.xm + 1e-9; x += c.xmin) { const maj = Math.abs(x / c.xM - Math.round(x / c.xM)) < 1e-6; el('line', { x1: c.X(x), y1: AX.y0, x2: c.X(x), y2: AX.y1, stroke: 'var(--gridc)', 'stroke-opacity': maj ? .45 : .14 }, s); if (maj) txt(s, c.X(x), AX.y1 + 18, f(+x.toFixed(2), x % 1 ? 1 : 0), { 'text-anchor': 'middle' }); }
+  for (let w = 0; w <= c.wm + 1e-9; w += c.wmin) { const maj = Math.abs(w / c.wM - Math.round(w / c.wM)) < 1e-6; el('line', { x1: AX.x0, y1: c.Y(w), x2: AX.x1, y2: c.Y(w), stroke: 'var(--gridc)', 'stroke-opacity': maj ? .45 : .14 }, s); if (maj) txt(s, AX.x0 - 8, c.Y(w) + 4, +w.toFixed(2), { 'text-anchor': 'end' }); }
+  el('line', { x1: AX.x0, y1: AX.y1, x2: AX.x1 + 6, y2: AX.y1, stroke: 'var(--ink)', 'stroke-width': 2 }, s);
+  el('line', { x1: AX.x0, y1: AX.y1, x2: AX.x0, y2: AX.y0 - 6, stroke: 'var(--ink)', 'stroke-width': 2 }, s);
+  txt(s, (AX.x0 + AX.x1) / 2, 428, 'corrente i / A', { 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700 });
+  txt(s, 16, 200, 'forza F / mN', { 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, transform: 'rotate(-90 16 200)' });
+}
+const cross = (s, c, x, w, col) => { const X = c.X(x), Y = c.Y(w); el('path', { d: `M${X - 6} ${Y - 6}L${X + 6} ${Y + 6}M${X - 6} ${Y + 6}L${X + 6} ${Y - 6}`, stroke: col, 'stroke-width': 2.5 }, s); };
+function lsq(P) { const n = P.length, sx = P.reduce((a, p) => a + p.x, 0), sw = P.reduce((a, p) => a + p.w, 0), sxx = P.reduce((a, p) => a + p.x * p.x, 0), sxw = P.reduce((a, p) => a + p.x * p.w, 0); const b = (n * sxw - sx * sw) / (n * sxx - sx * sx); return { b, a: (sw - b * sx) / n }; }
+let wrong = null, ldrag = null;
+RENDER[3] = () => {
+  const c = scale();
+  if (!S.line || S.line.wm !== c.wm || S.line.xm !== c.xm) S.line = { a: { x: c.xm * .1, w: c.wm * .55 }, b: { x: c.xm * .85, w: c.wm * .4 }, xm: c.xm, wm: c.wm };
+  drawGP();
+};
+function nextToPlot() { const done = new Set(S.plot.map(p => p.i)); return goodRows().find(o => !done.has(o.i)); }
+function drawGP() {
+  const s = $('gp'), c = scale(); grid(s, c);
+  S.plot.forEach(p => { cross(s, c, p.x, p.w, 'var(--ink)'); if (p.i === S.anom) { el('circle', { cx: c.X(p.x), cy: c.Y(p.w), r: 13, fill: 'none', stroke: 'var(--ko)', 'stroke-width': 2.5 }, s); txt(s, c.X(p.x) + 15, c.Y(p.w) + 20, 'anomalo', { fill: 'var(--ko)', 'font-weight': 700, 'font-size': 13 }); } });
+  if (wrong) cross(s, c, wrong.x, wrong.w, 'var(--ko)');
+  const nx = nextToPlot();
+  if (nx) {
+    $('plotPrompt').innerHTML = `Clicca sulla griglia per riportare la misura ${nx.i + 1}: <b>i = ${f(nx.a, 1)} A</b> (lungo il fondo), <b>F = ${f(nx.F, 2)} mN</b> (lungo il lato).${wrong ? ` <span class="ko">✗ ${wrong.tip}</span>` : ''}`;
+    $('lineOut').innerHTML = '<span class="mut">Riporta prima tutti i punti.</span>';
+    return;
+  }
+  $('plotPrompt').innerHTML = '<span class="ok">✓ Tutti i punti sono sul grafico.</span>';
+  const L = S.line, m = (L.b.w - L.a.w) / (L.b.x - L.a.x), q = L.a.w - m * L.a.x;
+  let xa = Math.max(0, q < 0 ? -q / m : 0), xb = Math.min(c.xm, (c.wm - q) / m);
+  if (!(m > 0)) { xa = Math.min(L.a.x, L.b.x); xb = Math.max(L.a.x, L.b.x); }
+  el('line', { x1: c.X(xa), y1: c.Y(m * xa + q), x2: c.X(xb), y2: c.Y(m * xb + q), stroke: 'var(--g)', 'stroke-width': 3 }, s);
+  for (const k of ['a', 'b']) { const h = el('circle', { cx: c.X(L[k].x), cy: c.Y(L[k].w), r: 12, fill: 'var(--p)', 'fill-opacity': .25, stroke: 'var(--p)', 'stroke-width': 2, style: 'cursor:grab' }, s); h.addEventListener('pointerdown', e => { ldrag = k; s.setPointerCapture(e.pointerId); }); }
+  const ta = trueAnom(), P = S.plot.filter(p => p.i !== ta).map(p => ({ x: p.tx, w: p.tw })), F = lsq(P);
+  let up = 0, dn = 0; P.forEach(p => { const d = p.w - (m * p.x + q); if (d > c.wmin / 2) up++; else if (d < -c.wmin / 2) dn++; });
+  const okSlope = Math.abs(m - F.b) <= .08 * F.b, okQ = Math.abs(q - F.a) <= .06 * c.wm;
+  S.lineOk = okSlope && okQ; save();
+  const an = ta == null && S.anom == null ? '' : S.anom == null ? '<span class="mut">Risultato anomalo: non ancora segnato.</span>' : S.anom === ta ? '<span class="ok">✓ Sì: quel punto è anomalo, la retta lo ignora. In un vero laboratorio quella misura si ripete.</span>' : '<span class="ko">✗ Quella croce segue le altre: non è anomala. Cliccala di nuovo per togliere il segno.</span>';
+  $('lineOut').innerHTML = (an ? an + '<br>' : '') + `Croci sopra la retta: <b>${up}</b> · sotto: <b>${dn}</b> · sulla retta: <b>${P.length - up - dn}</b><br>` +
+    (S.lineOk ? '<span class="ok">✓ Buona retta di miglior fit. Premi Avanti.</span>' : `<span class="ko">✗ Non ancora: ${!okSlope ? (m > F.b ? 'la retta è troppo ripida' : 'la retta non è abbastanza ripida') : 'sposta tutta la retta ' + (q > F.a ? 'in basso' : 'in alto')}.</span>`);
+}
+$('gp').addEventListener('pointermove', e => {
+  const c = scale(), p = svgPt($('gp'), e);
+  if (ldrag) { const x = Math.max(0, Math.min(c.xm, c.IX(p.x))), w = Math.max(0, Math.min(c.wm, c.IY(p.y))); const o = ldrag === 'a' ? S.line.b : S.line.a; if (Math.abs(x - o.x) > c.xm * .05) { S.line[ldrag] = { x, w }; drawGP(); } return; }
+  const x = c.IX(p.x), w = c.IY(p.y);
+  $('hover').textContent = x >= 0 && x <= c.xm && w >= 0 && w <= c.wm ? `i ${f(Math.round(x / c.xmin) * c.xmin, 2)} A · F ${f(Math.round(w / c.wmin) * c.wmin, 2)} mN` : 'muovi il cursore sulla griglia';
+});
+let dragEnd = 0;
+$('gp').addEventListener('pointerup', () => { if (ldrag) dragEnd = Date.now(); ldrag = null; save(); });
+$('gp').addEventListener('click', e => {
+  const nx = nextToPlot(); if (ldrag || Date.now() - dragEnd < 300) return;
+  if (!nx) {
+    const c = scale(), p = svgPt($('gp'), e); let best = null, bd = 16;
+    S.plot.forEach(q => { const d = Math.hypot(c.X(q.x) - p.x, c.Y(q.w) - p.y); if (d < bd) { bd = d; best = q; } });
+    if (!best) return;
+    if (S.anom === best.i) S.anom = null; else { S.anom = best.i; if (best.i !== trueAnom()) S.anomWrong = (S.anomWrong || 0) + 1; }
+    save(); drawGP(); points(); return;
+  }
+  const c = scale(), p = svgPt($('gp'), e), x = Math.round(c.IX(p.x) / c.xmin) * c.xmin, w = Math.round(c.IY(p.y) / c.wmin) * c.wmin;
+  if (x < 0 || w < 0 || x > c.xm || w > c.wm) return;
+  const tx = nx.a, tw = nx.F, okx = Math.abs(x - tx) <= c.xmin * 1.01, okw = Math.abs(w - tw) <= c.wmin * 1.01;
+  if (okx && okw) { S.plot.push({ i: nx.i, x, w, tx, tw }); wrong = null; save(); }
+  else S.plotWrong = (S.plotWrong || 0) + 1, save(), wrong = { x, w, tip: !okx && !okw ? 'sono sbagliati entrambi: la corrente lungo il fondo, la forza lungo il lato' : !okx ? 'la corrente non va: conta i quadretti lungo il fondo' : 'la forza non va: conta i quadretti lungo il lato' };
+  drawGP(); points();
+});
+
+/* ---------- 4 PENDENZA E B ---------- */
+function slopeDemo() {
+  const s = $('sdemo'), n = +$('sdemoR').value; s.innerHTML = '';
+  for (let i = 0; i <= 20; i++) el('line', { x1: 20 + i * 19, y1: 10, x2: 20 + i * 19, y2: 190, stroke: 'var(--gridc)', 'stroke-opacity': .15 }, s);
+  for (let i = 0; i <= 9; i++) el('line', { x1: 20, y1: 10 + i * 20, x2: 400, y2: 10 + i * 20, stroke: 'var(--gridc)', 'stroke-opacity': .15 }, s);
+  const X = x => 20 + x * 19, Y = y => 190 - y * 20;
+  el('line', { x1: X(0), y1: Y(0), x2: X(20), y2: Y(8), stroke: 'var(--g)', 'stroke-width': 3 }, s);
+  const x1 = 3, x2 = 3 + n * 2, y1 = x1 * .4, y2 = x2 * .4;
+  el('path', { d: `M${X(x1)} ${Y(y1)}H${X(x2)}V${Y(y2)}`, fill: 'none', stroke: 'var(--p)', 'stroke-width': 2, 'stroke-dasharray': '5 4' }, s);
+  txt(s, (X(x1) + X(x2)) / 2, Y(y1) + 16, `base = ${x2 - x1}`, { 'text-anchor': 'middle', fill: 'var(--p)', 'font-weight': 700 });
+  txt(s, X(x2) + 6, (Y(y1) + Y(y2)) / 2, `alzata = ${f(y2 - y1, 1)}`, { fill: 'var(--p)', 'font-weight': 700 });
+  $('sdemoOut').innerHTML = `pendenza = alzata ÷ base = ${f(y2 - y1, 1)} ÷ ${x2 - x1} = <b>${f((y2 - y1) / (x2 - x1), 2)}</b>`;
+}
+$('sdemoR').oninput = slopeDemo;
+let pdrag = null;
+RENDER[4] = () => {
+  slopeDemo(); $('lwTxt').innerHTML = `Il tuo filo: <b>L = ${S.build.L} cm</b> nel campo, <b>N = ${S.build.N}</b> ${S.build.N === 1 ? 'passaggio' : 'passaggi'}, quindi N·L = <b>${f(LW, 3)} m</b>. La forza è F = B·N·L·i: la pendenza è B·N·L.`;
+  const chk = () => {
+    const T = tri(), c2 = scale(), a = N(S.g.W), b = N(S.g.X), g = N(S.g.G), B = N(S.g.B);
+    $('gP1k').innerHTML = T.has1 ? mk(T.ok1, T.why1) : ''; $('gP2k').innerHTML = T.has2 ? mk(T.ok2, T.why2) : '';
+    $('gBig').innerHTML = T.ok1 && T.ok2 ? (T.order ? (T.big ? '<span class="ok">✓ Triangolo grande: copre almeno metà della retta.</span>' : '<span class="ko">✗ Triangolo troppo piccolo: allontana i due punti (almeno metà della retta).</span>') : '<span class="ko">✗ P₂ deve stare a destra di P₁.</span>') : '';
+    const dW = T.F2 - T.F1, dX = T.i2 - T.i1;
+    const okW = isFinite(a) && near(a, dW, .011 + .002 * Math.abs(dW)), okX = isFinite(b) && near(b, dX, .011);
+    $('gWk').innerHTML = isFinite(a) ? mk(okW, near(a, -dW, .02) ? 'F₂ − F₁, non il contrario' : 'sottrai F₁ da F₂') : '';
+    $('gXk').innerHTML = isFinite(b) ? mk(okX, 'sottrai i₁ da i₂') : '';
+    const gok = isFinite(g) && isFinite(a) && isFinite(b) && b > 0 && near(g, a / b, Math.max(.01, .02 * a / b));
+    $('gGk').innerHTML = isFinite(g) || S.g.U ? mk(gok && S.g.U === 'mN/A', gok ? (S.g.U ? 'la pendenza sono mN per ogni A' : 'scegli l\'unità') : isFinite(a) && isFinite(b) && near(g, b / a, .02 * b / a) ? 'ΔF sopra, Δi sotto' : 'dividi ΔF per Δi') : '';
+    const Be = g * 1e-3 / LW, okB = isFinite(B) && isFinite(g) && near(B, Be, Math.max(.002, .03 * Be));
+    $('gBk').innerHTML = isFinite(B) ? mk(okB, near(B, g / LW, .03 * g / LW) ? 'prima converti mN in N (÷ 1000)' : near(B, g * 1e-3 / (LW * 100), .03 * Be / 100) ? 'N·L va in metri' : near(B, g * 1e-3 * LW, 1e-5) ? 'B si trova dividendo per N·L, non moltiplicando' : (S.build.N > 1 && near(B, g * 1e-3 / (S.build.L / 100), .03 * g * 1e-3 / (S.build.L / 100))) ? 'hai dimenticato i passaggi: dividi per N·L' : 'B = pendenza ÷ (N·L), con la pendenza in N/A') : '';
+    S.gOk = T.ok1 && T.ok2 && T.order && T.big && okW && okX && gok && S.g.U === 'mN/A' && okB;
+    { const M = MAG[S.build.mag]; $('gOut').innerHTML = S.gOk ? `<p class="ok" style="font-size:18px">«Il nostro filo sente ${f(g, 1)} mN per ogni A.» B = ${f(B, 3)} T · la tua bilancia pesa ${f(g / G, 2)} g per ogni ampere</p><p>Scheda del magnete (${M.n}): B tra ${f(M.lo, 2)} e ${f(M.hi, 2)} T. ${B >= M.lo && B <= M.hi ? '<span class="ok">✓ il tuo valore ci sta.</span>' : '<span class="warn">il tuo valore è fuori dalla scheda: controlla pendenza e N·L.</span>'}</p>` : ''; }
+    drawGK(); save();
+  };
+  RENDER[4].chk = chk;
+  ['W', 'X', 'G', 'B', 'i1', 'F1', 'i2', 'F2'].forEach(k => bind('g' + k, () => S.g[k], v => S.g[k] = v, chk));
+  $('gU').value = S.g.U; $('gU').onchange = () => { S.g.U = $('gU').value; chk(); };
+  chk();
+};
+function lineMQ() { const L = S.line, m = (L.b.w - L.a.w) / (L.b.x - L.a.x); return { m, q: L.a.w - m * L.a.x }; }
+function tri() {
+  const c = scale(), { m, q } = lineMQ(), i1 = N(S.g.i1), F1 = N(S.g.F1), i2 = N(S.g.i2), F2 = N(S.g.F2);
+  const tol = .6 * c.wmin + .6 * m * c.xmin, xa = Math.max(0, q < 0 ? -q / m : 0), xb = Math.min(c.xm, (c.wm - q) / m);
+  const on = (i, F) => isFinite(i) && isFinite(F) && i >= 0 && i <= c.xm && Math.abs(F - (m * i + q)) <= tol;
+  const why = (i, F) => !(i >= 0 && i <= c.xm) ? 'la corrente è fuori dalla griglia' : `questo punto non sta sulla tua retta: a i = ${f(i, 2)} A la retta passa da circa ${f(m * i + q, 1)} mN`;
+  const has1 = isFinite(i1) && isFinite(F1), has2 = isFinite(i2) && isFinite(F2);
+  const ok1 = on(i1, F1), ok2 = on(i2, F2);
+  return { i1, F1, i2, F2, has1, has2, ok1, ok2, why1: has1 ? why(i1, F1) : '', why2: has2 ? why(i2, F2) : '', order: i2 > i1, big: i2 - i1 >= .5 * (xb - xa) - 1e-9, m, q, xa, xb };
+}
+function drawGK(target, still) {
+  const s = target || $('gk'), c = scale(); grid(s, c);
+  S.plot.forEach(p => { cross(s, c, p.x, p.w, 'var(--ink)'); if (p.i === S.anom) el('circle', { cx: c.X(p.x), cy: c.Y(p.w), r: 12, fill: 'none', stroke: 'var(--ko)', 'stroke-width': 2 }, s); });
+  const T = tri();
+  el('line', { x1: c.X(T.xa), y1: c.Y(T.m * T.xa + T.q), x2: c.X(T.xb), y2: c.Y(T.m * T.xb + T.q), stroke: 'var(--g)', 'stroke-width': 3 }, s);
+  if (T.ok1 && T.ok2 && T.order) el('path', { d: `M${c.X(T.i1)} ${c.Y(T.F1)}H${c.X(T.i2)}V${c.Y(T.F2)}`, fill: 'none', stroke: 'var(--p)', 'stroke-width': 2, 'stroke-dasharray': '6 4' }, s);
+  [[T.has1, T.i1, T.F1, T.ok1, 'P₁'], [T.has2, T.i2, T.F2, T.ok2, 'P₂']].forEach(([h, i, F, ok, lab]) => {
+    if (!h || !(i >= 0 && i <= c.xm && F >= 0 && F <= c.wm)) return;
+    el('circle', { cx: c.X(i), cy: c.Y(F), r: still ? 5 : 7, fill: ok ? 'var(--p)' : 'var(--ko)', stroke: ok ? 'var(--p)' : 'var(--ko)', 'stroke-width': 2 }, s);
+    txt(s, c.X(i) + 10, c.Y(F) - 12, lab, { fill: ok ? 'var(--p)' : 'var(--ko)', 'font-weight': 700 });
+  });
+}
+$('gk').addEventListener('pointermove', e => {
+  const c = scale(), p = svgPt($('gk'), e), x = c.IX(p.x), w = c.IY(p.y);
+  $('hoverK').textContent = x >= 0 && x <= c.xm && w >= 0 && w <= c.wm ? `cursore: i ${f(Math.round(x / c.xmin) * c.xmin, 2)} A · F ${f(Math.round(w / c.wmin) * c.wmin, 2)} mN` : 'muovi il cursore sulla griglia';
+});
+
+/* ---------- 5 CORRENTE INCOGNITA ---------- */
+const MYST = [.75, .55, .85, .45, .9, .65, .8];
+RENDER[5] = () => {
+  const k = kOf();
+  if (!S.my.done && (!isFinite(S.my.D) || S.my.k !== k)) {
+    const iMax = Math.max(...goodRows().map(o => o.a), 1);
+    let iT = Math.round(iMax * MYST[gnum() % MYST.length] * 10) / 10; if (Math.abs(iT * 2 - Math.round(iT * 2)) < 1e-9) iT = Math.round((iT + .1) * 10) / 10;
+    S.my.k = k; S.my.D = Math.round(k * iT / G * 100) / 100; S.my.I = G * S.my.D / k; save();
+  }
+  $('myD').textContent = 'Δm = ' + f(S.my.D, 2) + ' g'; $('myK').textContent = f(k, 2) + ' mN/A (la tua bilancia pesa ' + f(k / G, 2) + ' g per ogni ampere)';
+  ['f', 'i'].forEach(q => { bind('m' + q, () => S.my[q], v => S.my[q] = v); $('m' + q).disabled = !!S.my.done; });
+  $('mGo').disabled = !!S.my.done;
+  $('mOut').innerHTML = S.my.done ? `<p class="ok">Risposta bloccata: ${esc(S.my.i)} A. Lo scopri nel report.</p>` : '';
+  ctUI();
+};
+$('mGo').onclick = () => {
+  if (!(N(S.my.f) > 0) || !(N(S.my.i) > 0)) { $('mOut').innerHTML = '<p class="ko">Compila tutte le caselle.</p>'; return; }
+  S.my.done = true; save(); RENDER[5](); checkUnlocks();
+};
+/* ---------- bonus: commesse ---------- */
+const CT = [
+  { only: 'alnico', t: '<b>Commessa 1 · Laboratorio di elettronica.</b> «Misuriamo correnti fino a 0,2 A e dobbiamo distinguere variazioni di <b>0,005 A</b>. Il display legge 0,01 g. In magazzino abbiamo <b>solo magneti di alnico</b>.»', q: 'sensibilità <b>minima</b> che serve (usa: risoluzione = 0,01 g ÷ sensibilità) =', ans: .01 / .005, h2: 'Più grande è la sensibilità, più piccola è la risoluzione: devi stare <b>sopra</b> il valore del punto 1.',
+    ev: sv => sv >= 2 - 1e-9 ? { ok: true, pts: 3, msg: `Consegnata! Sensibilità ${f(sv, 2)} g/A: risoluzione ${f(.01 / sv, 4)} A, meglio di 0,005 A.` } : { ok: false, msg: `Rifiutata: sensibilità ${f(sv, 2)} g/A, quindi risoluzione ${f(.01 / sv, 4)} A. Il cliente vuole 0,005 A.` } },
+  { t: '<b>Commessa 2 · Officina auto.</b> «Misuriamo correnti fino a <b>30 A</b>, ma il piatto della bilancia regge al massimo <b>20 g</b> di variazione. Vogliamo la migliore risoluzione possibile.»', q: 'sensibilità <b>massima</b> ammessa (usa: Δm massimo = sensibilità × portata ≤ 20 g) =', ans: 20 / 30, h2: 'Devi stare <b>sotto</b> il valore del punto 1, ma il più vicino possibile: più sensibilità, migliore risoluzione.',
+    ev: sv => sv * 30 > 20 + 1e-9 ? { ok: false, msg: `Rifiutata: a 30 A il piatto segnerebbe ${f(sv * 30, 1)} g, oltre i 20 g. Lo strumento va fuori scala.` } : { ok: true, pts: sv >= .64 ? 3 : sv >= .6 ? 2 : 1, msg: `Consegnata! A 30 A il piatto segna ${f(sv * 30, 1)} g. Risoluzione ${f(.01 / sv, 3)} A${sv >= .64 ? ': la migliore possibile.' : ': funziona, ma con le stesse monete si poteva vedere di più.'}` } }
+];
+const ctSens = c => c.mag && c.L && c.N ? 1000 * MAG[c.mag].B * c.L / 100 * c.N / G : NaN;
+const ctCost = c => (c.mag ? MAG[c.mag].c : 0) + costL(c.L) + costN(c.N);
+const ctPts = () => S.ct.reduce((a, c, j) => a + (c.ok ? Math.max(1, (c.pts || 0) - (c.tries > 1 ? 1 : 0)) : 0), 0);
+function ctUI() {
+  CT.forEach((K, j) => {
+    const c = S.ct[j], host = $('ct' + j), done = c.ok || c.tries >= 2, sOK = near(N(c.s), K.ans, .006);
+    const chip = (attr, val, label, cost, on, no) => `<button type="button" class="sec${on ? ' on' : ''}" ${attr}="${val}" ${done || no ? 'disabled' : ''}>${label}${no ? ' <small>esaurito</small>' : ''}</button>`;
+    host.innerHTML = `<div class="card" style="margin-top:12px">${K.t}
+     <label style="display:block;margin:10px 0">1 · ${K.q} <input id="cs${j}" class="sm" inputmode="decimal" value="${esc(c.s)}" ${done ? 'disabled' : ''}> g/A <span id="csk${j}">${c.s !== '' ? mk(sOK, 'ragiona su risoluzione = 0,01 g ÷ sensibilità, oppure su Δm massimo = sensibilità × portata') : ''}</span></label>
+     2 · Progetta lo strumento. La sensibilità di una bilancia è <b>N·L·B ÷ g × 1000</b> (L in metri, B dalla scheda): scegli L e N, fai il conto e consegna se torna. ${K.h2}
+     <div class="row" style="margin:6px 0">${Object.keys(MAG).map(k => chip('data-cm', k, MAG[k].n, 0, c.mag === k, K.only && K.only !== k)).join('')}</div>
+     <div class="row" style="margin:6px 0">${LOPT.map(o => chip('data-cl', o[0], o[0] + ' cm', o[1], c.L === o[0])).join('')}</div>
+     <div class="row" style="margin:6px 0">${NOPT.map(o => chip('data-cn', o[0], 'N = ' + o[0], o[1], c.N === o[0])).join('')}</div>
+     <button id="cgo${j}" ${done || !sOK || !(ctSens(c) > 0) ? 'disabled' : ''}>📦 Consegna al cliente (${2 - c.tries} ${2 - c.tries === 1 ? 'consegna rimasta' : 'consegne rimaste'})</button>
+     <div>${c.last ? `<p class="${c.ok ? 'ok' : 'ko'}">${c.last}</p>` : ''}${!c.ok && c.tries >= 2 ? '<p class="mut">Commessa persa: rifai i conti con la scheda tecnica, ti servirà per la verifica.</p>' : ''}</div></div>`;
+    const inp = $('cs' + j); inp.oninput = () => { c.s = inp.value; save(); $('csk' + j).innerHTML = c.s !== '' ? mk(near(N(c.s), K.ans, .006), 'ragiona su risoluzione = 0,01 g ÷ sensibilità, oppure su Δm massimo = sensibilità × portata') : ''; $('cgo' + j).disabled = done || !near(N(c.s), K.ans, .006) || !(ctSens(c) > 0); };
+    host.onclick = e => {
+      const t = e.target.closest('button'); if (!t || t.disabled) return;
+      if (t.dataset.cm) c.mag = t.dataset.cm; else if (t.dataset.cl) c.L = +t.dataset.cl; else if (t.dataset.cn) c.N = +t.dataset.cn;
+      else if (t.id === 'cgo' + j) { const r = K.ev(ctSens(c)); c.tries++; c.last = r.msg; if (r.ok) { c.ok = true; c.pts = r.pts; toast('📦 Commessa ' + (j + 1) + ' consegnata!'); } save(); checkUnlocks(); points(); }
+      save(); ctUI();
+    };
+  });
+}
+
+/* ---------- choice questions ---------- */
+function choice(host, Q) {
+  const box = document.createElement('div'); box.className = 'card';
+  box.innerHTML = `<b>${Q.q}</b>`;
+  const row = document.createElement('div'); row.className = 'row'; row.style.marginTop = '10px';
+  const paint = () => [...row.children].forEach((b, j) => b.classList.toggle('on', !!S.q[Q.id] && S.q[Q.id].sel === j));
+  Q.o.forEach((o, j) => {
+    const b = document.createElement('button'); b.className = 'sec'; b.textContent = o; b.disabled = !!S.locked;
+    b.onclick = () => { if (S.locked) return; S.q[Q.id] = { sel: j }; save(); paint(); };
+    row.append(b);
+  });
+  box.append(row); host.append(box); paint();
+}
+
+/* ---------- 6 CHIUSURA ---------- */
+const PRED = ['circa 0,01 g', 'circa 1 g', 'circa 100 g'];
+const QUIZ = [
+  { id: 'q1', q: 'Il display varia di Δm = 0,50 g. La forza sul magnete vale…', o: ['0,50 mN', '4,9 mN', '4,9 N', '0,051 mN'], c: 1, fb: { 0: 'Hai riscritto Δm: manca il passaggio con g.', 1: 'F = Δm · g = 0,50 · 9,81 ≈ 4,9: con Δm in g e F in mN basta moltiplicare per 9,81.', 2: 'Controlla le unità: 0,50 g sono 0,00050 kg, la forza è di millinewton.', 3: 'Hai diviso per g: la forza è massa per g, non massa diviso g.' } },
+  { id: 'q2', q: 'Il filo non tocca la bilancia, eppure il display cambia. Perché?', o: ['il filo spinge direttamente il piatto della bilancia', 'il campo del magnete spinge il filo e il filo, che con la corrente è anch\'esso un magnete, spinge il magnete in verso opposto', 'la corrente aumenta la massa del magnete', 'il campo magnetico terrestre si somma a quello del magnete'], c: 1, fb: { 0: 'Il filo è fermo su un supporto indipendente: non tocca niente.', 1: 'Un filo percorso da corrente è a sua volta un magnete (Ørsted, 4/12): il suo campo agisce sul magnete come sull\'ago di una bussola. Le due forze sono azione e reazione, a distanza e senza contatto: F sul filo, −F sul magnete, e il magnete poggia sul piatto.', 2: 'La massa del magnete non cambia: cambia la forza che il piatto deve sostenere.', 3: 'Il campo terrestre è molto più debole e non dipende dalla corrente.' } },
+  { id: 'q3', q: 'Raddoppi la corrente e dimezzi il numero di passaggi N. Il Δm sul display…', o: ['raddoppia', 'resta uguale', 'dimezza', 'diventa quattro volte'], c: 1, fb: { 0: 'Hai contato solo la corrente: anche N sta nella forza.', 1: 'F = N i L B: 2 × ½ = 1, quindi Δm non cambia.', 2: 'Hai contato solo N: anche i raddoppia.', 3: 'Gli effetti non si moltiplicano così: uno raddoppia, l\'altro dimezza.' } },
+  { id: 'q4', q: 'Inclini il filo di 30° rispetto a B, stessa corrente. Il Δm diventa…', o: ['lo stesso', 'la metà', 'circa 0,87 volte', 'zero'], c: 1, fb: { 0: 'Conta l\'angolo fra corrente e campo: F = i L B sin θ.', 1: 'sin 30° = 0,5: la forza, e quindi Δm, si dimezza.', 2: '0,87 è cos 30°: nella forza c\'è il seno dell\'angolo fra i e B.', 3: 'Zero solo con filo parallelo a B (θ = 0°).' } },
+  { id: 'q5', q: 'Un elettrone entra in un campo uniforme con v perpendicolare a B. Il modulo della sua velocità…', o: ['aumenta', 'diminuisce', 'resta costante', 'si annulla'], c: 2, fb: { 0: 'La forza è sempre perpendicolare a v: non spinge nel verso del moto.', 1: 'La forza non frena: è perpendicolare alla velocità.', 2: 'F ⊥ v: cambia la direzione, non il modulo. La traiettoria è una circonferenza (12/1).', 3: 'Una forza perpendicolare non può fermare la carica.' } },
+  { id: 'q6', q: 'La retta F–i ha pendenza 5,0 mN/A e il filo nel campo è lungo L = 0,040 m, con un solo passaggio. B vale…', o: ['125 T', '0,125 T', '0,0002 T', '0,2 T'], c: 1, fb: { 0: 'Prima converti la pendenza in N/A (÷ 1000).', 1: 'pendenza = B L, quindi B = 5,0·10⁻³ N/A ÷ 0,040 m = 0,125 T.', 2: 'Hai moltiplicato per L: la pendenza è B per L, quindi si divide.', 3: 'Rifai il conto: B = pendenza (in N/A) ÷ L.' } },
+  { id: 'q7', q: 'Fai passare il filo due volte nel traferro, stessa corrente. La forza sul magnete…', o: ['resta uguale', 'raddoppia', 'dimezza', 'diventa quattro volte'], c: 1, fb: { 0: 'Ogni passaggio è un pezzo di filo che sente la forza: i pezzi si sommano.', 1: 'Con N passaggi la forza è F = N · i L B: due passaggi, forza doppia.', 2: 'Più filo nel campo, più forza, non meno.', 3: 'La dipendenza da N è lineare, non quadratica.' } }
+];
+/* la risposta giusta non sta sempre nella stessa posizione: rotazione fissa delle opzioni, con c e fb rimappati */
+const ROT = [0, 2, 1, 3, 2, 1, 3];
+QUIZ.forEach((q, qi) => { const n = q.o.length, r = ROT[qi] % n; const o = q.o.map((_, j) => q.o[(j + r) % n]), fb = {}; for (let j = 0; j < n; j++) if (q.fb[(j + r) % n] != null) fb[j] = q.fb[(j + r) % n]; q.o = o; q.fb = fb; q.c = (q.c - r + n) % n; });
+RENDER[6] = () => {
+  $('predQ').innerHTML = '';
+  const box = document.createElement('div'); box.className = 'row';
+  PRED.forEach((p, j) => { const b = document.createElement('button'); b.className = 'sec' + (S.pred === j ? ' on' : ''); b.textContent = p; b.onclick = () => { S.pred = j; save(); RENDER[6](); }; box.append(b); });
+  $('predQ').append(box);
+  if (S.pred != null) {
+    const k = kOf(), x2 = k * 2 / G, dp = N(S.cal.rp) - r0(), dm = N(S.cal.rm) - r0(), way = d => d < 0 ? 'scesa' : 'salita';
+    $('predOut').hidden = false;
+    $('predOut').innerHTML = `Dal tuo grafico: ${f(k, 1)} mN/A × 2,0 A ÷ 9,81 = <b>${f(x2, 2)} g</b>. Con la tua bilancia 2 A «pesano» quindi <b>${f(x2, 2)} g</b>; nell'esempio alla lavagna (4 cm di filo, 0,13 T) erano circa un grammo. Pochi grammi, ma un display da 0,01 g li vede benissimo: per questo la bilancia di corrente è un vero strumento di misura. ` +
+      (S.pred === 1 ? '<span class="ok">Il tuo voto sull\'esempio era giusto.</span>' : '<span class="ko">Il tuo voto sull\'esempio era diverso: 2 A in 4 cm a 0,13 T danno circa 1 g.</span>') +
+      `<br>E il segno? Alla tara, con ${f(SIM.iCal, 1)} A: verso ⊗ → lettura <b>${way(dp)}</b> di ${f(Math.abs(dp), 2)} g, verso ⊙ → lettura <b>${way(dm)}</b> di ${f(Math.abs(dm), 2)} g. ` +
+      'Con ⊗ e B da N a S la forza sul filo punta in basso; il filo non può muoversi, quindi per il terzo principio il magnete riceve la forza uguale e contraria, verso l\'alto.';
+  }
+  $('quiz').innerHTML = '';
+  QUIZ.forEach(q => choice($('quiz'), q));
+};
+
+/* ---------- 7 REPORT ---------- */
+RENDER[LAST] = () => {
+  const Gd = goodRows(), names = S.names.map(n => n.trim()).filter(Boolean);
+  const ce = chalEval(), me = myEval();
+  const k = kOf(), B = k * 1e-3 / LW, bd = S.build, MG = MAG[bd.mag] || MAG.ferrite, T = s => S.unlocked[s] ? ' <i>(sbloccato dal docente)</i>' : '';
+  const dp = N(S.cal.rp) - r0(), dm = N(S.cal.rm) - r0();
+  $('report').innerHTML = `<div class="rep">
+  <h2>Bilancia di corrente · Fisica 4A · 15 dicembre 2026</h2>
+  <p style="font-size:17px"><b>Team ${esc(S.grp)}</b> · ${names.map(esc).join(' · ')}</p>
+  <div class="card"><h3 style="margin-top:0">La bilancia «${esc(bd.name.trim() || 'senza nome')}»</h3><svg viewBox="0 58 380 204" id="repRig" style="max-width:380px;display:block"></svg>
+   <p>Magnete <b>${MG.n}</b> · filo nel campo <b>L = ${bd.L} cm</b> · <b>N = ${bd.N}</b> ${bd.N === 1 ? 'passaggio' : 'passaggi'} (N·L = ${f(LW, 3)} m).</p>
+   <p>Sensibilità: <b>${f(k / G, 2)} g per ogni ampere</b>. Con la risoluzione del display (0,01 g) la bilancia distingue variazioni di corrente di circa <b>${f(0.01 / (k / G), 3)} A</b>.</p>
+  </div>
+  <div class="card"><h3 style="margin-top:0">Risultati</h3>
+   <p>Lettura a corrente zero: <b>${f(r0(), 2)} g</b> · a ${f(SIM.iCal, 1)} A: verso ⊗ ${f(N(S.cal.rp), 2)} g (${dp < 0 ? 'scende' : 'sale'}), verso ⊙ ${f(N(S.cal.rm), 2)} g (${dm < 0 ? 'scende' : 'sale'})${T(1)}</p>
+   <table><tr><th>i / A</th><th>lettura / g</th><th>Δm / g</th><th>F / mN</th></tr>
+   ${Gd.map(o => `<tr><td>${f(o.a, 1)}${o.i === S.anom ? ' ⊘' : ''}</td><td>${esc(S.rows[o.i].r)}</td><td>${esc(S.rows[o.i].x)}</td><td>${esc(S.rows[o.i].F)}</td></tr>`).join('')}</table>
+   <p class="mut">${S.rows.some(R => R.kept) ? 'Alcune letture non tornavano con la tara e sono state tenute dopo averle rilette.' : ''}${T(2)}</p>
+  </div>
+  <div class="card"><h3 style="margin-top:0">Grafico</h3><svg viewBox="0 0 600 440" id="repG" style="max-width:640px"></svg>
+   <p style="font-size:17px"><b>pendenza = ${f(k, 2)} mN/A = B·N·L, quindi B = ${f(B, 3)} T</b> · «Il nostro filo sente ${f(k, 1)} mN per ogni A.» Scheda del magnete: B tra ${f(MG.lo, 2)} e ${f(MG.hi, 2)} T (${B >= MG.lo && B <= MG.hi ? '✓ nella scheda' : '✗ fuori scheda'}).${T(3)}${T(4)}</p><p hidden>Risultato anomalo: ${S.anom != null ? `i = ${f(N(S.rows[S.anom].m), 1)} A (⊘, escluso dalla retta)` : 'nessuno segnato'}${S.anomWrong ? ` · ${S.anomWrong} tentativi sbagliati` : ''}.</p></div>
+  <div class="card"><h3 style="margin-top:0">Previsioni e prove</h3>
+   <p>Sfida: ${esc(S.chal.m)} A · previsto Δm = ${esc(S.chal.p)} g · dai tuoi dati ${f(ce.xe, 2)} g (scarto ${f(ce.e * 100, 0)} %) → <b>${ce.pts} punti</b></p>
+   <p>Corrente incognita: Δm = ${f(S.my.D, 2)} g · la tua risposta: F ${esc(S.my.f)} mN → i ${esc(S.my.i)} A · risposta attesa con la tua pendenza ${f(S.my.I, 2)} A (scarto ${f(me.d, 2)} A) → <b>${me.pts} punti</b>${T(5)}</p>
+   <p>Previsione in classe, quanto «pesa» 2 A: «${S.pred != null ? PRED[S.pred] : '–'}» · dalla tua bilancia ${f(k * 2 / G, 2)} g${T(6)}</p>
+  </div>
+  <div class="card"><h3 style="margin-top:0">Commesse (bonus)</h3>${S.ct.map((c, j) => `<p>Commessa ${j + 1}: ${c.tries ? `${MAG[c.mag] ? MAG[c.mag].n : '–'}, ${c.L} cm, N = ${c.N} · ${c.ok ? 'consegnata' : 'non consegnata'} (${c.tries} ${c.tries === 1 ? 'consegna' : 'consegne'}) · ${esc(c.last || '')}` : 'non tentata'}</p>`).join('')}<p><b>${ctPts()} punti</b></p></div>
+  <div class="card"><h3 style="margin-top:0">Domande: ${quizPts()} / ${QUIZ.length} giuste</h3>
+   ${QUIZ.map((Q, i) => { const a = S.q[Q.id] ? S.q[Q.id].sel : null, ok = a === Q.c; return `<p style="margin:.5em 0"><b>${ok ? '✓' : '✗'} ${i + 1}. ${Q.q}</b><br>Tua risposta: ${a != null ? esc(Q.o[a]) : '–'}${ok ? '' : ` · giusta: <b>${esc(Q.o[Q.c])}</b>`}<br><span class="mut">${esc((!ok && a != null && Q.fb[a] ? Q.fb[a] + ' ' : '') + (Q.fb[Q.c] || ''))}</span></p>`; }).join('')}
+  </div>
+  <p class="mut">Classifica: ${totalPts(true)} punti (sfida ${ce.pts} · incognita ${me.pts} · grafico ${plotPts()} · anomalo ${anomPts()} · commesse ${ctPts()} · domande ${quizPts()}). I punti sono un gioco, non fanno media.${Object.keys(S.unlocked).length ? ' Passi sbloccati dal docente: ' + Object.keys(S.unlocked).map(s => +s).join(', ') + '.' : ''}</p>
+  </div>`;
+  drawGK($('repG'), true); drawRig($('repRig'), 0, 1);
+};
+$('print').onclick = () => {
+  const t = document.title; document.title = `Bilancia di corrente 4A - Team ${String(S.grp).replace(/[^A-Za-zÀ-ÿ0-9 ]+/g, '')}`;
+  window.print(); setTimeout(() => document.title = t, 1000);
+};
+
+const TKEY = 'bilancia-corrente-theme';
+function setTheme(t) { document.documentElement.dataset.theme = t; applySkin(); $('theme').textContent = t === 'dark' ? '☀' : '☾'; try { localStorage.setItem(TKEY, t); } catch {} if (RENDER[S.step]) RENDER[S.step](); }
+let th0 = null; try { th0 = localStorage.getItem(TKEY); } catch {}
+document.documentElement.dataset.theme = th0 || 'dark';
+$('theme').textContent = document.documentElement.dataset.theme === 'dark' ? '☀' : '☾';
+applyBuild(); applySkin();
+$('theme').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+go(Math.min(S.step || 0, S.max || 0));
+}
+</script>
+</body>
+</html>
