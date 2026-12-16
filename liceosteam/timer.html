@@ -3,23 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Timer · Liceo STEAM International</title>
-<meta name="description" content="Countdown timer of the Liceo STEAM International: large display, presets, visual and audible alarm, mini floating timer. Works offline.">
+<title>Clock &amp; Timer · Liceo STEAM International</title>
+<meta name="description" content="Classroom clock and countdown timer of the Liceo STEAM International: large HH:MM:SS clock with server sync, large display, presets, visual and audible alarm, mini floating timer. Works offline.">
 <link rel="icon" type="image/svg+xml" href="img/steam-timer.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="img/steam-timer-32.png">
 <link rel="apple-touch-icon" href="img/steam-timer-apple-180.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ermesfrosi.it">
-<meta property="og:title" content="Timer · Liceo STEAM International">
-<meta property="og:description" content="Countdown timer with presets and a visual and audible alarm. Works offline.">
+<meta property="og:title" content="Clock &amp; Timer · Liceo STEAM International">
+<meta property="og:description" content="Clock and countdown timer with presets and a visual and audible alarm. Works offline.">
 <meta property="og:url" content="https://ermesfrosi.it/liceosteam/timer.html">
 <meta property="og:image" content="https://ermesfrosi.it/liceosteam/img/steam-timer-og.png">
 <meta property="og:image:width" content="256">
 <meta property="og:image:height" content="256">
 <meta property="og:image:alt" content="Stemma del Liceo STEAM International">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Timer · Liceo STEAM International">
-<meta name="twitter:description" content="Countdown timer with presets and a visual and audible alarm. Works offline.">
+<meta name="twitter:title" content="Clock &amp; Timer · Liceo STEAM International">
+<meta name="twitter:description" content="Clock and countdown timer with presets and a visual and audible alarm. Works offline.">
 <meta name="twitter:image" content="https://ermesfrosi.it/liceosteam/img/steam-timer-og.png">
 <link rel="manifest" href="steam-timer.webmanifest">
 <meta name="theme-color" content="#F2F9F9">
@@ -33,7 +33,22 @@
 <style>
   [hidden] { display: none !important; }
 
-  [hidden] { display: none !important; }
+  /* ---------- tabs ---------- */
+  .tabs { display: flex; justify-content: center; gap: .5rem; padding: 0 1rem .25rem; }
+  .tabs [role="tab"] { min-width: 7.5rem; }
+  .tabs [role="tab"][aria-selected="true"] { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-weight: 500; }
+  .tab-info { margin-left: .5rem; font-variant-numeric: tabular-nums; }
+  .tab-info:empty { display: none; }
+  .panel { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  /* ---------- Clock: landscape one line HH:MM:SS, portrait three stacked rows, so digits stay huge on phones ---------- */
+  #panel-clock .digits { font-size: calc(var(--zoom, 1) * min(19vw, 52vh)); }
+  #panel-clock .digits .sep, #panel-clock .digits .part { display: inline; }
+  @media (orientation: portrait) {
+    #panel-clock .digits { font-size: calc(var(--zoom, 1) * min(46vw, 22vh)); }
+    #panel-clock .digits .part { display: block; }
+    #panel-clock .digits .sep { display: none; }
+  }
+
 
   /* ---------- Timer: progress ring, a stadium-shaped outline around the digits that empties as time runs out ---------- */
   .ring {
@@ -54,8 +69,6 @@
     mask-composite: exclude;
   }
   #panel-timer .digits { font-size: inherit; }
-  .panel { flex: 1; display: flex; flex-direction: column; min-height: 0; }
-
   .setup { display: flex; gap: .5rem; align-items: center; justify-content: center; flex-wrap: wrap; padding: .5rem 1rem; }
   .setup input {
     width: 5.5rem; padding: .5rem; font-size: 1.25rem; text-align: center;
@@ -104,13 +117,32 @@
   <div class="topbar">
     <div class="brand">
       <img class="logo" src="img/stemma-colori.svg" alt="Liceo STEAM International" width="36" height="46">
-      <span class="brand-name"><small>Liceo STEAM International</small>Timer</span>
+      <span class="brand-name"><small>Liceo STEAM International</small>Clock &amp; Timer</span>
     </div>
-    <span class="status" id="status-timer">Set a time and press Start</span>
+    <span class="status" id="status-clock">Device clock</span>
+    <span class="status" id="status-timer" hidden>Set a time and press Start</span>
     <div class="themebar" id="themebar"></div>
   </div>
 
-  <section class="panel" id="panel-timer" aria-label="Timer">
+  <div class="tabs" role="tablist" aria-label="Clock and timer">
+    <button type="button" role="tab" id="tab-clock" aria-controls="panel-clock" aria-selected="true">Clock</button>
+    <button type="button" role="tab" id="tab-timer" aria-controls="panel-timer" aria-selected="false" tabindex="-1">Timer<span class="tab-info" id="tab-timer-info"></span></button>
+  </div>
+
+  <section class="panel" id="panel-clock" role="tabpanel" aria-labelledby="tab-clock">
+    <main class="main">
+      <div class="digits" id="clock" aria-live="off">
+        <span class="part" id="h">--</span><span class="sep">:</span><span class="part" id="m">--</span><span class="sep">:</span><span class="part" id="s">--</span>
+      </div>
+    </main>
+    <div class="controls">
+      <button class="zoom-out" type="button" aria-label="Smaller digits">A−</button>
+      <button class="zoom-in" type="button" aria-label="Larger digits">A+</button>
+      <button id="sync">Sync with server</button>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-timer" role="tabpanel" aria-labelledby="tab-timer" hidden>
     <main class="main">
       <div class="ring" id="ring"><div class="digits" id="display" aria-live="off">05:00</div></div>
     </main>
@@ -148,8 +180,101 @@
   <div class="toast" id="toast" role="status" hidden></div>
 
 <script>
-/* One page, one timer: the title of the tab shows the time left (the Toolbox page has tabs, this one does not). */
-window.TbTabs = { show() {}, timer(t) { document.title = (t ? t + " · " : "") + "Timer · Liceo STEAM International"; } };
+/* Tabs: Clock | Timer in one page. #timer in the address opens the Timer tab.
+   The timer keeps running while Clock is shown: its time appears on the Timer tab and in the
+   browser title, and when it reaches zero the page switches to the Timer tab by itself. */
+(() => {
+  const $ = id => document.getElementById(id);
+  const names = ["clock", "timer"];
+  let active = "clock", timerTxt = "";
+
+  function paint() {
+    $("tab-timer-info").textContent = timerTxt && active !== "timer" ? timerTxt : "";
+    document.title = (timerTxt ? timerTxt + " · " : "") + (active === "timer" ? "Timer" : "Clock") + " · Liceo STEAM International";
+  }
+  function show(name, focus) {
+    if (!names.includes(name)) name = "clock";
+    active = name;
+    names.forEach(n => {
+      const on = n === name;
+      $("panel-" + n).hidden = !on;
+      $("status-" + n).hidden = !on;
+      const t = $("tab-" + n);
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+      if (on && focus) t.focus();
+    });
+    try { history.replaceState(null, "", name === "timer" ? "#timer" : location.pathname + location.search); } catch (e) {}
+    paint();
+  }
+  names.forEach(n => {
+    $("tab-" + n).onclick = () => show(n);
+    $("tab-" + n).onkeydown = e => {
+      const i = names.indexOf(active);
+      const to = { ArrowRight: names[(i + 1) % 2], ArrowLeft: names[(i + 1) % 2], Home: "clock", End: "timer" }[e.key];
+      if (to) { e.preventDefault(); show(to, true); }
+    };
+  });
+  window.addEventListener("hashchange", () => show(location.hash === "#timer" ? "timer" : "clock"));
+  window.TbTabs = { show, timer: t => { timerTxt = t; paint(); } };
+  show(location.hash === "#timer" ? "timer" : "clock");
+})();
+</script>
+<script>
+/* ======== Clock ======== */
+(() => {
+  const $ = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2, "0");
+  let offset = 0; // ms to add to device time
+
+  function tick() {
+    const now = Date.now() + offset;
+    const d = new Date(now);
+    $("h").textContent = pad(d.getHours());
+    $("m").textContent = pad(d.getMinutes());
+    $("s").textContent = pad(d.getSeconds());
+    setTimeout(tick, 1000 - (now % 1000) + 5); // wake just after the next second
+  }
+  tick();
+
+  /* Sync: the Date header of an HTTP response has 1 s resolution. We poll this site until
+     the header's second changes: that instant is a precise second boundary on the server
+     clock (error ≈ polling interval, a few tens of ms). */
+  async function sample() {
+    const t0 = performance.now(), w0 = Date.now();
+    const r = await fetch(location.pathname + "?_=" + Math.random(), { method: "HEAD", cache: "no-store" });
+    const t1 = performance.now();
+    const date = r.headers.get("Date");
+    if (!date) throw new Error("no Date header");
+    return { server: Date.parse(date), local: w0 + (t1 - t0) / 2 };
+  }
+  async function syncNow() {
+    const btn = $("sync"), st = $("status-clock");
+    btn.disabled = true; st.textContent = "Syncing…";
+    try {
+      let prev = await sample();
+      const start = performance.now();
+      while (performance.now() - start < 3500) {
+        await new Promise(r => setTimeout(r, 80));
+        const cur = await sample();
+        if (cur.server !== prev.server) {
+          const newOffset = cur.server - (prev.local + cur.local) / 2;
+          if (Math.abs(newOffset) > 3600e3) throw new Error("implausible offset");
+          offset = newOffset;
+          st.textContent = `Synced · device clock was ${offset > 0 ? "behind" : "ahead"} by ${Math.abs(offset / 1000).toFixed(2)} s`;
+          return;
+        }
+        prev = cur;
+      }
+      throw new Error("Date header did not change");
+    } catch (e) {
+      st.textContent = "Sync failed (works only online) · using device clock";
+    } finally {
+      btn.disabled = false;
+    }
+  }
+  $("sync").onclick = syncNow;
+})();
 </script>
 <script>
 /* ======== Timer ======== */
