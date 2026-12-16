@@ -1,0 +1,33 @@
+{
+  "id": "liceosteam-timer",
+  "name": "Timer · Liceo STEAM International",
+  "short_name": "STEAM Timer",
+  "description": "Classroom countdown timer of the Liceo STEAM International, with a mini floating view. Works offline.",
+  "lang": "en",
+  "start_url": "timer.html?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#172640",
+  "theme_color": "#2E4770",
+  "icons": [
+    {
+      "src": "img/steam-timer-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "img/steam-timer-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "img/steam-timer-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
