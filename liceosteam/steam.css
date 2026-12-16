@@ -1,0 +1,52 @@
+/* Liceo STEAM International · Timer: the school's palette on top of the Toolbox styles (toolbox.css).
+   Colours of the kit "Kit loghi" (approved 9 Dec 2026): turquoise #31B7BC, blue #2E4770, white #FFFFFF,
+   red #E5231F (accent only: here it is the alarm). Day = white and pale turquoise with the blue as ink;
+   night = deep blue with the turquoise as ink. Contrast checked (WCAG 2.1): text >= 4.5:1, ring and borders >= 3:1.
+   :not(#_) raises the specificity, so these colours win whatever Toolbox theme is stored on the device.
+   Day/night (☀/☾) is the same choice as in the Toolbox. */
+
+@font-face { font-family: "Roboto"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/roboto-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Roboto"; font-style: normal; font-weight: 500; font-display: swap; src: url("../fonts/roboto-latin-500-normal.woff2") format("woff2"); }
+
+:root:not(#_), :root:not(#_)[data-mode="light"] {
+  --t-bg: #F2F9F9; --t-card: #FFFFFF; --t-pv: #D9F1F2; --t-line: #6F86A8; --t-fn: #31B7BC;
+  --t-fg: #1B2B47; --t-mu: #4A5D7A; --t-acc: #2E4770; --t-on: #FFFFFF; --t-op: #2E4770;
+  --danger: #E5231F; color-scheme: light;
+}
+:root:not(#_)[data-mode="dark"] {
+  --t-bg: #172640; --t-card: #1E3253; --t-pv: #233B63; --t-line: #6683B0; --t-fn: #2E4770;
+  --t-fg: #FFFFFF; --t-mu: #B9C6DB; --t-acc: #31B7BC; --t-on: #0F1B30; --t-op: #31B7BC;
+  --danger: #E5231F; color-scheme: dark;
+}
+:root { --steam-turq: #31B7BC; --steam-blue: #2E4770; --steam-red: #E5231F; }
+
+body { font-family: Roboto, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+
+/* only the school's theme: the Toolbox theme dots are not shown */
+.themebar .dot { display: none; }
+
+/* big digits: blue by day, turquoise by night (white on the red alarm) */
+.digits { color: var(--primary); }
+
+/* band of the school colours at the top */
+.stripe { height: 6px; background: linear-gradient(90deg, var(--steam-turq), var(--steam-blue)); flex: none; }
+body.done .stripe { background: #fff; }
+
+/* logo and name */
+.brand { display: flex; align-items: center; gap: .75rem; min-width: 0; }
+.brand img { height: 2.9rem; width: auto; display: block; flex: none; }
+/* the colour crest reads well on the pale day background and on the deep night blue: one file for both */
+.brand-name { display: flex; flex-direction: column; font-weight: 500; font-size: 1.15rem; line-height: 1.15; color: var(--fg); }
+.brand-name small { font-weight: 400; font-size: .75rem; color: var(--muted); letter-spacing: .02em; }
+@media (max-width: 520px) { .brand img { height: 2.4rem; } .brand-name small { display: none; } }
+
+/* presets and ±1 min: the "function" colour (turquoise by day, blue by night) */
+.controls [data-preset], .controls [data-add] { background: var(--fn); color: var(--fn-fg); border-color: transparent; }
+.controls [data-preset]:hover, .controls [data-add]:hover { border-color: var(--primary); }
+.controls [data-preset]:disabled, .controls [data-add]:disabled { opacity: .5; }
+
+/* the alarm stays red, whatever the theme */
+body.done .controls [data-preset], body.done .controls [data-add] { background: transparent; color: #fff; border-color: rgba(255,255,255,.5); }
+
+/* alarm (red page): every light text must stay readable on the red */
+body.done .status, body.done .setup label, body.done .brand-name, body.done .brand-name small { color: #fff; }

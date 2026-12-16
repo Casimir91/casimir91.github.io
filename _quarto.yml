@@ -15,6 +15,11 @@ project:
     - didattica/classe-sw.js
     - didattica/*/app.webmanifest
     - toolbox/vendor/**
+    - liceosteam/*.html
+    - liceosteam/*.css
+    - liceosteam/*.js
+    - liceosteam/*.webmanifest
+    - liceosteam/img/*
     - mosaicus/app/**
     - mosaicus/mosaicus_firmware.ino
     - mosaicus/media/*
