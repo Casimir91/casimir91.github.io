@@ -22,83 +22,6 @@
     "items": []
   },
   {
-    "listing": "/didattica/quarta/fisica/index.html",
-    "items": []
-  },
-  {
-    "listing": "/didattica/seconda/index.html",
-    "items": [
-      "/didattica/seconda/lezioni/2026-09-11-motion-speed/index.html",
-      "/didattica/seconda/lezioni/2026-09-21-energy-work/index.html",
-      "/didattica/seconda/lezioni/2026-10-02-energy-work-exercises/index.html",
-      "/didattica/seconda/lezioni/2026-10-05-mock-midterm/index.html",
-      "/didattica/seconda/lezioni/2026-10-06-midterm-test/index.html",
-      "/didattica/seconda/lezioni/2026-10-12-power-efficiency/index.html",
-      "/didattica/seconda/lezioni/2026-10-30-examination-practice/index.html",
-      "/didattica/seconda/lezioni/2026-11-09-mock-exam-week/index.html",
-      "/didattica/seconda/lezioni/2026-11-18-exam-week-T1/index.html",
-      "/didattica/seconda/lezioni/2026-12-03-temperature/index.html",
-      "/didattica/seconda/lezioni/2026-12-10-particles/index.html"
-    ]
-  },
-  {
-    "listing": "/didattica/index.html",
-    "items": [
-      "/didattica/prima/index.html",
-      "/didattica/seconda/index.html",
-      "/didattica/terza/index.html",
-      "/didattica/quarta/index.html",
-      "/didattica/tolc/index.html"
-    ]
-  },
-  {
-    "listing": "/didattica/prima/fisica/index.html",
-    "items": []
-  },
-  {
-    "listing": "/edtech/index.html",
-    "items": [
-      "/edtech/numero-11.html",
-      "/edtech/numero-10.html",
-      "/edtech/numero-08.html",
-      "/edtech/numero-06.html",
-      "/edtech/numero-03.html",
-      "/edtech/numero-02.html",
-      "/edtech/numero-01.html",
-      "/edtech/numero-12.html",
-      "/edtech/numero-09.html",
-      "/edtech/numero-05.html",
-      "/edtech/numero-04.html"
-    ]
-  },
-  {
-    "listing": "/didattica/igcse/index.html",
-    "items": [
-      "/didattica/igcse/sets.html"
-    ]
-  },
-  {
-    "listing": "/didattica/prima/index.html",
-    "items": [
-      "/didattica/prima/lezioni/2026-09-09-measure-intro/index.html",
-      "/didattica/prima/lezioni/2026-09-16-measure-standardform/index.html",
-      "/didattica/prima/lezioni/2026-09-23-measure-errors/index.html",
-      "/didattica/prima/lezioni/2026-09-30-measure-density-lab1/index.html",
-      "/didattica/prima/lezioni/2026-10-07-measure-density-lab2/index.html",
-      "/didattica/prima/lezioni/2026-10-14-midterm-test/index.html",
-      "/didattica/prima/lezioni/2026-10-28-pendulum-lab4/index.html",
-      "/didattica/prima/lezioni/2026-11-04-mock-test/index.html",
-      "/didattica/prima/lezioni/2026-11-04-lab4-pendulum-sheets/index.html",
-      "/didattica/prima/lezioni/2026-11-11-final-test/index.html",
-      "/didattica/prima/lezioni/2026-12-04-term1-recap/index.html",
-      "/didattica/prima/lezioni/2026-12-14-springs-lab/index.html"
-    ]
-  },
-  {
-    "listing": "/didattica/seconda/fisica/index.html",
-    "items": []
-  },
-  {
     "listing": "/didattica/quarta/index.html",
     "items": [
       "/didattica/quarta/lezioni/2026-09-04-campoelettrico-intro/index.html",
@@ -119,8 +42,86 @@
       "/didattica/quarta/lezioni/2026-12-01-potenziale-corrente-ohm/index.html",
       "/didattica/quarta/lezioni/2026-12-04-corrente-campo-magnetico/index.html",
       "/didattica/quarta/lezioni/2026-12-11-spira-solenoide/index.html",
-      "/didattica/quarta/lezioni/2026-12-15-lorentz-bilancia/index.html"
+      "/didattica/quarta/lezioni/2026-12-15-lorentz-bilancia/index.html",
+      "/didattica/quarta/lezioni/2026-12-17-cinque-mattoncini/index.html"
     ]
+  },
+  {
+    "listing": "/didattica/seconda/fisica/index.html",
+    "items": []
+  },
+  {
+    "listing": "/didattica/prima/index.html",
+    "items": [
+      "/didattica/prima/lezioni/2026-09-09-measure-intro/index.html",
+      "/didattica/prima/lezioni/2026-09-16-measure-standardform/index.html",
+      "/didattica/prima/lezioni/2026-09-23-measure-errors/index.html",
+      "/didattica/prima/lezioni/2026-09-30-measure-density-lab1/index.html",
+      "/didattica/prima/lezioni/2026-10-07-measure-density-lab2/index.html",
+      "/didattica/prima/lezioni/2026-10-14-midterm-test/index.html",
+      "/didattica/prima/lezioni/2026-10-28-pendulum-lab4/index.html",
+      "/didattica/prima/lezioni/2026-11-04-mock-test/index.html",
+      "/didattica/prima/lezioni/2026-11-04-lab4-pendulum-sheets/index.html",
+      "/didattica/prima/lezioni/2026-11-11-final-test/index.html",
+      "/didattica/prima/lezioni/2026-12-04-term1-recap/index.html",
+      "/didattica/prima/lezioni/2026-12-14-springs-lab/index.html"
+    ]
+  },
+  {
+    "listing": "/didattica/igcse/index.html",
+    "items": [
+      "/didattica/igcse/sets.html"
+    ]
+  },
+  {
+    "listing": "/edtech/index.html",
+    "items": [
+      "/edtech/numero-11.html",
+      "/edtech/numero-10.html",
+      "/edtech/numero-08.html",
+      "/edtech/numero-06.html",
+      "/edtech/numero-03.html",
+      "/edtech/numero-02.html",
+      "/edtech/numero-01.html",
+      "/edtech/numero-12.html",
+      "/edtech/numero-09.html",
+      "/edtech/numero-05.html",
+      "/edtech/numero-04.html"
+    ]
+  },
+  {
+    "listing": "/didattica/prima/fisica/index.html",
+    "items": []
+  },
+  {
+    "listing": "/didattica/index.html",
+    "items": [
+      "/didattica/prima/index.html",
+      "/didattica/seconda/index.html",
+      "/didattica/terza/index.html",
+      "/didattica/quarta/index.html",
+      "/didattica/tolc/index.html"
+    ]
+  },
+  {
+    "listing": "/didattica/seconda/index.html",
+    "items": [
+      "/didattica/seconda/lezioni/2026-09-11-motion-speed/index.html",
+      "/didattica/seconda/lezioni/2026-09-21-energy-work/index.html",
+      "/didattica/seconda/lezioni/2026-10-02-energy-work-exercises/index.html",
+      "/didattica/seconda/lezioni/2026-10-05-mock-midterm/index.html",
+      "/didattica/seconda/lezioni/2026-10-06-midterm-test/index.html",
+      "/didattica/seconda/lezioni/2026-10-12-power-efficiency/index.html",
+      "/didattica/seconda/lezioni/2026-10-30-examination-practice/index.html",
+      "/didattica/seconda/lezioni/2026-11-09-mock-exam-week/index.html",
+      "/didattica/seconda/lezioni/2026-11-18-exam-week-T1/index.html",
+      "/didattica/seconda/lezioni/2026-12-03-temperature/index.html",
+      "/didattica/seconda/lezioni/2026-12-10-particles/index.html"
+    ]
+  },
+  {
+    "listing": "/didattica/quarta/fisica/index.html",
+    "items": []
   },
   {
     "listing": "/didattica/archivio/index.html",
