@@ -1,0 +1,36 @@
+---
+title: "Pressure"
+subtitle: "Sedici cavalli non riescono a staccare due mezze sfere vuote: chi le tiene insieme?"
+date: 2026-12-18
+tipo: "Lecture"
+categories: [Fisica]
+---
+
+::: {.callout-note appearance="simple" icon=false}
+Magdeburgo, 1656: due semisfere di rame, il vuoto dentro, e sedici cavalli che tirano senza riuscire a separarle. Per capire chi le tiene insieme servono la pressione, il modo in cui un gas spinge sulle pareti (urti delle particelle) e che cosa succede quando lo si scalda o lo si comprime. L'episodio racconta tutto un mattoncino alla volta; poi tocca a voi, con la palestra.
+
+**Percorso:** pressione e p = F/A · pressione di un gas: gli urti delle particelle sulle pareti · riscaldare un gas a volume costante · comprimere un gas a temperatura costante · extra: quanto è alta l'aria (colonna di mercurio, colonna d'acqua, la botte di Pascal) · palestra · spiegare un mattoncino alla lavagna.
+:::
+
+## La storia animata
+
+Si va avanti con un clic, con la freccia destra o con lo spazio; la freccia sinistra torna indietro. Il tasto F mette a schermo intero, il tasto M spegne i suoni.
+
+::: {style="position: relative; padding-top: 56.25%;"}
+<iframe src="cartone.html" title="Sixteen horses against nothing" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" allowfullscreen></iframe>
+:::
+
+[Apri la storia a schermo intero ↗](cartone.html){target="_blank" .btn .btn-primary}
+
+## La palestra
+
+Esercizi a mattoncini, ognuno sul proprio computer: un mattoncino si apre solo quando il precedente è completo, ogni risposta ha un feedback subito, e alla fine la pagella ti dice che cosa ripassare. Punti e monete valgono solo per la palestra e per il negozio dei laboratori: non entrano in nessuna media.
+
+[Apri la palestra ↗](palestra.html){target="_blank" .btn .btn-primary}
+
+## Materiali e indicazioni per lo studio
+
+Studia la scheda dei mattoncini ripetendo ad alta voce le quattro frasi di ogni riquadro, poi fai gli esercizi con le tre mosse *asks · gives · formula* prima di ogni calcolo e confronta con le soluzioni in fondo. Rifai la palestra sui punti «da ripassare».
+
+[La scheda dei mattoncini (PDF) ↗](scheda-mattoncini.pdf){target="_blank" .btn .btn-outline-primary}
+[Esercizi per casa con soluzioni (PDF) ↗](esercizi.pdf){target="_blank" .btn .btn-outline-primary}

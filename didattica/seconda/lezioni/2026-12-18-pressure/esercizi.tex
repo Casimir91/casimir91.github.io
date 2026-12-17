@@ -1,0 +1,293 @@
+\documentclass[11pt,a4paper]{scrartcl}
+
+\usepackage[a4paper,margin=2.1cm,top=1.9cm,bottom=2.0cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{array}
+
+\newtcolorbox{esercizio}[1][]{enhanced,colback=white,colframe=black,boxrule=0.8pt,sharp corners,
+  left=2.5mm,right=2.5mm,top=2mm,bottom=2mm,before skip=4mm, after skip=2.5mm,#1}
+\newcommand{\un}[1]{\,\mathrm{#1}}
+\newcommand{\mk}[1]{\hfill\textbf{[#1]}}
+\newcommand{\ris}[1]{\par\noindent\textit{Result:} #1\par}
+\newcommand{\ex}[2]{\needspace{7\baselineskip}\bigskip\subsection*{Exercise #1 --- #2}\vspace{1mm}}
+\newcommand{\so}[2]{\needspace{4\baselineskip}\smallskip\noindent\textbf{Exercise #1 --- #2}\par\smallskip\noindent\ignorespaces}
+\newcommand{\linea}{\par\vspace{4.2mm}\noindent\dotfill}
+\newcommand{\lineamk}[1]{\par\vspace{4.2mm}\noindent\dotfill\ \textbf{[#1]}}
+\newcommand{\parte}[2]{\needspace{#2}\section*{#1}}
+\newcommand{\A}{\textbf{A}\;} \newcommand{\G}{\textbf{G}\;} \newcommand{\Fm}{\textbf{F}\;}
+\setlist[enumerate,1]{label=\textbf{(\alph*)},leftmargin=*,itemsep=1.5mm,topsep=1.5mm}
+\tikzset{>={Latex[length=2mm]}}
+
+\title{\bfseries Exercises --- Pressure}
+\author{2A --- 18 December 2026}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-14mm}
+
+\begin{esercizio}
+\textbf{The rule, for every problem.}\\[1mm]
+\A \textbf{Asks:} what does the problem ask for? Write the quantity and its unit.\\
+\G \textbf{Gives:} what does it give me? Write every datum with its unit, then convert to SI units.\\
+\Fm \textbf{Formula:} which formula connects them? Only now use the numbers.\\[1mm]
+If the question says \textbf{explain}, there is no formula: write \textbf{one reason for each mark}, in this order: how the particles move, how they hit the walls, the force on the area.
+\end{esercizio}
+
+\noindent In Part B the result is under each question, so you can check your work alone. The answers to the other parts and the full solutions are at the end.\\
+Use $g = 9.8\un{N/kg}$, atmospheric pressure $= 100\,000\un{Pa}$, \; $1\un{m^2} = 10\,000\un{cm^2} = 1\,000\,000\un{mm^2}$.
+
+\parte{Part A --- Choose (Paper 2 style)}{12\baselineskip}
+
+\ex{1}{The tractor}
+\begin{esercizio}
+A tractor has very wide tyres. What is the reason?
+\begin{enumerate}[label=\textbf{\Alph*},itemsep=0.5mm]
+\item to make the weight of the tractor smaller
+\item to make the area on the ground larger, so the pressure is smaller
+\item to make the area on the ground larger, so the pressure is larger
+\item to make the force on the ground smaller
+\end{enumerate}\mk{1}
+\end{esercizio}
+
+\ex{2}{Choose the row}
+\begin{esercizio}
+A gas in a closed rigid container is heated. Which row is correct?
+\begin{center}\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|c|c|c|c|}\hline
+ & average speed of the particles & collisions with the walls & pressure\\\hline
+\textbf{A} & increases & less often & decreases\\\hline
+\textbf{B} & increases & more often & increases\\\hline
+\textbf{C} & stays the same & more often & increases\\\hline
+\textbf{D} & stays the same & as before & stays the same\\\hline
+\end{tabular}\end{center}\mk{1}
+\end{esercizio}
+
+\ex{3}{The straw}
+\begin{esercizio}
+You drink orange juice with a straw. Your mouth takes some air out of the straw. What pushes the juice up?
+\begin{enumerate}[label=\textbf{\Alph*},itemsep=0.5mm]
+\item the empty space in the straw, which pulls the juice
+\item your tongue, which pulls the juice
+\item the air of the room, which pushes on the surface of the juice in the glass
+\item the weight of the juice
+\end{enumerate}\mk{1}
+\end{esercizio}
+
+\parte{Part B --- Calculate}{16\baselineskip}
+
+\ex{4}{The statue}
+\begin{esercizio}
+A marble statue has a weight of $12\,000\un{N}$. Its base is a rectangle, $0.80\un{m}$ long and $0.50\un{m}$ wide.
+\begin{enumerate}
+\item Calculate the area of the base. \mk{1}
+\item Calculate the pressure of the statue on the floor. \mk{2}
+\item The floor of an old museum can support a maximum pressure of $25\,000\un{Pa}$. Calculate the smallest base area that the statue needs. \mk{2}
+\end{enumerate}
+\end{esercizio}
+\ris{(a) $0.40\un{m^2}$ \; (b) $30\,000\un{Pa}$ \; (c) $0.48\un{m^2}$}
+
+\ex{5}{The drawing pin}
+\begin{esercizio}
+\begin{minipage}[c]{0.70\linewidth}
+A thumb pushes a drawing pin into a wall with a force of $20\un{N}$. The head of the pin has an area of $1.0\un{cm^2}$. The point has an area of $0.010\un{mm^2}$.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.26\linewidth}\centering
+\begin{tikzpicture}[scale=0.8]
+\fill[gray!25] (2.2,-1.0) rectangle (2.9,1.0); \draw[line width=1pt] (2.2,-1.0)--(2.2,1.0);
+\draw[fill=gray!40,line width=0.8pt] (0.9,-.55) rectangle (1.1,.55); \draw[fill=gray!40,line width=0.8pt] (1.1,-.07)--(2.2,0)--(1.1,.07)--cycle;
+\draw[->,line width=1.2pt] (-.5,0)--(.8,0); \node[above] at (.1,.05) {$20\un{N}$}; \node[font=\footnotesize] at (2.55,-1.25) {wall};
+\end{tikzpicture}
+\end{minipage}
+\begin{enumerate}
+\item Calculate the pressure of the thumb on the head of the pin. \mk{2}
+\item Calculate the pressure of the point on the wall. \mk{2}
+\item The force is the same at both ends. Explain why the pin goes into the wall and not into the thumb. \mk{2}
+\end{enumerate}
+\end{esercizio}
+\ris{(a) $2.0\times10^{5}\un{Pa}$ \; (b) $2.0\times10^{9}\un{Pa}$}
+
+\ex{6}{Skis or boots?}
+\begin{esercizio}
+A skier with all the equipment has a mass of $75\un{kg}$. Each ski is $1.7\un{m}$ long and $0.080\un{m}$ wide. The sole of each boot has an area of $250\un{cm^2}$.
+\begin{enumerate}
+\item Calculate the weight of the skier. \mk{2}
+\item Calculate the pressure on the snow when the skier stands on both skis. \mk{3}
+\item Calculate the pressure on the snow when the skier takes off the skis and stands on both boots. \mk{2}
+\item Use your results to explain why the skier now sinks into the snow. \mk{1}
+\end{enumerate}
+\end{esercizio}
+\ris{(a) $735\un{N}$ \; (b) $2700\un{Pa}$ \; (c) $14\,700\un{Pa}$}
+
+\ex{7}{The aeroplane window}
+\begin{esercizio}
+An aeroplane flies at a height of about $10\un{km}$. The pressure of the air in the cabin is $80\,000\un{Pa}$. The pressure of the air outside is $25\,000\un{Pa}$. A window has an area of $0.10\un{m^2}$.
+\begin{enumerate}
+\item Calculate the force of the cabin air on the window. \mk{2}
+\item Calculate the force of the outside air on the window. \mk{1}
+\item Calculate the resultant force on the window, and state its direction. \mk{2}
+\end{enumerate}
+\end{esercizio}
+\ris{(a) $8000\un{N}$ \; (b) $2500\un{N}$ \; (c) $5500\un{N}$, outwards}
+
+\ex{8}{The suction cup on the ceiling (challenge)}
+\begin{esercizio}
+A suction cup sticks to a smooth ceiling. There is no air between the cup and the ceiling. The area of the cup is $20\un{cm^2}$.
+\begin{enumerate}
+\item Calculate the force of the air of the room on the cup. \mk{3}
+\item You hang a bag from the cup. Calculate the largest mass that the cup can hold. Ignore the mass of the cup. \mk{2}
+\item An astronaut tries the same experiment on the Moon, where there is no atmosphere. State and explain what happens. \mk{2}
+\end{enumerate}
+\end{esercizio}
+\ris{(a) $200\un{N}$ \; (b) about $20\un{kg}$}
+
+\parte{Part C --- Explain (Paper 4 style)}{26\baselineskip}
+
+\ex{9}{The gas cylinder}
+\begin{esercizio}
+A steel gas cylinder is closed. A fire starts near it and the gas inside becomes hotter. The volume of the cylinder does not change.
+\begin{enumerate}
+\item State what happens to the pressure of the gas in the cylinder. \lineamk{1}
+\item Explain your answer to (a) in terms of particles. \linea\linea\linea\lineamk{3}
+\item Suggest why firefighters spray the cylinder with cold water. \linea\lineamk{2}
+\end{enumerate}
+\end{esercizio}
+\ris{in (b) look for three reasons: speed, collisions, force on the area.}
+
+\ex{10}{The bicycle pump}
+\begin{esercizio}
+A cyclist closes the end of a bicycle pump with a thumb and pushes the handle in very slowly. The temperature of the air in the pump stays constant.
+
+\medskip\noindent Explain, in terms of particles, why the thumb feels a larger and larger force. \linea\linea\linea\lineamk{3}
+\end{esercizio}
+\ris{your answer must \emph{not} contain the words «the particles move faster».}
+
+\ex{11}{Correct the mistake}
+\begin{esercizio}
+A gas is compressed slowly, at constant temperature. A student writes:
+
+\begin{quote}\emph{«The particles are closer together, so they move faster and hit the walls harder. The pressure increases.»}\end{quote}
+\begin{enumerate}
+\item State which part of the answer is wrong. Give a reason. \linea\lineamk{2}
+\item Write the correct explanation. \linea\linea\lineamk{3}
+\end{enumerate}
+\end{esercizio}
+
+\ex{12}{Draw the particles}
+\begin{esercizio}
+The first box shows some particles of a gas at $20\un{{}^{\circ}C}$. The arrows show their speeds. Complete the other two boxes.
+\begin{center}
+\begin{tikzpicture}[scale=1.05]
+\draw[line width=1.1pt] (0,0) rectangle (3.4,2.4);
+\foreach \x/\y/\d in {.5/1.8/-20,1.7/2.0/-70,2.8/1.7/200,1.1/1.0/60,2.3/1.1/140,.6/.4/30}{\draw[->,line width=0.7pt] (\x,\y)--++(\d:.5); \fill[gray!55,draw=black,line width=0.5pt] (\x,\y) circle (0.09);}
+\draw[line width=1.1pt] (4.3,0) rectangle (7.7,2.4); \draw[line width=1.1pt] (8.6,0) rectangle (10.3,2.4);
+\node[align=center,font=\small] at (1.7,-.55) {gas at $20\un{{}^{\circ}C}$};
+\node[align=center,font=\small] at (6.0,-.55) {\textbf{(a)} the same gas,\\at $200\un{{}^{\circ}C}$};
+\node[align=center,font=\small] at (9.45,-.55) {\textbf{(b)} half the volume,\\at $20\un{{}^{\circ}C}$};
+\end{tikzpicture}
+\end{center}\mk{4}
+\end{esercizio}
+\ris{count the particles and measure the arrows before you look at the solution.}
+
+\newpage
+\section*{Full solutions}
+
+\so{1}{The tractor} \textbf{B}. The weight, and so the force, does not change. Wide tyres have a larger area on the ground: $p = F/A$ is smaller and the tractor does not sink.
+
+\so{2}{Choose the row} \textbf{B}. Higher temperature: the particles move faster, hit the walls more often (and with more force), and the pressure increases.
+
+\so{3}{The straw} \textbf{C}. When you take air out of the straw, the pressure in the straw becomes smaller than the pressure of the air in the room. The air in the room pushes on the juice in the glass and pushes it up the straw. An empty space cannot pull.
+
+\so{4}{The statue}
+\begin{enumerate}
+\item $A = 0.80 \times 0.50 = 0.40\un{m^2}$
+\item \A the pressure $p$, in Pa. \; \G $F = 12\,000\un{N}$, $A = 0.40\un{m^2}$.\\
+ \Fm $p = \dfrac{F}{A} = \dfrac{12\,000}{0.40} = 30\,000\un{Pa} = 30\un{kPa}$
+\item \A the area $A$, in $\mathrm{m^2}$. \; \G $F = 12\,000\un{N}$, $p = 25\,000\un{Pa}$.\\
+ \Fm from $p = F/A$, multiply by $A$ and divide by $p$: \; $A = \dfrac{F}{p} = \dfrac{12\,000}{25\,000} = 0.48\un{m^2}$\\
+ The base of the statue ($0.40\un{m^2}$) is too small: the floor would break.
+\end{enumerate}
+
+\so{5}{The drawing pin}
+\begin{enumerate}
+\item \G $F = 20\un{N}$, $A = 1.0\un{cm^2} = 1.0 \div 10\,000 = 1.0\times10^{-4}\un{m^2}$.\\
+ \Fm $p = \dfrac{F}{A} = \dfrac{20}{1.0\times10^{-4}} = 2.0\times10^{5}\un{Pa}$
+\item \G $F = 20\un{N}$, $A = 0.010\un{mm^2} = 0.010 \div 1\,000\,000 = 1.0\times10^{-8}\un{m^2}$.\\
+ \Fm $p = \dfrac{F}{A} = \dfrac{20}{1.0\times10^{-8}} = 2.0\times10^{9}\un{Pa}$
+\item The area of the point is much smaller than the area of the head. With the same force, the pressure on the wall is much larger ($10\,000$ times), so the point goes into the wall.
+\end{enumerate}
+
+\so{6}{Skis or boots?}
+\begin{enumerate}
+\item $W = m\,g = 75 \times 9.8 = 735\un{N}$
+\item Area of one ski: $1.7 \times 0.080 = 0.136\un{m^2}$. Two skis: $A = 2 \times 0.136 = 0.272\un{m^2}$.\\
+ \Fm $p = \dfrac{F}{A} = \dfrac{735}{0.272} \approx 2700\un{Pa}$
+\item Two boots: $A = 2 \times 250 = 500\un{cm^2} = 500 \div 10\,000 = 0.050\un{m^2}$.\\
+ \Fm $p = \dfrac{F}{A} = \dfrac{735}{0.050} = 14\,700\un{Pa}$
+\item The weight is the same, but the pressure on the snow is more than five times larger ($14\,700 \div 2700 \approx 5.4$).
+\end{enumerate}
+
+\so{7}{The aeroplane window}
+\begin{enumerate}
+\item \A the force $F$, in N. \; \G $p = 80\,000\un{Pa}$, $A = 0.10\un{m^2}$. \; \Fm $F = p \times A = 80\,000 \times 0.10 = 8000\un{N}$
+\item $F = p \times A = 25\,000 \times 0.10 = 2500\un{N}$
+\item The two forces act along the same line, in opposite directions: $8000 - 2500 = 5500\un{N}$. The larger force is the one of the cabin air, so the resultant points \textbf{outwards}.
+\end{enumerate}
+
+\so{8}{The suction cup on the ceiling}
+\begin{enumerate}
+\item \A the force $F$, in N. \; \G $p = 100\,000\un{Pa}$, $A = 20\un{cm^2} = 20 \div 10\,000 = 0.0020\un{m^2}$.\\
+ \Fm $F = p \times A = 100\,000 \times 0.0020 = 200\un{N}$, upwards.
+\item In equilibrium the weight of the bag can be $200\un{N}$ at most.\\
+ \Fm $W = m\,g$, so $m = \dfrac{W}{g} = \dfrac{200}{9.8} \approx 20\un{kg}$
+\item The cup falls at once. \hfill[1]\\
+ On the Moon there is no air: no particles hit the cup from below, so nothing pushes it against the ceiling. \hfill[1]
+\end{enumerate}
+
+\so{9}{The gas cylinder}
+\begin{enumerate}
+\item It increases. \hfill[1]
+\item The particles move faster. \hfill[1]\\
+ They hit the walls more often and with more force. \hfill[1]\\
+ The force on each square metre of the walls is larger (so the pressure increases). \hfill[1]
+\item The water cools the gas, so the particles move more slowly. \hfill[1]\\
+ The pressure does not become large enough to burst the cylinder. \hfill[1]
+\end{enumerate}
+
+\so{10}{The bicycle pump} The volume of the air decreases. The particles have less space, but their average speed is the same, because the temperature is constant. \hfill[1]\\
+So they hit each square metre of the walls, and of the thumb, more often. \hfill[1]\\
+The force on each square metre is larger, so the thumb feels a larger force. \hfill[1]
+
+\so{11}{Correct the mistake}
+\begin{enumerate}
+\item «They move faster and hit the walls harder» is wrong. \hfill[1]\\
+ The temperature is constant, so the average speed of the particles does not change. \hfill[1]
+\item The particles have less space, at the same average speed. \hfill[1]\\
+ They hit each square metre of the walls more often. \hfill[1]\\
+ The force on each square metre is larger, so the pressure increases. \hfill[1]
+\end{enumerate}
+
+\so{12}{Draw the particles}
+\begin{enumerate}
+\item Six particles, spread over the whole box \hfill[1]\\ with \textbf{longer} arrows in random directions. \hfill[1]
+\item Six particles, closer together, spread over the whole small box \hfill[1]\\ with arrows of the \textbf{same length} as in the first box. \hfill[1]
+\end{enumerate}
+\begin{center}
+\begin{tikzpicture}[scale=0.9]
+\draw[line width=1.1pt] (4.3,0) rectangle (7.7,2.4); \draw[line width=1.1pt] (8.9,0) rectangle (10.6,2.4);
+\foreach \x/\y/\d in {4.8/1.8/-20,6.0/2.0/-70,7.1/1.8/205,5.3/.9/60,6.7/1.0/140,4.9/.4/30}{\draw[->,line width=0.7pt] (\x,\y)--++(\d:.9); \fill[gray!55,draw=black,line width=0.5pt] (\x,\y) circle (0.09);}
+\foreach \x/\y/\d in {9.2/2.0/-30,9.9/2.1/-80,10.3/1.5/170,9.3/1.2/40,10.1/.8/130,9.3/.35/25}{\draw[->,line width=0.7pt] (\x,\y)--++(\d:.5); \fill[gray!55,draw=black,line width=0.5pt] (\x,\y) circle (0.09);}
+\node[font=\small] at (6.0,-.4) {(a) hot}; \node[font=\small] at (9.75,-.4) {(b) compressed};
+\end{tikzpicture}
+\end{center}
+
+\end{document}
