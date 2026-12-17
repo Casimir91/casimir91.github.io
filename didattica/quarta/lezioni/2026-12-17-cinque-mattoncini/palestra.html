@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Palestra · Carica e campo elettrico · 4A</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--ink:#0f201b;--mut:#56675f;--g:#004D43;--onG:#ffffff;--g2:#e3f1ec;--p:#D6336C;--p2:#fbe4ec;--line:#d6e0db;--soft:#f2f6f4;--ok:#137a46;--ko:#b3261e;--warn:#8a5a00;--head:#004D43;--inbg:#ffffff;--inln:#b9c7c0;--gold:#e0a800;--gold2:#fff4cc;color-scheme:light}
+:root[data-theme=dark]{--bg:#0b1512;--ink:#e6f0eb;--mut:#9db1a8;--g:#7fd6b8;--onG:#062019;--g2:#12302a;--p:#ff6fa3;--p2:#3a1626;--line:#26372f;--soft:#13211c;--ok:#5fd39a;--ko:#ff8a80;--warn:#f2c14e;--head:#0f3a32;--inbg:#0f1c18;--inln:#36504a;--gold:#f2c14e;--gold2:#2c2a1c;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Plus Jakarta Sans",system-ui,"Segoe UI",sans-serif}
+h1,h2,h3{line-height:1.1;margin:0 0 .45em;font-weight:800}
+h2{font-size:clamp(30px,3.4vw,42px)}h3{font-size:22px;margin-top:1.2em}
+p{margin:.4em 0 .9em;max-width:72ch}
+b{font-weight:800}
+button,input{font:inherit;font-size:18px}
+button{min-height:50px;padding:0 22px;border-radius:12px;border:2px solid var(--g);background:var(--g);color:var(--onG);font-weight:800;cursor:pointer}
+button.sec{background:transparent;color:var(--ink);border-color:var(--line)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--p);outline-offset:2px}
+input{min-height:48px;padding:6px 12px;border:2px solid var(--inln);border-radius:10px;background:var(--inbg);color:var(--ink);font-weight:600}
+input.n{width:150px}input.e{width:80px}input.w{width:100%;max-width:460px}
+.ok{color:var(--ok);font-weight:800}.ko{color:var(--ko);font-weight:800}.mut{color:var(--mut);font-size:16px}
+.card{background:var(--soft);border-radius:18px;padding:22px 24px;margin:16px 0}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+header{background:var(--head);color:#fff;padding:20px 16px 0;position:sticky;top:0;z-index:5}
+header .in{max-width:1000px;margin:0 auto}
+header h1{font-size:clamp(28px,3.6vw,42px)}
+header p{color:#cfe7de;margin:0 0 10px}
+#theme{float:right;min-height:40px;padding:0 14px;margin:4px 0 0 10px;background:transparent;border:2px solid #cfe7de;color:#fff}
+#coins{float:right;background:var(--gold);color:#1c1500;border-radius:999px;padding:6px 18px;font-weight:800;font-size:20px;margin-top:4px;transition:transform .2s}
+#coins.bump{transform:scale(1.25)}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{background:transparent;border:0;border-radius:12px 12px 0 0;color:#cfe7de;padding:0 14px;flex:none;font-weight:700;font-size:16px;min-height:46px}
+nav button[aria-current=true]{background:var(--bg);color:var(--ink)}
+nav button:disabled{opacity:.45}
+main{max-width:1000px;margin:0 auto;padding:26px 16px 90px}
+section[hidden]{display:none}
+.bar{height:16px;background:var(--line);border-radius:999px;overflow:hidden;margin:6px 0 4px}
+.bar span{display:block;height:100%;background:var(--gold);width:0;transition:width .4s}
+.item{border:2px solid var(--line);border-radius:18px;padding:18px 22px;margin:18px 0}
+.item.done{border-color:var(--ok)}
+.item.locked{opacity:.35;pointer-events:none;filter:grayscale(1)}
+.item .q{font-weight:700;margin-bottom:10px}
+.ctx{background:var(--g2);border-left:6px solid var(--g);border-radius:14px;padding:14px 18px;margin:8px 0 14px}
+.ctx .lab{font-size:15px;font-weight:800;color:var(--g);letter-spacing:.04em;text-transform:uppercase}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--inln);font-weight:600;padding:10px 16px;min-height:52px}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.opt.wrong{border-color:var(--ko);background:color-mix(in srgb,var(--ko) 12%,var(--bg));text-decoration:line-through}
+.fb{margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--soft)}
+.pop{display:inline-block;background:var(--gold2);color:var(--ink);border:2px solid var(--gold);border-radius:999px;padding:2px 12px;font-weight:800;margin-left:8px;animation:pop .5s}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}
+.badge{font-size:15px;font-weight:800;color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--g);color:var(--onG);padding:14px 26px;border-radius:16px;font-weight:800;font-size:20px;box-shadow:0 8px 30px rgba(0,0,0,.25);z-index:20;animation:pop .4s}
+.done-box{background:var(--gold2);border:2px solid var(--gold);border-radius:18px;padding:18px 22px;margin:20px 0}
+.teacher{margin-top:28px;padding:12px 16px;border:2px dashed var(--p);border-radius:12px}
+.fig{max-width:420px;margin:8px 0 12px}
+svg{display:block;width:100%;height:auto}
+table{border-collapse:collapse;width:100%}th{text-align:left;font-size:16px;color:var(--mut);padding:6px 8px;border-bottom:2px solid var(--line)}td{padding:6px 8px;border-bottom:1px solid var(--line)}
+sup{font-size:.7em}
+@media print{header,nav,.noprint{display:none!important}:root{--bg:#fff;--ink:#000}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="noprint"><div class="in">
+<button id="theme" aria-label="Tema chiaro o scuro">☾</button><span id="coins">🪙 0</span>
+<h1>Palestra · Carica e campo elettrico</h1>
+<p>4A · corso di recupero · un mattoncino alla volta</p>
+<nav id="nav"></nav>
+</div></header>
+<main id="main"></main>
+
+<script>
+const KEY = 'palestra-4A-campo-elettrico-v1', TKEY = 'palestra-theme', TEACHER = 'campo';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const num = s => { s = String(s).trim().replace(/\s/g, '').replace(',', '.').replace('−', '-'); return s === '' ? NaN : Number(s); };
+const fmt = x => String(x).replace('.', ',');
+
+/* ---------- figure ---------- */
+const arrow = (x, y, ang) => { const a = ang * Math.PI / 180, l = 12, w = 7; const bx = x - l * Math.cos(a), by = y - l * Math.sin(a); const px = -Math.sin(a) * w, py = Math.cos(a) * w; return `<polygon points="${x},${y} ${bx + px},${by + py} ${bx - px},${by - py}" fill="var(--ink)"/>`; };
+function figDipolo() {
+  let s = `<svg viewBox="0 0 400 220" aria-label="due cariche A e B con linee di campo da A a B">`;
+  const arcs = [0, -45, 45, -90, 90];
+  arcs.forEach(h => { s += `<path d="M90 110 Q200 ${110 + h * 2} 310 110" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`; s += arrow(200 + 4, 110 + h, 0); });
+  s += `<circle cx="90" cy="110" r="20" fill="var(--g2)" stroke="var(--ink)" stroke-width="3"/><circle cx="310" cy="110" r="20" fill="var(--g2)" stroke="var(--ink)" stroke-width="3"/>`;
+  s += `<text x="82" y="118" font-size="22" font-weight="800" fill="var(--ink)">A</text><text x="302" y="118" font-size="22" font-weight="800" fill="var(--ink)">B</text></svg>`;
+  return s;
+}
+function figRadiale() {
+  let s = `<svg viewBox="0 0 400 260" aria-label="carica positiva con linee radiali, punto P vicino e punto Q lontano">`;
+  const cx = 160, cy = 130;
+  for (let i = 0; i < 12; i++) { const a = i * 30 + 15, r = a * Math.PI / 180; const x2 = cx + 240 * Math.cos(r), y2 = cy + 240 * Math.sin(r); s += `<line x1="${cx + 22 * Math.cos(r)}" y1="${cy + 22 * Math.sin(r)}" x2="${x2}" y2="${y2}" stroke="var(--ink)" stroke-width="2.2"/>`; s += arrow(cx + 95 * Math.cos(r), cy + 95 * Math.sin(r), a); }
+  s += `<circle cx="${cx}" cy="${cy}" r="20" fill="var(--g2)" stroke="var(--ink)" stroke-width="3"/><text x="${cx - 8}" y="${cy + 9}" font-size="26" font-weight="800" fill="var(--ink)">+</text>`;
+  s += `<circle cx="${cx + 48}" cy="${cy}" r="6" fill="var(--p)"/><text x="${cx + 44}" y="${cy - 12}" font-size="22" font-weight="800" fill="var(--p)">P</text>`;
+  s += `<circle cx="${cx + 175}" cy="${cy + 2}" r="6" fill="var(--p)"/><text x="${cx + 171}" y="${cy - 10}" font-size="22" font-weight="800" fill="var(--p)">Q</text></svg>`;
+  return s;
+}
+
+/* ---------- contenuti ---------- */
+const P_Q = `Un corpo inizialmente neutro <b>perde</b> 5,0 × 10<sup>12</sup> elettroni. Quanto vale la sua carica?`;
+const P_C = `Due cariche puntiformi (<i>point charges</i>) q<sub>1</sub> = +2,0 μC e q<sub>2</sub> = −3,0 μC si trovano a <b>30 cm</b> l'una dall'altra. Calcola l'intensità della forza elettrica fra le due cariche.`;
+const P_E1 = `Una carica di prova q = 2,0 × 10<sup>−6</sup> C, posta in un punto P, subisce una forza di intensità 0,010 N. Quanto vale il campo elettrico in P?`;
+const P_E2 = `Una carica puntiforme Q = 4,0 nC è ferma. Calcola l'intensità del campo elettrico in un punto che si trova a 20 cm dalla carica.`;
+
+const M = [
+ { id: 'carica', t: 'Carica', en: 'electric charge', intro: 'La carica elettrica (<i>electric charge</i>) si misura in coulomb (C). Esiste di due segni; la carica più piccola libera in natura è quella dell\'elettrone, e = 1,6 × 10<sup>−19</sup> C. Ogni carica è un multiplo intero di e: Q = n·e.', items: [
+  { id: 'c1', t: 'mc', q: 'In che unità si misura la carica elettrica nel Sistema Internazionale?', o: ['newton (N)', 'coulomb (C)', 'volt (V)', 'ampere (A)'], c: 1, fb: { 0: 'Il newton misura le forze.', 2: 'Il volt misura un\'altra grandezza: non c\'entra con la carica.', 3: 'L\'ampere misura la corrente, cioè carica che scorre.' }, ex: 'La carica si misura in coulomb, simbolo C.' },
+  { id: 'c2', t: 'mc', q: 'Una bacchetta di vetro, strofinata con un panno di seta, si carica positivamente. Che cosa è successo?', o: ['ha acquistato protoni', 'ha perso elettroni', 'ha acquistato elettroni', 'ha creato carica positiva'], c: 1, fb: { 0: 'I protoni stanno nel nucleo: nello strofinio non si spostano.', 2: 'Acquistando elettroni (negativi) diventerebbe negativa.', 3: 'La carica non si crea: si sposta da un corpo all\'altro.' }, ex: 'Si spostano solo gli elettroni: il vetro li cede alla seta e resta con più protoni che elettroni.' },
+  { id: 'c3', t: 'mc', ctx: P_Q, q: 'Leggi bene il testo. Il corpo ha <b>perso</b> elettroni: la sua carica finale è…', o: ['positiva', 'negativa', 'zero'], c: 0, fb: { 1: 'Ha perso elettroni, non li ha presi: le cariche negative sono diminuite.', 2: 'Prima era neutro; togliendo cariche negative non resta più neutro.' }, ex: 'Meno elettroni che protoni: la carica è positiva.' },
+  { id: 'c4', t: 'sci', ctx: P_Q, q: 'Ora calcola il valore della carica con Q = n·e.', unit: 'C', ans: 8.0e-7, tol: .02, hint: 'Q = n · e = (5,0 × 10<sup>12</sup>) · (1,6 × 10<sup>−19</sup> C). Moltiplica 5,0 · 1,6 e somma gli esponenti: 12 + (−19).', ex: 'Q = 5,0 × 10<sup>12</sup> · 1,6 × 10<sup>−19</sup> C = 8,0 × 10<sup>−7</sup> C, positiva.' },
+  { id: 'c5', t: 'mc', q: 'Due corpi neutri vengono strofinati l\'uno contro l\'altro. Alla fine il primo ha carica +3 nC. Quanto vale la carica del secondo?', o: ['+3 nC', '0 nC', '−3 nC', '−6 nC'], c: 2, fb: { 0: 'Se fossero entrambi positivi, da dove sarebbe arrivata la carica?', 1: 'Gli elettroni persi dal primo sono finiti sul secondo.', 3: 'La carica totale prima era 0: deve restare 0.' }, ex: 'Conservazione della carica (<i>conservation of charge</i>): la somma resta zero, quindi +3 nC + (−3 nC) = 0.' },
+  { id: 'c6', t: 'mc', q: 'Può esistere un corpo con carica 2,4 × 10<sup>−19</sup> C?', o: ['Sì, è una carica piccolissima ma possibile', 'No: 2,4 × 10<sup>−19</sup> C non è un multiplo intero di e', 'Sì, ma solo se è negativa', 'No: le cariche sono sempre più grandi di 1 C'], c: 1, fb: { 0: 'Prova a dividere per e = 1,6 × 10<sup>−19</sup> C: viene un numero intero?', 2: 'Il segno non c\'entra: conta se è un multiplo di e.', 3: '1 C è una carica enorme: le cariche di tutti i giorni sono milionesimi di coulomb.' }, ex: '2,4 / 1,6 = 1,5: servirebbe un elettrone e mezzo. La carica è quantizzata (<i>quantised</i>): Q = n·e con n intero.' }
+ ]},
+ { id: 'elettr', t: 'Elettrizzazione', en: 'charging', intro: 'Un corpo si elettrizza per strofinio (<i>friction</i>), per contatto (<i>contact</i>) o per induzione (<i>induction</i>). In tutti e tre i casi si spostano solo gli elettroni. Nei conduttori (<i>conductors</i>, i metalli) gli elettroni si muovono liberamente; negli isolanti (<i>insulators</i>) no.', items: [
+  { id: 'e1', t: 'mc', q: 'In un metallo, quali cariche sono libere di muoversi?', o: ['i protoni', 'gli elettroni', 'i nuclei interi', 'nessuna'], c: 1, fb: { 0: 'I protoni sono legati nei nuclei.', 2: 'I nuclei restano fermi nel reticolo del metallo.', 3: 'Se nessuna carica si muovesse, il metallo sarebbe un isolante.' }, ex: 'Nei conduttori una parte degli elettroni è libera: per questo i metalli conducono.' },
+  { id: 'e2', t: 'mc', q: 'Una bacchetta carica negativamente <b>tocca</b> una sfera metallica neutra e isolata, poi viene allontanata. La sfera resta…', o: ['positiva', 'negativa', 'neutra', 'positiva da un lato e negativa dall\'altro'], c: 1, fb: { 0: 'Questo succede per induzione con messa a terra, non per contatto.', 2: 'Durante il contatto sono passati elettroni sulla sfera.', 3: 'Questa è la polarizzazione, che c\'è solo mentre la bacchetta è vicina.' }, ex: 'Contatto: gli elettroni passano dalla bacchetta alla sfera e ci restano. La sfera ha lo stesso segno della bacchetta.' },
+  { id: 'e3', t: 'mc', q: 'Una bacchetta negativa viene avvicinata, <b>senza toccare</b>, a una sfera metallica neutra e isolata. La sfera…', o: ['si carica negativamente', 'si carica positivamente', 'resta neutra e non risente di forze', 'resta neutra ma viene attratta'], c: 3, fb: { 0: 'Senza contatto, nessun elettrone passa sulla sfera.', 1: 'La sfera non ha perso elettroni: li ha solo spostati dall\'altra parte.', 2: 'Le cariche dentro la sfera si separano: c\'è una forza.' }, ex: 'Le cariche nella sfera si separano (polarizzazione). Il lato positivo è più vicino alla bacchetta e conta di più: la sfera è attratta, ma in totale resta neutra.' },
+  { id: 'e4', t: 'mc', q: 'Induzione con messa a terra (<i>earthing</i>): bacchetta negativa vicina alla sfera, tocco la sfera con un dito, tolgo il dito, <b>poi</b> allontano la bacchetta. Che segno ha la sfera alla fine?', o: ['negativo', 'positivo', 'neutro', 'dipende da quanto tengo il dito'], c: 1, fb: { 0: 'La bacchetta non ha mai toccato la sfera: nessun elettrone è arrivato da lei.', 2: 'Attraverso il dito qualcosa è uscito dalla sfera.', 3: 'Conta l\'ordine delle azioni, non il tempo.' }, ex: 'La bacchetta respinge gli elettroni della sfera, che scappano a terra attraverso il dito. Tolto il dito non possono tornare: la sfera resta positiva, di segno opposto alla bacchetta.' },
+  { id: 'e5', t: 'mc', q: 'Un pettine strofinato attira pezzetti di carta neutri. Perché?', o: ['la carta è carica dello stesso segno del pettine', 'il pettine polarizza la carta: il lato di segno opposto è più vicino e viene attratto di più', 'il pettine è magnetico', 'la carta perde elettroni appena il pettine si avvicina'], c: 1, fb: { 0: 'Cariche dello stesso segno si respingono.', 2: 'Qui c\'è solo elettricità: il pettine non è una calamita.', 3: 'La carta è un isolante: le sue cariche si spostano di pochissimo, non scappano.' }, ex: 'Polarizzazione: le cariche nelle molecole della carta si orientano. Il lato di segno opposto è più vicino al pettine e la forza attrattiva vince.' },
+  { id: 'e6', t: 'mc', q: 'La macchina di Wimshurst arriva a decine di migliaia di volt, eppure la scossa che dà non è pericolosa. Perché?', o: ['la carica accumulata è poca, quindi l\'energia è poca, e nessun generatore la rifornisce', 'i volt non c\'entrano niente con l\'elettricità', 'il corpo umano è un isolante perfetto', 'la carica statica non può mai muoversi'], c: 0, fb: { 1: 'C\'entrano, ma da soli non bastano a dire se una scossa è pericolosa.', 2: 'Il corpo umano conduce: per questo la scossa si sente.', 3: 'Si muove eccome: la scintilla è carica che si sposta.' }, ex: 'Elettricità statica (<i>static electricity</i>): la carica è ferma e poca. Quando si scarica passa tutta in un attimo e finisce; non c\'è una sorgente che la mantenga.' }
+ ]},
+ { id: 'coulomb', t: 'Coulomb', en: "Coulomb's law", intro: 'Legge di Coulomb (<i>Coulomb\'s law</i>): F = k · q<sub>1</sub> · q<sub>2</sub> / r<sup>2</sup>, con k = 8,99 × 10<sup>9</sup> N·m²/C² (puoi usare 9,0 × 10<sup>9</sup>). Cariche di segno uguale si respingono, di segno opposto si attraggono. Ricorda: 1 μC = 10<sup>−6</sup> C, 1 nC = 10<sup>−9</sup> C, 1 cm = 0,01 m.', items: [
+  { id: 'k1', t: 'mc', ctx: P_C, q: 'Leggi il testo. Che cosa ti chiede il problema?', o: ['la distanza fra le cariche', 'l\'intensità della forza fra le cariche', 'il campo elettrico', 'il valore delle cariche'], c: 1, fb: { 0: 'La distanza è un dato: la trovi già scritta (30 cm).', 2: 'Il testo non parla di campo: cerca il verbo «calcola» e guarda cosa viene dopo.', 3: 'Le cariche sono dati: sono già scritte.' }, ex: 'Dopo «calcola» c\'è la richiesta: l\'intensità della forza F. Tutto il resto sono dati.' },
+  { id: 'k2', t: 'plain', ctx: P_C, q: 'Scrivi la distanza in metri.', pre: 'r =', unit: 'm', ans: 0.30, tol: .01, hint: '1 cm = 0,01 m. Quindi 30 cm = 30 · 0,01 m.', ex: 'r = 30 cm = 0,30 m.' },
+  { id: 'k3', t: 'mc', ctx: P_C, q: 'La forza fra le due cariche è…', o: ['attrattiva', 'repulsiva', 'nulla'], c: 0, fb: { 1: 'Guarda i segni: + e −.', 2: 'Le cariche sono entrambe diverse da zero.' }, ex: 'Segni opposti: le cariche si attraggono.' },
+  { id: 'k4', t: 'plain', ctx: P_C, q: 'Calcola l\'intensità della forza (usa solo i valori, senza segno).', pre: 'F =', unit: 'N', ans: 0.5993, tol: .03, hint: 'F = 8,99 × 10<sup>9</sup> · (2,0 × 10<sup>−6</sup>) · (3,0 × 10<sup>−6</sup>) / (0,30)<sup>2</sup>. Attenzione: la distanza va al quadrato, 0,30² = 0,09.', ex: 'F = 8,99 × 10<sup>9</sup> · 2,0 × 10<sup>−6</sup> · 3,0 × 10<sup>−6</sup> / 0,090 ≈ 0,60 N.' },
+  { id: 'k5', t: 'mc', q: 'Due cariche si attraggono con una forza F. Se la distanza fra loro <b>raddoppia</b>, la forza diventa…', o: ['2F', 'F/2', 'F/4', '4F'], c: 2, fb: { 0: 'Più lontane, meno forza: deve diminuire.', 1: 'La distanza nella formula è al quadrato.', 3: 'Allontanandole la forza diminuisce, non aumenta.' }, ex: 'F dipende da 1/r²: con 2r si divide per 2² = 4.' },
+  { id: 'k6', t: 'mc', q: 'Se <b>una sola</b> delle due cariche raddoppia (la distanza resta uguale), la forza diventa…', o: ['2F', '4F', 'F/2', 'F'], c: 0, fb: { 1: 'Al quadrato c\'è solo la distanza, non le cariche.', 2: 'Più carica, più forza.', 3: 'La carica compare nella formula: qualcosa cambia.' }, ex: 'F è direttamente proporzionale a ciascuna carica: raddoppia.' }
+ ]},
+ { id: 'campo', t: 'Campo elettrico', en: 'electric field', intro: 'Un campo vettoriale (<i>vector field</i>) associa a ogni punto dello spazio un vettore. Il campo elettrico (<i>electric field</i>) si misura con una carica di prova (<i>test charge</i>) q, piccola e positiva: E = F/q, in N/C. Il campo di una carica puntiforme Q è E = k·Q/r<sup>2</sup>. Al contrario, una carica q in un campo E sente la forza F = q·E.', items: [
+  { id: 'f1', t: 'mc', q: 'Che cosa fa un campo vettoriale?', o: ['associa a ogni punto dello spazio un vettore', 'associa a ogni punto un numero senza direzione', 'è una linea che collega due cariche', 'è la carica che produce la forza'], c: 0, fb: { 1: 'Questo è un campo scalare, come la temperatura in una stanza.', 2: 'Le linee servono a disegnare il campo, ma il campo non è una linea.', 3: 'La carica è la sorgente del campo, non il campo.' }, ex: 'In ogni punto c\'è un vettore, con intensità, direzione e verso.' },
+  { id: 'f2', t: 'mc', q: 'In che unità si misura il campo elettrico?', o: ['N', 'C', 'N/C', 'N·C'], c: 2, fb: { 0: 'N è la forza.', 1: 'C è la carica.', 3: 'E = F/q: è una divisione, non un prodotto.' }, ex: 'E = F/q: newton diviso coulomb, N/C.' },
+  { id: 'f3', t: 'mc', ctx: P_E1, q: 'Leggi il testo. Che cosa ti chiede?', o: ['la forza', 'la carica di prova', 'il campo elettrico in P', 'la distanza'], c: 2, fb: { 0: 'La forza è data: 0,010 N.', 1: 'La carica di prova è data.', 3: 'Il testo non dà né chiede distanze.' }, ex: 'Si chiede E in P. Dati: q e F. La formula che li collega è E = F/q.' },
+  { id: 'f4', t: 'sci', ctx: P_E1, q: 'Calcola il campo in P.', unit: 'N/C', ans: 5000, tol: .02, hint: 'E = F/q = 0,010 N / (2,0 × 10<sup>−6</sup> C). Puoi scrivere 0,010 = 1,0 × 10<sup>−2</sup>.', ex: 'E = 1,0 × 10<sup>−2</sup> / 2,0 × 10<sup>−6</sup> = 0,5 × 10<sup>4</sup> = 5,0 × 10<sup>3</sup> N/C.' },
+  { id: 'f5', t: 'mc', q: 'Nello stesso punto P sostituisco la carica di prova con una carica tre volte più grande. Che cosa succede?', o: ['E triplica, F resta uguale', 'E resta uguale, F triplica', 'E e F triplicano', 'E e F restano uguali'], c: 1, fb: { 0: 'E non dipende dalla carica di prova: dipende da chi crea il campo.', 2: 'Il campo in P è lo stesso, chiunque ci metta.', 3: 'La forza F = qE cambia se cambia q.' }, ex: 'Il campo dipende dalle sorgenti e dal punto, non dalla sonda. La forza invece è F = qE: triplica.' },
+  { id: 'f6', t: 'plain', ctx: P_E2, q: 'Primo passo: scrivi la distanza in metri.', pre: 'r =', unit: 'm', ans: 0.20, tol: .01, hint: '20 cm = 20 · 0,01 m.', ex: 'r = 0,20 m.' },
+  { id: 'f7', t: 'sci', ctx: P_E2, q: 'Calcola il campo con E = k·Q/r².', unit: 'N/C', ans: 899, tol: .03, hint: 'Q = 4,0 nC = 4,0 × 10<sup>−9</sup> C; r² = 0,20² = 0,040 m². E = 8,99 × 10<sup>9</sup> · 4,0 × 10<sup>−9</sup> / 0,040.', ex: 'E = 8,99 × 10<sup>9</sup> · 4,0 × 10<sup>−9</sup> / 0,040 ≈ 9,0 × 10<sup>2</sup> N/C.' },
+  { id: 'f8', t: 'sci', q: 'Una carica q = 5,0 × 10<sup>−9</sup> C si trova in un campo elettrico E = 2,0 × 10<sup>3</sup> N/C. Quanto vale la forza su di lei?', unit: 'N', ans: 1.0e-5, tol: .02, hint: 'Qui il campo è dato: F = q · E.', ex: 'F = 5,0 × 10<sup>−9</sup> · 2,0 × 10<sup>3</sup> = 1,0 × 10<sup>−5</sup> N.' }
+ ]},
+ { id: 'linee', t: 'Linee di campo', en: 'field lines', intro: 'Le linee di campo (<i>field lines</i>) disegnano il campo. Regole: sono tangenti a E in ogni punto; escono dalle cariche positive ed entrano in quelle negative; non si incrociano mai; dove sono più fitte il campo è più intenso.', items: [
+  { id: 'l1', t: 'mc', q: 'Le linee di campo elettrico…', o: ['partono dalle cariche negative e arrivano a quelle positive', 'partono dalle cariche positive e arrivano a quelle negative', 'sono sempre linee chiuse', 'partono da tutte le cariche, qualunque segno abbiano'], c: 1, fb: { 0: 'Il verso è quello della forza su una carica di prova positiva: si allontana dal +.', 2: 'Le linee chiuse sono del campo magnetico, non di quello elettrico.', 3: 'Il segno decide se le linee escono o entrano.' }, ex: 'Escono dal + ed entrano nel −: è il verso in cui verrebbe spinta una carica di prova positiva.' },
+  { id: 'l2', t: 'mc', fig: figDipolo, q: 'Guarda la figura: le linee vanno da A verso B. Che segno hanno A e B?', o: ['A positiva, B negativa', 'A negativa, B positiva', 'entrambe positive', 'entrambe negative'], c: 0, fb: { 1: 'Le linee escono dalla carica positiva: da quale escono qui?', 2: 'Se fossero entrambe positive, le linee uscirebbero da tutte e due senza collegarle.', 3: 'Con due negative le linee entrerebbero in entrambe.' }, ex: 'Escono da A (positiva) ed entrano in B (negativa). Una linea che collega due cariche le collega sempre di segno opposto.' },
+  { id: 'l3', t: 'mc', fig: figRadiale, q: 'In quale punto il campo è più intenso?', o: ['in P', 'in Q', 'è uguale in P e in Q', 'non si può dire dalla figura'], c: 0, fb: { 1: 'Guarda come sono distanziate le linee vicino a Q.', 2: 'Le linee non sono ugualmente fitte nei due punti.', 3: 'La figura lo dice: guarda dove le linee sono più fitte.' }, ex: 'Vicino alla carica le linee sono più fitte: il campo è più intenso. Coerente con E = kQ/r².' },
+  { id: 'l4', t: 'mc', q: 'Perché due linee di campo non si incrociano mai?', o: ['perché si respingono', 'perché in ogni punto il campo ha una sola direzione', 'perché sono disegnate in colori diversi', 'si incrociano, ma solo vicino alle cariche'], c: 1, fb: { 0: 'Le linee sono un disegno, non oggetti che si spingono.', 2: 'Il colore non c\'entra con la fisica.', 3: 'Mai: nemmeno vicino alle cariche.' }, ex: 'Nel punto d\'incrocio E avrebbe due direzioni diverse: impossibile, il vettore in un punto è uno solo.' },
+  { id: 'l5', t: 'mc', q: 'Fra due lastre piane parallele, una positiva e una negativa, come sono le linee di campo (lontano dai bordi)?', o: ['parallele, equidistanti, dalla lastra + alla lastra −', 'radiali, come per una carica puntiforme', 'curve che si chiudono su se stesse', 'parallele, dalla lastra − alla lastra +'], c: 0, fb: { 1: 'Le linee radiali sono quelle di una carica isolata.', 2: 'Le linee elettriche non si chiudono.', 3: 'Il verso è dal + al −.' }, ex: 'Campo uniforme (<i>uniform field</i>): stessa intensità, direzione e verso in ogni punto, quindi linee parallele ed equidistanti.' },
+  { id: 'l6', t: 'mc', q: 'A che cosa servono le linee di campo?', o: ['a vedere direzione e verso del campo e dove è più intenso', 'a mostrare la traiettoria delle cariche', 'a calcolare il valore esatto della carica', 'a indicare dove si trovano gli elettroni'], c: 0, fb: { 1: 'Una carica segue la linea solo in casi particolari (linee dritte, partenza da ferma).', 2: 'Dal disegno si capisce il segno, non il valore esatto.', 3: 'Le linee descrivono il campo, non la posizione degli elettroni.' }, ex: 'Leggono il campo a colpo d\'occhio: la tangente dà la direzione, la freccia il verso, la densità l\'intensità.' }
+ ]}
+];
+const ALL = M.flatMap(m => m.items.map(it => Object.assign(it, { m: m.id })));
+
+/* ---------- stato ---------- */
+const blank = () => ({ name: '', tab: -1, it: {}, unlocked: {}, streak: 0, bonus: 0, badges: {} });
+let S; try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch { S = blank(); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+const st = id => S.it[id] || (S.it[id] = { tries: 0, done: false, coins: 0, first: null, wrong: [] });
+const mDone = i => M[i].items.every(it => st(it.id).done) || S.unlocked[i];
+const mCoins = i => M[i].items.reduce((a, it) => a + st(it.id).coins, 0) + (S.badges[M[i].id] ? 5 : 0);
+const total = () => M.reduce((a, _, i) => a + mCoins(i), 0) + S.bonus;
+const maxCoins = () => ALL.length * 3 + M.length * 5;
+
+function coinBump() { const c = $('coins'); c.textContent = '🪙 ' + total(); c.classList.add('bump'); setTimeout(() => c.classList.remove('bump'), 250); }
+function toast(t) { const n = document.querySelectorAll('.toast').length; const d = document.createElement('div'); d.className = 'toast'; d.style.bottom = (24 + n * 70) + 'px'; d.innerHTML = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2400); }
+
+/* ---------- navigazione ---------- */
+function nav() {
+  const n = $('nav'); n.innerHTML = '';
+  const mk = (label, tab, dis) => { const b = document.createElement('button'); b.textContent = label; b.disabled = dis; b.setAttribute('aria-current', S.tab === tab); b.onclick = () => go(tab); n.appendChild(b); };
+  mk('Inizio', -1, false);
+  M.forEach((m, i) => mk((mDone(i) ? '🧱 ' : (i === 0 || mDone(i - 1) ? '' : '🔒 ')) + m.t, i, !(S.name.trim() && (i === 0 || mDone(i - 1)))));
+  mk('Pagella', M.length, !mDone(M.length - 1));
+}
+function go(t) { S.tab = t; save(); render(); scrollTo(0, 0); }
+function render() { nav(); $('coins').textContent = '🪙 ' + total(); if (S.tab === -1) home(); else if (S.tab === M.length) pagella(); else brick(S.tab); }
+
+function home() {
+  $('main').innerHTML = `<h2>Benvenuto in palestra</h2>
+  <p>Qui si lavora <b>un mattoncino alla volta</b>. Ogni mattoncino è un pezzo di fisica che, una volta conquistato, resta tuo.</p>
+  <div class="card"><h3 style="margin-top:0">Le regole del gioco</h3>
+  <p>🪙 Risposta giusta al primo tentativo: <b>3 monete</b>. Al secondo: <b>1 moneta</b>.</p>
+  <p>🔥 Tre risposte giuste di fila al primo colpo: <b>+2 monete</b> di bonus.</p>
+  <p>🧱 Mattoncino completo: <b>+5 monete</b> e si apre il mattoncino successivo.</p>
+  <p>📖 Quando c'è un testo verde, <b>leggilo tutto</b> prima di rispondere: le prime domande servono a capire che cosa chiede il problema.</p>
+  <p class="mut">Se sbagli, leggi il suggerimento: è lì per aiutarti, non per punirti. Le monete servono al gioco, non al voto.</p></div>
+  <label>Nome e cognome <input id="nm" class="w" autocomplete="off" value="${esc(S.name)}"></label>
+  <div class="row" style="margin-top:18px"><button id="start">Comincia</button></div>
+  <p id="nmMsg" class="ko"></p>`;
+  $('start').onclick = () => { const v = $('nm').value.trim(); if (v.split(/\s+/).length < 2) { $('nmMsg').textContent = 'Scrivi nome e cognome.'; return; } S.name = v; save(); go(firstOpen()); };
+}
+const firstOpen = () => { for (let i = 0; i < M.length; i++) if (!mDone(i)) return i; return M.length; };
+
+function brick(i) {
+  const m = M[i];
+  const done = m.items.filter(it => st(it.id).done).length;
+  let h = `<div class="badge">Mattoncino ${i + 1} di ${M.length}</div><h2>${m.t} <span class="mut" style="font-size:22px;font-weight:600">· <i>${m.en}</i></span></h2>
+  <div class="bar"><span style="width:${100 * done / m.items.length}%"></span></div><div class="mut">${done} / ${m.items.length} esercizi · 🪙 ${mCoins(i)} in questo mattoncino</div>
+  <div class="card">${m.intro}</div>`;
+  let open = true, lastCtx = null;
+  m.items.forEach((it, j) => {
+    const s = st(it.id), locked = !open && !S.unlocked[i];
+    h += `<div class="item ${s.done ? 'done' : ''} ${locked ? 'locked' : ''}" id="it-${it.id}">`;
+    if (it.ctx && it.ctx !== lastCtx) h += `<div class="ctx"><div class="lab">📖 Testo del problema</div>${it.ctx}</div>`;
+    else if (it.ctx) h += `<div class="mut" style="margin-bottom:6px">📖 Stesso testo del problema qui sopra.</div>`;
+    lastCtx = it.ctx || null;
+    if (it.fig) h += `<div class="fig">${it.fig()}</div>`;
+    h += `<div class="q">${j + 1}. ${it.q}</div><div class="body"></div><div class="fbx"></div></div>`;
+    if (!s.done) open = false;
+  });
+  if (mDone(i)) h += doneBox(i);
+  h += `<div class="teacher noprint">Docente: <input id="tc" type="password" class="n" autocomplete="off"> <button class="sec" id="tgo">Sblocca questo mattoncino</button> <span id="tmsg" class="mut"></span></div>`;
+  $('main').innerHTML = h;
+  m.items.forEach(it => drawItem(it));
+  $('tgo').onclick = () => { if ($('tc').value.trim().toLowerCase() === TEACHER) { S.unlocked[i] = true; save(); render(); } else $('tmsg').textContent = 'codice errato'; };
+}
+function doneBox(i) {
+  const nxt = i + 1 < M.length ? `<button onclick="go(${i + 1})">Prossimo mattoncino: ${M[i + 1].t} →</button>` : `<button onclick="go(${M.length})">Vedi la tua pagella →</button>`;
+  return `<div class="done-box"><h3 style="margin-top:0">🧱 Mattoncino conquistato!</h3><p>Hai messo da parte <b>${M[i].t}</b>: questo ormai lo sai fare.</p>${nxt}</div>`;
+}
+
+/* ---------- esercizi ---------- */
+function drawItem(it) {
+  const box = $('it-' + it.id), s = st(it.id), body = box.querySelector('.body'), fbx = box.querySelector('.fbx');
+  if (it.t === 'mc') {
+    body.innerHTML = `<div class="opts">${it.o.map((o, k) => `<button class="opt ${s.done && k === it.c ? 'right' : ''} ${s.wrong.includes(k) ? 'wrong' : ''}" data-k="${k}" ${s.done ? 'disabled' : ''}>${String.fromCharCode(65 + k)} · ${o}</button>`).join('')}</div>`;
+    body.querySelectorAll('.opt').forEach(b => b.onclick = () => answer(it, +b.dataset.k));
+  } else {
+    const inp = it.t === 'sci'
+      ? `<input class="n" inputmode="decimal" id="a-${it.id}" placeholder="es. 3,5"> × 10 <sup><input class="e" inputmode="numeric" id="x-${it.id}" placeholder="exp"></sup> ${it.unit}`
+      : `${it.pre || ''} <input class="n" inputmode="decimal" id="a-${it.id}"> ${it.unit}`;
+    body.innerHTML = `<div class="row">${inp} <button id="b-${it.id}" ${s.done ? 'disabled' : ''}>Controlla</button></div>` + (it.t === 'sci' ? `<div class="mut" style="margin-top:6px">Scrivi il risultato in notazione scientifica: un numero e l'esponente di 10 (anche negativo, es. −6).</div>` : '');
+    if (s.val) { $('a-' + it.id).value = s.val[0]; if (it.t === 'sci') $('x-' + it.id).value = s.val[1]; }
+    $('b-' + it.id).onclick = () => answer(it);
+    body.querySelectorAll('input').forEach(x => x.onkeydown = e => { if (e.key === 'Enter') answer(it); });
+  }
+  if (s.done) fbx.innerHTML = `<div class="fb"><span class="ok">✓ ${s.coins ? 'Giusto!' : 'Ecco la risposta.'}</span>${s.coins ? ` <span class="pop">+${s.coins} 🪙</span>` : ''}<br>${it.ex}</div>`;
+  else if (s.lastFb) fbx.innerHTML = s.lastFb;
+}
+function answer(it, k) {
+  const s = st(it.id); if (s.done) return;
+  let right, fb = '';
+  if (it.t === 'mc') { right = k === it.c; if (!right) { if (!s.wrong.includes(k)) s.wrong.push(k); fb = it.fb[k] || ''; } }
+  else {
+    const a = num($('a-' + it.id).value), x = it.t === 'sci' ? num($('x-' + it.id).value) : 0;
+    if (!isFinite(a) || !isFinite(x)) { $('it-' + it.id).querySelector('.fbx').innerHTML = `<div class="fb ko">Scrivi un numero${it.t === 'sci' ? ' e un esponente' : ''}.</div>`; return; }
+    const v = a * Math.pow(10, x); right = Math.abs(v - it.ans) <= it.tol * Math.abs(it.ans);
+    s.val = [$('a-' + it.id).value, it.t === 'sci' ? $('x-' + it.id).value : ''];
+    if (!right) { const r = v / it.ans; fb = (r > 0 && Math.abs(Math.log10(r) - Math.round(Math.log10(r))) < .02 && Math.round(Math.log10(r)) !== 0) ? 'Le cifre sono giuste ma l\'esponente no: controlla le potenze di 10 (e le unità: cm → m, μC → C, nC → C).' : 'Non ancora.'; }
+  }
+  s.tries++;
+  if (right) {
+    s.done = true; s.coins = s.tries === 1 ? 3 : s.tries === 2 ? 1 : 0; s.first = s.tries === 1; s.lastFb = '';
+    if (s.first) { S.streak++; if (S.streak % 3 === 0) { S.bonus += 2; toast('🔥 Tre di fila! +2 🪙'); } } else S.streak = 0;
+  } else {
+    S.streak = 0;
+    const help = s.tries >= 1 && it.hint ? `<br><b>Suggerimento:</b> ${it.hint}` : '';
+    if (s.tries >= 3 || (it.t === 'mc' && s.tries >= 2 && it.o.length <= 3)) { s.done = true; s.coins = 0; s.first = false; s.lastFb = ''; }
+    else s.lastFb = `<div class="fb"><span class="ko">✗ ${fb}</span>${help}<br><span class="mut">Riprova: al prossimo tentativo vale ancora ${s.tries === 1 ? '1 moneta' : 'la soluzione'}.</span></div>`;
+  }
+  const i = M.findIndex(m => m.id === it.m), wasDone = !!S.badges[M[i].id];
+  if (M[i].items.every(x => st(x.id).done) && !wasDone) { S.badges[M[i].id] = true; save(); toast('🧱 Mattoncino conquistato! +5 🪙'); }
+  save(); coinBump(); brick(i); nav();
+  const nxt = document.querySelector('.item:not(.done):not(.locked)'); if (right && nxt) nxt.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+/* ---------- pagella ---------- */
+function pagella() {
+  let rows = '', review = [];
+  M.forEach((m, i) => {
+    const f = m.items.filter(it => st(it.id).first).length;
+    rows += `<tr><td>🧱 ${m.t}</td><td>${f} / ${m.items.length}</td><td>🪙 ${mCoins(i)}</td></tr>`;
+    m.items.forEach((it, j) => { if (!st(it.id).first) review.push(`<li><b>${m.t} · ${j + 1}</b> — ${it.q.replace(/<[^>]+>/g, '').slice(0, 110)}</li>`); });
+  });
+  $('main').innerHTML = `<h2>La pagella di ${esc(S.name)}</h2>
+  <p>Monete totali: <b>🪙 ${total()}</b> (di cui bonus serie: ${S.bonus}).</p>
+  <div class="card"><table><tr><th>Mattoncino</th><th>Giusti al primo colpo</th><th>Monete</th></tr>${rows}</table></div>
+  ${review.length ? `<h3>Da ripassare</h3><p>Questi li hai sbagliati al primo tentativo: sono i primi da rifare a casa.</p><ul>${review.join('')}</ul>` : '<h3>Tutto giusto al primo colpo. Complimenti.</h3>'}
+  <p class="mut">Mostra questa pagina al docente prima di chiudere.</p>
+  <div class="row noprint"><button onclick="print()">Salva in PDF</button><button class="sec" id="reset">Ricomincia da capo</button></div>`;
+  $('reset').onclick = () => { if (confirm('Cancellare tutti i progressi e le monete?')) { S = blank(); save(); go(-1); } };
+}
+
+/* ---------- tema ---------- */
+function setTheme(t) { document.documentElement.dataset.theme = t; $('theme').textContent = t === 'dark' ? '☀' : '☾'; try { localStorage.setItem(TKEY, t); } catch {} if (S.tab >= 0 && S.tab < M.length) brick(S.tab); }
+let th0 = null; try { th0 = localStorage.getItem(TKEY); } catch {}
+$('theme').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+setTheme(th0 || 'light');
+render();
+</script>
+</body>
+</html>

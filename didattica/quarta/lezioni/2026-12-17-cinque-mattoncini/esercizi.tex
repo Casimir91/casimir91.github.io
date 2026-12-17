@@ -1,0 +1,246 @@
+\documentclass[11pt,a4paper]{scrartcl}
+
+\usepackage[a4paper,margin=2.6cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,decorations.markings}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\usepackage{enumitem}
+
+\newtcolorbox{esercizio}[1][]{%
+  enhanced, colback=white, colframe=black, boxrule=0.6pt, sharp corners,
+  left=2mm,right=2mm,top=1.5mm,bottom=1.5mm, before skip=6mm, after skip=4mm, #1}
+\newenvironment{soluzione}{\par\noindent\textbf{Soluzione ---} }{\par}
+
+% box della lettura del testo, da riempire prima di calcolare
+\newcommand{\lettura}{%
+  \par\smallskip\noindent
+  \begin{tabular}{|p{0.29\linewidth}|p{0.29\linewidth}|p{0.29\linewidth}|}
+  \hline
+  \footnotesize\textbf{Che cosa mi chiede?} & \footnotesize\textbf{Che cosa mi dà?} (in unità SI) & \footnotesize\textbf{Quale formula?}\\[14mm]
+  \hline
+  \end{tabular}\par}
+\newcommand{\ris}[1]{\par\smallskip\noindent\textit{Risultato per controllarti:} #1}
+
+\newcommand{\un}[1]{\,\mathrm{#1}}
+\newcommand{\sci}[2]{#1\times10^{#2}}
+
+\title{\bfseries Esercizi --- Carica e campo elettrico}
+\subtitle{Corso di recupero, incontro 1}
+\author{4A --- 17 dicembre 2026}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent\textbf{Come si usa questo foglio.} Prima di ogni calcolo riempi il riquadro delle tre mosse: \emph{che cosa mi chiede, che cosa mi dà, quale formula}. Poi calcola e confronta con il risultato sotto il testo. Le soluzioni complete sono in fondo: guardale solo dopo aver scritto la tua.
+
+\smallskip\noindent\textbf{Dati utili.} $e=\sci{1{,}6}{-19}\un{C}$ \quad $k=\sci{8{,}99}{9}\un{N\,m^2/C^2}$ \quad $1\un{\mu C}=10^{-6}\un{C}$ \quad $1\un{nC}=10^{-9}\un{C}$ \quad $1\un{cm}=0{,}01\un{m}$
+
+\subsection*{Esercizio 1 --- Elettroni acquistati}
+\vspace{2mm}
+\begin{esercizio}
+\emph{Un corpo inizialmente neutro acquista $\sci{1{,}5}{13}$ elettroni. Quanto vale la sua carica (\emph{electric charge})? È positiva o negativa?}
+\lettura
+\ris{$Q=-\sci{2{,}4}{-6}\un{C}$}
+\end{esercizio}
+
+\bigskip\hrule\bigskip
+
+\subsection*{Esercizio 2 --- Quanti elettroni?}
+\vspace{2mm}
+\begin{esercizio}
+\emph{Una sferetta ha carica $Q=+\sci{6{,}4}{-18}\un{C}$. Quanti elettroni ha perso? Il risultato deve essere un numero intero: perché?}
+\lettura
+\ris{$n=40$}
+\end{esercizio}
+
+\bigskip\hrule\bigskip
+
+\subsection*{Esercizio 3 --- Induzione, a parole}
+\vspace{2mm}
+\begin{esercizio}
+\emph{Una bacchetta carica \textbf{positivamente} viene avvicinata, senza toccarla, a una sfera metallica neutra e isolata. Si tocca la sfera con un dito, si toglie il dito e poi si allontana la bacchetta. Descrivi in tre frasi che cosa succede agli elettroni della sfera in ciascun passaggio. Che segno ha la sfera alla fine?}
+\ris{la sfera resta negativa}
+\end{esercizio}
+
+\bigskip\hrule\bigskip
+
+\subsection*{Esercizio 4 --- Coulomb}
+\vspace{2mm}
+\begin{esercizio}
+\emph{Due cariche puntiformi $q_1=+3{,}0\un{\mu C}$ e $q_2=-6{,}0\un{\mu C}$ si trovano a $30\un{cm}$ l'una dall'altra. Calcola l'intensità della forza fra le due cariche (\emph{Coulomb's law}). È attrattiva o repulsiva?}
+\lettura
+\ris{$F\approx1{,}8\un{N}$, attrattiva}
+\end{esercizio}
+
+\bigskip\hrule\bigskip
+
+\subsection*{Esercizio 5 --- Che cosa cambia se\dots}
+\vspace{2mm}
+\begin{esercizio}
+\emph{Due cariche si respingono con una forza di $12\un{N}$.}
+\begin{enumerate}[label=\alph*),nosep]
+\item \emph{Quanto vale la forza se la distanza diventa il triplo?}
+\item \emph{E se, alla distanza iniziale, entrambe le cariche raddoppiano?}
+\end{enumerate}
+\ris{a) $F\approx1{,}3\un{N}$ \quad b) $F=48\un{N}$}
+\end{esercizio}
+
+\bigskip\hrule\bigskip
+
+\subsection*{Esercizio 6 --- Il campo dalla forza}
+\vspace{2mm}
+\begin{esercizio}
+\emph{Una carica di prova (\emph{test charge}) $q=4{,}0\un{nC}$, posta in un punto P, subisce una forza di $\sci{2{,}0}{-5}\un{N}$. Quanto vale il campo elettrico (\emph{electric field}) in P?}
+\lettura
+\ris{$E=\sci{5{,}0}{3}\un{N/C}$}
+\end{esercizio}
+
+\bigskip\hrule\bigskip
+
+\subsection*{Esercizio 7 --- Il campo di una carica puntiforme}
+\vspace{2mm}
+\begin{esercizio}
+\emph{Una carica puntiforme $Q=5{,}0\un{\mu C}$ è ferma. Quanto vale il campo elettrico in un punto a $50\un{cm}$ dalla carica?}
+\lettura
+\ris{$E\approx\sci{1{,}8}{5}\un{N/C}$}
+\end{esercizio}
+
+\bigskip\hrule\bigskip
+
+\subsection*{Esercizio 8 --- La forza dal campo}
+\vspace{2mm}
+\begin{esercizio}
+\emph{Un elettrone si trova in un campo elettrico uniforme di intensità $\sci{1{,}0}{4}\un{N/C}$. Quanto vale la forza sull'elettrone? Ha lo stesso verso del campo o verso opposto?}
+\lettura
+\ris{$F=\sci{1{,}6}{-15}\un{N}$, verso opposto al campo}
+\end{esercizio}
+
+\bigskip\hrule\bigskip
+
+\subsection*{Esercizio 9 --- Disegna le linee di campo}
+\vspace{2mm}
+\begin{esercizio}
+\emph{Disegna le linee di campo (\emph{field lines}), con le frecce, per: a) una carica negativa isolata; b) due cariche positive uguali vicine; c) due lastre piane parallele, una positiva e una negativa. In ogni disegno indica con una X un punto dove il campo è più intenso.}
+\end{esercizio}
+
+\bigskip\hrule\bigskip
+
+\subsection*{Esercizio 10 --- Raccontalo}
+\vspace{2mm}
+\begin{esercizio}
+\emph{Scrivi quattro frasi sul campo elettrico, una per riga, che inizino così: «È\dots» \; «Si misura in\dots / si calcola con\dots» \; «Si disegna così\dots» \; «Un esempio è\dots». Poi ripetile ad alta voce senza leggere.}
+\end{esercizio}
+
+\newpage
+\section*{Soluzioni}
+
+\subsection*{Esercizio 1}
+\begin{soluzione}
+Chiede la carica $Q$; dà il numero di elettroni $n=\sci{1{,}5}{13}$ e la carica elementare $e$; formula $Q=n\,e$. Il corpo acquista elettroni, quindi è negativo.
+\begin{align*}
+  Q &= -\,n\,e = -\,\sci{1{,}5}{13}\cdot\sci{1{,}6}{-19}\un{C} = -\sci{2{,}4}{-6}\un{C}
+\end{align*}
+\end{soluzione}
+
+\subsection*{Esercizio 2}
+\begin{soluzione}
+Chiede il numero di elettroni $n$; dà $Q$ ed $e$; dalla formula $Q=n\,e$ si ricava $n=Q/e$.
+\begin{align*}
+  n &= \frac{\sci{6{,}4}{-18}\un{C}}{\sci{1{,}6}{-19}\un{C}} = 4{,}0\times10^{1} = 40
+\end{align*}
+È intero perché la carica è quantizzata: un corpo non può perdere un pezzo di elettrone.
+\end{soluzione}
+
+\subsection*{Esercizio 3}
+\begin{soluzione}
+La bacchetta positiva attira gli elettroni della sfera verso il lato vicino (la sfera si polarizza). Toccando la sfera con il dito, altri elettroni salgono da terra, attratti dalla bacchetta. Tolto il dito, quegli elettroni restano sulla sfera: allontanata la bacchetta, la sfera è \textbf{negativa}, di segno opposto alla bacchetta.
+\end{soluzione}
+
+\subsection*{Esercizio 4}
+\begin{soluzione}
+Chiede $F$; dà $q_1=\sci{3{,}0}{-6}\un{C}$, $q_2=\sci{6{,}0}{-6}\un{C}$ (in valore), $r=0{,}30\un{m}$; formula $F=k\,q_1q_2/r^2$.
+\begin{align*}
+  F &= \sci{8{,}99}{9}\cdot\frac{\sci{3{,}0}{-6}\cdot\sci{6{,}0}{-6}}{(0{,}30)^2}
+     = \sci{8{,}99}{9}\cdot\frac{\sci{1{,}8}{-11}}{0{,}090}\approx1{,}8\un{N}
+\end{align*}
+Segni opposti: la forza è attrattiva.
+\end{soluzione}
+
+\subsection*{Esercizio 5}
+\begin{soluzione}
+a) $F$ dipende da $1/r^2$: con $3r$ si divide per $3^2=9$, quindi $F=12/9\un{N}\approx1{,}3\un{N}$.\\
+b) $F$ è proporzionale a ciascuna carica: raddoppiandole entrambe si moltiplica per $2\cdot2=4$, quindi $F=48\un{N}$.
+\end{soluzione}
+
+\subsection*{Esercizio 6}
+\begin{soluzione}
+Chiede $E$; dà $F$ e $q=\sci{4{,}0}{-9}\un{C}$; formula $E=F/q$.
+\begin{align*}
+  E &= \frac{\sci{2{,}0}{-5}\un{N}}{\sci{4{,}0}{-9}\un{C}} = \sci{0{,}50}{4}\un{N/C} = \sci{5{,}0}{3}\un{N/C}
+\end{align*}
+\end{soluzione}
+
+\subsection*{Esercizio 7}
+\begin{soluzione}
+Chiede $E$; dà $Q=\sci{5{,}0}{-6}\un{C}$ e $r=0{,}50\un{m}$; formula $E=k\,Q/r^2$.
+\begin{align*}
+  E &= \sci{8{,}99}{9}\cdot\frac{\sci{5{,}0}{-6}}{(0{,}50)^2} = \sci{8{,}99}{9}\cdot\frac{\sci{5{,}0}{-6}}{0{,}25}\approx\sci{1{,}8}{5}\un{N/C}
+\end{align*}
+\end{soluzione}
+
+\subsection*{Esercizio 8}
+\begin{soluzione}
+Chiede $F$; dà $E$ e la carica dell'elettrone, $q=e=\sci{1{,}6}{-19}\un{C}$ in valore; formula $F=q\,E$.
+\begin{align*}
+  F &= \sci{1{,}6}{-19}\un{C}\cdot\sci{1{,}0}{4}\un{N/C} = \sci{1{,}6}{-15}\un{N}
+\end{align*}
+L'elettrone è negativo: la forza ha verso \textbf{opposto} al campo (il verso di $\vec E$ è quello della forza su una carica positiva).
+\end{soluzione}
+
+\subsection*{Esercizio 9}
+\begin{soluzione}
+a) Linee radiali che \emph{entrano} nella carica. b) Linee che escono da entrambe e si allontanano; fra le due cariche, al centro, il campo è nullo e nessuna linea lo attraversa. c) Linee parallele ed equidistanti, dalla lastra $+$ alla lastra $-$: lì il campo è uguale ovunque. Il campo è più intenso dove le linee sono più fitte: vicino alle cariche in a) e b).
+
+\begin{center}
+\begin{tikzpicture}[>=Latex,scale=0.85]
+  % a) carica negativa
+  \begin{scope}
+    \foreach \a in {0,45,...,315}{\draw[->] ($(\a:1.6)$) -- ($(\a:0.35)$);}
+    \draw[fill=white] (0,0) circle (0.3) node{$-$};
+    \node at (0,-2.1) {a)};
+  \end{scope}
+  % b) due positive
+  \begin{scope}[xshift=4.6cm]
+    \draw[fill=white] (-0.9,0) circle (0.25) node{$+$};
+    \draw[fill=white] (0.9,0) circle (0.25) node{$+$};
+    \foreach \a in {90,135,180,225,270}{\draw[->] ($(-0.9,0)+(\a:0.3)$) -- ($(-0.9,0)+(\a:1.4)$);}
+    \foreach \a in {90,45,0,-45,-90}{\draw[->] ($(0.9,0)+(\a:0.3)$) -- ($(0.9,0)+(\a:1.4)$);}
+    \draw[->] (-0.7,0.18) .. controls (-0.2,0.6) and (-0.1,1.2) .. (-0.25,1.7);
+    \draw[->] (0.7,0.18) .. controls (0.2,0.6) and (0.1,1.2) .. (0.25,1.7);
+    \draw[->] (-0.7,-0.18) .. controls (-0.2,-0.6) and (-0.1,-1.2) .. (-0.25,-1.7);
+    \draw[->] (0.7,-0.18) .. controls (0.2,-0.6) and (0.1,-1.2) .. (0.25,-1.7);
+    \node at (0,-2.1) {b)};
+  \end{scope}
+  % c) lastre
+  \begin{scope}[xshift=9.2cm]
+    \draw[line width=2pt] (-1,-1.5) -- (-1,1.5); \draw[line width=2pt] (1,-1.5) -- (1,1.5);
+    \node at (-1,1.8) {$+$}; \node at (1,1.8) {$-$};
+    \foreach \y in {-1.2,-0.6,0,0.6,1.2}{\draw[->] (-0.95,\y) -- (0.95,\y);}
+    \node at (0,-2.1) {c)};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+\end{soluzione}
+
+\subsection*{Esercizio 10}
+\begin{soluzione}
+Un esempio: «È un campo vettoriale: associa a ogni punto dello spazio un vettore, la forza per unità di carica che sentirebbe una carica di prova positiva. Si misura in newton su coulomb e si calcola con $E=F/q$; per una carica puntiforme $E=kQ/r^2$. Si disegna con le linee di campo, che escono dal $+$, entrano nel $-$ e sono più fitte dove il campo è più intenso. Un esempio è il campo fra due lastre cariche opposte, che è uniforme.»
+\end{soluzione}
+
+\end{document}

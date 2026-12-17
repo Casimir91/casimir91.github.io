@@ -1,0 +1,44 @@
+---
+title: "Cinque mattoncini: carica e campo elettrico"
+subtitle: "Tocchi la maniglia e zac! Da dove arriva la scossa? Cinque mattoncini per rispondere"
+date: 2026-12-17
+tipo: "Reload"
+categories: [Fisica]
+---
+
+::: {.callout-note appearance="simple" icon=false}
+Primo incontro del corso di recupero. Si riparte dalle basi, un mattoncino alla volta: ogni mattoncino è un pezzo di fisica che, una volta capito, resta tuo. La storia è quella di Elettra e del professor Anselmo, nella Bologna del 1887, con qualche visita a Talete, Coulomb e Faraday. Prima di ogni calcolo, sempre le tre mosse: **che cosa mi chiede, che cosa mi dà, quale formula**.
+
+**Percorso:** la carica e $Q = n\,e$ · elettrizzazione per strofinio, contatto e induzione · perché la scossa statica non è pericolosa · legge di Coulomb · il campo elettrico e le sue tre formule · le linee di campo · palestra · spiegare un mattoncino alla lavagna
+:::
+
+## La storia animata
+
+Si va avanti con un clic, con la freccia destra o con lo spazio; la freccia sinistra torna indietro. Il tasto F mette a schermo intero, il tasto M spegne i suoni.
+
+::: {style="position: relative; padding-top: 56.25%;"}
+<iframe src="cartone.html" title="Zac! Storia di una scintilla" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" allowfullscreen></iframe>
+:::
+
+[Apri la storia a schermo intero ↗](cartone.html){target="_blank" .btn .btn-primary}
+
+## La palestra
+
+Ognuno per sé, sul proprio computer. Cinque mattoncini a lucchetto: monete a ogni risposta giusta, bonus per le serie. Alla fine la pagella mostra che cosa ripassare. I progressi restano salvati nel browser.
+
+[Apri la palestra ↗](palestra.html){target="_blank" .btn .btn-primary}
+
+## Materiali e indicazioni per lo studio
+
+Studia la scheda e ripeti ad alta voce ogni mattoncino con le quattro frasi: *È… · si misura o si calcola… · si disegna… · un esempio è…* Poi fai gli esercizi: ogni esercizio ha il risultato sotto il testo, le soluzioni complete sono in fondo.
+
+[La scheda dei cinque mattoncini (PDF) ↗](scheda-cinque-mattoncini.pdf){target="_blank" .btn .btn-outline-primary}
+[Esercizi per casa con soluzioni (PDF) ↗](esercizi.pdf){target="_blank" .btn .btn-outline-primary}
+
+## Slide dell'incontro
+
+::: {style="position: relative; padding-top: 56.25%;"}
+<iframe src="slides.html" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" allowfullscreen></iframe>
+:::
+
+[Apri le slide a schermo intero ↗](slides.html){target="_blank" .btn .btn-outline-primary}
