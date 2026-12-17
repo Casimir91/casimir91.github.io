@@ -16,6 +16,8 @@ Magdeburgo, 1656: due semisfere di rame, il vuoto dentro, e sedici cavalli che t
 
 Si va avanti con un clic, con la freccia destra o con lo spazio; la freccia sinistra torna indietro. Il tasto F mette a schermo intero, il tasto M spegne i suoni.
 
+**Da telefono:** apri la storia a schermo intero con il pulsante qui sotto e tieni il telefono in orizzontale. Ci sono i pulsanti ◀ ▶ per andare avanti e indietro (oppure scorri il dito a sinistra o a destra), e il pulsante ⛶ per lo schermo intero.
+
 ::: {style="position: relative; padding-top: 56.25%;"}
 <iframe src="cartone.html" title="Sixteen horses against nothing" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" allowfullscreen></iframe>
 :::
