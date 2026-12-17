@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Palestra · Carica e campo elettrico · 4A</title>
+<title>Palestra</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#ffffff;--ink:#0f201b;--mut:#56675f;--g:#004D43;--onG:#ffffff;--g2:#e3f1ec;--p:#D6336C;--p2:#fbe4ec;--line:#d6e0db;--soft:#f2f6f4;--ok:#137a46;--ko:#b3261e;--warn:#8a5a00;--head:#004D43;--inbg:#ffffff;--inln:#b9c7c0;--gold:#e0a800;--gold2:#fff4cc;color-scheme:light}
-:root[data-theme=dark]{--bg:#0b1512;--ink:#e6f0eb;--mut:#9db1a8;--g:#7fd6b8;--onG:#062019;--g2:#12302a;--p:#ff6fa3;--p2:#3a1626;--line:#26372f;--soft:#13211c;--ok:#5fd39a;--ko:#ff8a80;--warn:#f2c14e;--head:#0f3a32;--inbg:#0f1c18;--inln:#36504a;--gold:#f2c14e;--gold2:#2c2a1c;color-scheme:dark}
+:root{--bg:#ffffff;--ink:#0f201b;--mut:#56675f;--g:#004D43;--onG:#ffffff;--g2:#e3f1ec;--p:#D6336C;--p2:#fbe4ec;--line:#d6e0db;--soft:#f2f6f4;--ok:#137a46;--ko:#b3261e;--head:#004D43;--inbg:#ffffff;--inln:#b9c7c0;--gold:#e0a800;--gold2:#fff4cc;color-scheme:light}
+:root[data-theme=dark]{--bg:#0b1512;--ink:#e6f0eb;--mut:#9db1a8;--g:#7fd6b8;--onG:#062019;--g2:#12302a;--p:#ff6fa3;--p2:#3a1626;--line:#26372f;--soft:#13211c;--ok:#5fd39a;--ko:#ff8a80;--head:#0f3a32;--inbg:#0f1c18;--inln:#36504a;--gold:#f2c14e;--gold2:#2c2a1c;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Plus Jakarta Sans",system-ui,"Segoe UI",sans-serif}
 h1,h2,h3{line-height:1.1;margin:0 0 .45em;font-weight:800}
 h2{font-size:clamp(30px,3.4vw,42px)}h3{font-size:22px;margin-top:1.2em}
@@ -25,19 +26,22 @@ input.n{width:150px}input.e{width:80px}input.w{width:100%;max-width:460px}
 .ok{color:var(--ok);font-weight:800}.ko{color:var(--ko);font-weight:800}.mut{color:var(--mut);font-size:16px}
 .card{background:var(--soft);border-radius:18px;padding:22px 24px;margin:16px 0}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-header{background:var(--head);color:#fff;padding:20px 16px 0;position:sticky;top:0;z-index:5}
+header{background:var(--head);color:#fff;padding:16px 16px 0;position:sticky;top:0;z-index:5}
 header .in{max-width:1000px;margin:0 auto}
-header h1{font-size:clamp(28px,3.6vw,42px)}
-header p{color:#cfe7de;margin:0 0 10px}
-#theme{float:right;min-height:40px;padding:0 14px;margin:4px 0 0 10px;background:transparent;border:2px solid #cfe7de;color:#fff}
-#coins{float:right;background:var(--gold);color:#1c1500;border-radius:999px;padding:6px 18px;font-weight:800;font-size:20px;margin-top:4px;transition:transform .2s}
-#coins.bump{transform:scale(1.25)}
-nav{display:flex;gap:4px;overflow-x:auto}
-nav button{background:transparent;border:0;border-radius:12px 12px 0 0;color:#cfe7de;padding:0 14px;flex:none;font-weight:700;font-size:16px;min-height:46px}
+header h1{font-size:clamp(26px,3.4vw,40px)}
+header p{color:#e4f1ec;margin:0 0 10px}
+.hb{float:right;min-height:40px;padding:0 14px;margin:4px 0 0 10px;background:transparent;border:2px solid #e4f1ec;color:#fff;font-size:16px}
+#shopBtn{background:var(--p);border-color:var(--p)}
+#shopBtn.pulse{animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--p) 30%,transparent)}}
+#pts{float:right;background:var(--gold);color:#1c1500;border-radius:999px;padding:6px 16px;font-weight:800;font-size:18px;margin:4px 0 0 10px;transition:transform .2s}
+#pts.bump{transform:scale(1.2)}
+#who{font-weight:800;color:#fff;margin-left:6px}
+nav{display:flex;gap:4px;overflow-x:auto;clear:both}
+nav button{background:transparent;border:0;border-radius:12px 12px 0 0;color:#e4f1ec;padding:0 14px;flex:none;font-weight:700;font-size:16px;min-height:46px}
 nav button[aria-current=true]{background:var(--bg);color:var(--ink)}
 nav button:disabled{opacity:.45}
 main{max-width:1000px;margin:0 auto;padding:26px 16px 90px}
-section[hidden]{display:none}
 .bar{height:16px;background:var(--line);border-radius:999px;overflow:hidden;margin:6px 0 4px}
 .bar span{display:block;height:100%;background:var(--gold);width:0;transition:width .4s}
 .item{border:2px solid var(--line);border-radius:18px;padding:18px 22px;margin:18px 0}
@@ -54,34 +58,56 @@ section[hidden]{display:none}
 .pop{display:inline-block;background:var(--gold2);color:var(--ink);border:2px solid var(--gold);border-radius:999px;padding:2px 12px;font-weight:800;margin-left:8px;animation:pop .5s}
 @keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}
 .badge{font-size:15px;font-weight:800;color:var(--mut)}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--g);color:var(--onG);padding:14px 26px;border-radius:16px;font-weight:800;font-size:20px;box-shadow:0 8px 30px rgba(0,0,0,.25);z-index:20;animation:pop .4s}
+.toast{position:fixed;left:50%;transform:translateX(-50%);background:var(--g);color:var(--onG);padding:14px 26px;border-radius:16px;font-weight:800;font-size:20px;box-shadow:0 8px 30px rgba(0,0,0,.25);z-index:20;animation:pop .4s}
 .done-box{background:var(--gold2);border:2px solid var(--gold);border-radius:18px;padding:18px 22px;margin:20px 0}
 .teacher{margin-top:28px;padding:12px 16px;border:2px dashed var(--p);border-radius:12px}
 .fig{max-width:420px;margin:8px 0 12px}
 svg{display:block;width:100%;height:auto}
 table{border-collapse:collapse;width:100%}th{text-align:left;font-size:16px;color:var(--mut);padding:6px 8px;border-bottom:2px solid var(--line)}td{padding:6px 8px;border-bottom:1px solid var(--line)}
 sup{font-size:.7em}
-@media print{header,nav,.noprint{display:none!important}:root{--bg:#fff;--ink:#000}}
+dialog#shop{width:min(820px,94vw);max-height:92vh;border:3px solid var(--p);border-radius:22px;background:var(--bg);color:var(--ink);padding:22px 26px}
+dialog#shop::backdrop{background:rgba(0,0,0,.6)}
+.sw{width:56px;height:56px;min-height:56px;padding:0;border-radius:14px;border:3px solid var(--line)}
+.sw.on,.st.on{outline:4px solid var(--gold);outline-offset:2px}
+.st{min-width:64px;padding:0 10px;font-size:24px}
+.pr{display:block;font-size:12px;font-weight:800}
+@media print{header,nav,.noprint{display:none!important}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header class="noprint"><div class="in">
-<button id="theme" aria-label="Tema chiaro o scuro">☾</button><span id="coins">🪙 0</span>
-<h1>Palestra · Carica e campo elettrico</h1>
-<p>4A · corso di recupero · un mattoncino alla volta</p>
+<button id="theme" class="hb" aria-label="Tema chiaro o scuro">☾</button>
+<button id="shopBtn" class="hb pulse"></button>
+<span id="pts">⭐ 0</span>
+<h1 id="ttl"></h1>
+<p><span id="sub"></span> <span id="who"></span></p>
 <nav id="nav"></nav>
 </div></header>
+<dialog id="shop">
+ <h2 style="margin:0 0 6px" id="shTitle"></h2>
+ <p class="mut" id="shNote" style="margin:0 0 10px"></p>
+ <div id="buyBar" class="card" style="margin:10px 0;padding:10px 14px"></div>
+ <b id="shColL"></b><div id="shSkin" class="row" style="margin:8px 0 16px"></div>
+ <b id="shStkL"></b><div id="shStk" class="row" style="margin:8px 0 16px"></div>
+ <div class="row"><button id="shClose"></button><button id="pExp" class="sec"></button><button id="pImpB" class="sec"></button><input type="file" id="pImp" accept=".json,application/json" hidden></div>
+ <p class="mut" id="pMsg"></p>
+</dialog>
 <main id="main"></main>
 
 <script>
-const KEY = 'palestra-4A-campo-elettrico-v1', TKEY = 'palestra-theme', TEACHER = 'campo';
-const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const num = s => { s = String(s).trim().replace(/\s/g, '').replace(',', '.').replace('−', '-'); return s === '' ? NaN : Number(s); };
-const fmt = x => String(x).replace('.', ',');
-
-/* ---------- figure ---------- */
+/* ================= CONFIGURAZIONE della palestra ================= */
+const CONFIG = {
+  classe: '4A',                  // classe: il profilo monete/skin è condiviso con i laboratori della stessa classe
+  salt: 'gamma-4A-2026',         // firma dei profili scaricati: deve coincidere con quella dei lab della classe
+  id: 'palestra-2026-12-17',     // univoco per palestra: le monete guadagnate si registrano sotto questo nome
+  lang: 'it',                    // 'it' (gamma) | 'en' (alfa, beta, delta)
+  title: 'Palestra · Carica e campo elettrico',
+  sub: '4A · corso di recupero · un mattoncino alla volta',
+  teacher: 'campo',              // codice docente per sbloccare un mattoncino
+  key: 'palestra-4A-campo-elettrico-v1'  // facoltativo: solo per non perdere i progressi di una palestra già pubblicata
+};
+/* ================= figure ================= */
 const arrow = (x, y, ang) => { const a = ang * Math.PI / 180, l = 12, w = 7; const bx = x - l * Math.cos(a), by = y - l * Math.sin(a); const px = -Math.sin(a) * w, py = Math.cos(a) * w; return `<polygon points="${x},${y} ${bx + px},${by + py} ${bx - px},${by - py}" fill="var(--ink)"/>`; };
 function figDipolo() {
   let s = `<svg viewBox="0 0 400 220" aria-label="due cariche A e B con linee di campo da A a B">`;
@@ -101,7 +127,11 @@ function figRadiale() {
   return s;
 }
 
-/* ---------- contenuti ---------- */
+/* ================= CONTENUTI: un oggetto per mattoncino =================
+   item mc:    { id, t:"mc", ctx?, fig?, q, o:[...], c, fb:{indice:"perché è sbagliata"}, ex }
+   item sci:   { id, t:"sci", ctx?, q, unit, ans, tol, hint, ex }   risposta in notazione scientifica
+   item plain: { id, t:"plain", ctx?, q, pre, unit, ans, tol, hint, ex }
+   ctx = testo del problema (stesso ctx su più item = un problema a passi: prima la lettura, poi i calcoli) */
 const P_Q = `Un corpo inizialmente neutro <b>perde</b> 5,0 × 10<sup>12</sup> elettroni. Quanto vale la sua carica?`;
 const P_C = `Due cariche puntiformi (<i>point charges</i>) q<sub>1</sub> = +2,0 μC e q<sub>2</sub> = −3,0 μC si trovano a <b>30 cm</b> l'una dall'altra. Calcola l'intensità della forza elettrica fra le due cariche.`;
 const P_E1 = `Una carica di prova q = 2,0 × 10<sup>−6</sup> C, posta in un punto P, subisce una forza di intensità 0,010 N. Quanto vale il campo elettrico in P?`;
@@ -151,140 +181,217 @@ const M = [
   { id: 'l6', t: 'mc', q: 'A che cosa servono le linee di campo?', o: ['a vedere direzione e verso del campo e dove è più intenso', 'a mostrare la traiettoria delle cariche', 'a calcolare il valore esatto della carica', 'a indicare dove si trovano gli elettroni'], c: 0, fb: { 1: 'Una carica segue la linea solo in casi particolari (linee dritte, partenza da ferma).', 2: 'Dal disegno si capisce il segno, non il valore esatto.', 3: 'Le linee descrivono il campo, non la posizione degli elettroni.' }, ex: 'Leggono il campo a colpo d\'occhio: la tangente dà la direzione, la freccia il verso, la densità l\'intensità.' }
  ]}
 ];
+
+</script>
+<script>
+/* ================= MOTORE della palestra (non modificare per una singola palestra) ================= */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const num = s => { s = String(s).trim().replace(/\s/g, '').replace(',', '.').replace('−', '-'); return s === '' ? NaN : Number(s); };
+const L = {
+  it: { home: 'Inizio', pag: 'Pagella', welcome: 'Benvenuto in palestra', intro: 'Qui si lavora <b>un mattoncino alla volta</b>. Ogni mattoncino è un pezzo di fisica che, una volta conquistato, resta tuo.',
+    rules: 'Le regole del gioco', r1: '⭐ Risposta giusta al primo tentativo: <b>3 punti</b>. Al secondo: <b>1 punto</b>.', r2: '🔥 Tre risposte giuste di fila al primo colpo: <b>+2 punti</b>.', r3: '🧱 Mattoncino completo: <b>+5 punti</b> e <b>2 monete 🪙</b>, più <b>1 moneta</b> se era tutto giusto al primo colpo. Si apre il mattoncino successivo.', r4: '🎭 Con le monete compri colori e adesivi: sono le stesse monete dei laboratori, e ciò che compri resta tuo.', r5: '📖 Quando c\'è un testo verde, <b>leggilo tutto</b> prima di rispondere: le prime domande servono a capire che cosa chiede il problema.', r6: 'Se sbagli, leggi il suggerimento: è lì per aiutarti, non per punirti. Punti e monete servono al gioco, non al voto.',
+    name: 'Nome e cognome', start: 'Comincia', needName: 'Scrivi nome e cognome.', brick: 'Mattoncino', of: 'di', exDone: 'esercizi', inBrick: 'in questo mattoncino', ctx: '📖 Testo del problema', same: '📖 Stesso testo del problema qui sopra.',
+    check: 'Controlla', sciHelp: 'Scrivi il risultato in notazione scientifica: un numero e l\'esponente di 10 (anche negativo, es. −6).', eg: 'es. 3,5', exp: 'esp',
+    right: 'Giusto!', shown: 'Ecco la risposta.', hint: 'Suggerimento:', retry1: 'Riprova: al prossimo tentativo vale ancora 1 punto.', retry2: 'Riprova: al prossimo tentativo vedrai la soluzione.', notYet: 'Non ancora.', expo: 'Le cifre sono giuste ma l\'esponente no: controlla le potenze di 10 (e le unità: cm → m, μC → C, nC → C).', needNum: 'Scrivi un numero', andExp: ' e un esponente',
+    won: '🧱 Mattoncino conquistato!', wonP: b => `Hai messo da parte <b>${b}</b>: questo ormai lo sai fare.`, next: 'Prossimo mattoncino:', toPag: 'Vedi la tua pagella →', streak: '🔥 Tre di fila! +2 ⭐', wonT: c => `🧱 Mattoncino conquistato! +5 ⭐ +${c} 🪙`,
+    teacher: 'Docente:', unlock: 'Sblocca questo mattoncino', badCode: 'codice errato',
+    pagT: n => `La pagella di ${n}`, total: 'Punti', bonus: 'di cui bonus serie', coinsE: 'Monete guadagnate in questa palestra', thB: 'Mattoncino', thF: 'Giusti al primo colpo', thP: 'Punti', review: 'Da ripassare', reviewP: 'Questi li hai sbagliati al primo tentativo: sono i primi da rifare a casa.', allOk: 'Tutto giusto al primo colpo. Complimenti.', show: 'Mostra questa pagina al docente prima di chiudere.', pdf: 'Salva in PDF', reset: 'Ricomincia da capo', resetQ: 'Cancellare i progressi di questa palestra? Monete e skin restano.',
+    shopB: w => `🎭 Skin · 🪙 ${w}`, shTitle: w => `🎭 Skin · ${w} 🪙`, shNote: 'Le monete sono le stesse dei laboratori: si guadagnano con i mattoncini e con i livelli dei lab. Ciò che compri resta tuo anche nei prossimi laboratori e nelle prossime palestre.', col: 'Colori dell\'app', stk: 'Adesivo accanto al tuo nome', close: 'Chiudi', exp: '⬇ Scarica il profilo', imp: '⬆ Carica un profilo', tryIt: 'Clicca un oggetto per provarlo: lo compri solo se ti piace.', prev: 'Anteprima:', buy: p => `Compra e indossa · ${p} 🪙`, cancel: 'Annulla', poor: w => `ne hai ${w}: conquista altri mattoncini`, need: (p, w) => `Ti servono ${p} 🪙: ne hai ${w}.`, bought: p => `Comprato per ${p} 🪙`, expOk: 'Profilo scaricato: caricalo se usi un altro computer.', impOk: '✓ Profilo caricato.', impBad: '✗ File non valido o modificato a mano.', impErr: '✗ Non riesco a leggere il file.', colors: 'colori', sticker: 'adesivo' },
+  en: { home: 'Start', pag: 'Report', welcome: 'Welcome to the gym', intro: 'Here you work <b>one brick at a time</b>. Each brick is a piece of physics: once you have earned it, it is yours.',
+    rules: 'Rules of the game', r1: '⭐ Right at the first attempt: <b>3 points</b>. At the second: <b>1 point</b>.', r2: '🔥 Three right in a row at the first attempt: <b>+2 points</b>.', r3: '🧱 Brick completed: <b>+5 points</b> and <b>2 coins 🪙</b>, plus <b>1 coin</b> if everything was right at the first attempt. The next brick opens.', r4: '🎭 Spend coins on colours and stickers: they are the same coins as in the labs, and what you buy stays yours.', r5: '📖 When there is a green text, <b>read all of it</b> before answering: the first questions check what the problem is asking.', r6: 'If you get it wrong, read the hint: it is there to help you. Points and coins are for the game, not for your mark.',
+    name: 'Name and surname', start: 'Start', needName: 'Write your name and surname.', brick: 'Brick', of: 'of', exDone: 'questions', inBrick: 'in this brick', ctx: '📖 The problem', same: '📖 Same problem as above.',
+    check: 'Check', sciHelp: 'Write the answer in standard form: a number and the power of 10 (it can be negative, e.g. −6).', eg: 'e.g. 3.5', exp: 'exp',
+    right: 'Correct!', shown: 'Here is the answer.', hint: 'Hint:', retry1: 'Try again: the next attempt is still worth 1 point.', retry2: 'Try again: after the next attempt you will see the solution.', notYet: 'Not yet.', expo: 'The digits are right but the power of 10 is not: check the powers of ten (and the units: cm → m, μC → C, nC → C).', needNum: 'Write a number', andExp: ' and a power',
+    won: '🧱 Brick earned!', wonP: b => `<b>${b}</b> is now yours: you can do this.`, next: 'Next brick:', toPag: 'See your report →', streak: '🔥 Three in a row! +2 ⭐', wonT: c => `🧱 Brick earned! +5 ⭐ +${c} 🪙`,
+    teacher: 'Teacher:', unlock: 'Unlock this brick', badCode: 'wrong code',
+    pagT: n => `Report: ${n}`, total: 'Points', bonus: 'streak bonus', coinsE: 'Coins earned in this gym', thB: 'Brick', thF: 'Right at first attempt', thP: 'Points', review: 'To revise', reviewP: 'You got these wrong at the first attempt: redo them first at home.', allOk: 'All right at the first attempt. Well done.', show: 'Show this page to your teacher before closing.', pdf: 'Save as PDF', reset: 'Start again', resetQ: 'Delete your progress in this gym? Coins and skins stay.',
+    shopB: w => `🎭 Skins · 🪙 ${w}`, shTitle: w => `🎭 Skins · ${w} 🪙`, shNote: 'These are the same coins as in the labs: you earn them with bricks and lab levels. What you buy stays yours in the next labs and gyms.', col: 'App colours', stk: 'Sticker next to your name', close: 'Close', exp: '⬇ Download profile', imp: '⬆ Load a profile', tryIt: 'Click an item to try it: you only buy it if you like it.', prev: 'Preview:', buy: p => `Buy and wear · ${p} 🪙`, cancel: 'Cancel', poor: w => `you have ${w}: earn more bricks`, need: (p, w) => `You need ${p} 🪙: you have ${w}.`, bought: p => `Bought for ${p} 🪙`, expOk: 'Profile downloaded: load it if you use another computer.', impOk: '✓ Profile loaded.', impBad: '✗ Invalid or hand-edited file.', impErr: '✗ Cannot read the file.', colors: 'colours', sticker: 'sticker' }
+};
+const T = L[CONFIG.lang] || L.it;
+document.documentElement.lang = CONFIG.lang;
+document.title = CONFIG.title; $('ttl').textContent = CONFIG.title; $('sub').textContent = CONFIG.sub;
 const ALL = M.flatMap(m => m.items.map(it => Object.assign(it, { m: m.id })));
 
-/* ---------- stato ---------- */
+/* ---------- stato della palestra ---------- */
+const KEY = CONFIG.key || ('palestra-' + CONFIG.classe + '-' + CONFIG.id), TKEY = 'palestra-theme';
 const blank = () => ({ name: '', tab: -1, it: {}, unlocked: {}, streak: 0, bonus: 0, badges: {} });
 let S; try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch { S = blank(); }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 const st = id => S.it[id] || (S.it[id] = { tries: 0, done: false, coins: 0, first: null, wrong: [] });
 const mDone = i => M[i].items.every(it => st(it.id).done) || S.unlocked[i];
-const mCoins = i => M[i].items.reduce((a, it) => a + st(it.id).coins, 0) + (S.badges[M[i].id] ? 5 : 0);
-const total = () => M.reduce((a, _, i) => a + mCoins(i), 0) + S.bonus;
-const maxCoins = () => ALL.length * 3 + M.length * 5;
+const mPts = i => M[i].items.reduce((a, it) => a + st(it.id).coins, 0) + (S.badges[M[i].id] ? 5 : 0);
+const mPerfect = i => M[i].items.every(it => st(it.id).first);
+const total = () => M.reduce((a, _, i) => a + mPts(i), 0) + S.bonus;
 
-function coinBump() { const c = $('coins'); c.textContent = '🪙 ' + total(); c.classList.add('bump'); setTimeout(() => c.classList.remove('bump'), 250); }
+/* ---------- profilo condiviso con i laboratori: monete e skin (stesso formato del lab di fisica) ---------- */
+const PKEY = 'fisica-' + CONFIG.classe + '-profilo', PSALT = CONFIG.salt;
+const pblank = () => ({ app: PKEY, v: 1, names: [], earned: {}, spent: 0, owned: {}, eq: { tex: 'liscio', stk: '', txt: '', flag: '', skin: 'smeraldo' }, unl: {}, opened: false });
+let P; try { P = Object.assign(pblank(), JSON.parse(localStorage.getItem(PKEY) || 'null') || {}); } catch { P = pblank(); }
+if (!P.eq) P.eq = pblank().eq;
+const savePro = () => { try { localStorage.setItem(PKEY, JSON.stringify(P)); } catch {} };
+const wallet = () => 3 + Object.values(P.earned).reduce((a, b) => a + (+b || 0), 0) - (P.spent || 0);
+function hashP(o) { let h = 5381; const t = PSALT + JSON.stringify(o); for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) >>> 0; return h.toString(36); }
+const earnedHere = () => M.reduce((a, m, i) => a + (S.badges[m.id] ? 2 + (mPerfect(i) ? 1 : 0) : 0), 0);
+function syncWallet() { const e = earnedHere(); if (e > (P.earned[CONFIG.id] || 0)) { P.earned[CONFIG.id] = e; savePro(); } $('shopBtn').textContent = T.shopB(wallet()); $('shopBtn').classList.toggle('pulse', !P.opened); }
+const SKINS = { smeraldo: { l: ['#004D43', '#D6336C'], d: ['#7fd6b8', '#ff6fa3'] }, elettrico: { l: ['#1740c9', '#d9540a'], d: ['#7aa2ff', '#ffa24d'] }, magenta: { l: ['#a3127a', '#0a7a68'], d: ['#ff7ad9', '#4de0c4'] }, solare: { l: ['#a64200', '#1a5fd1'], d: ['#ffb454', '#7fb0ff'] }, viola: { l: ['#5b2bd1', '#a87500'], d: ['#b79bff', '#ffd45e'] } };
+const STK = ['', '67', '⚡', '💎', '🔥', '💀', '👑', '🐐', '🧲', '🚀', '🎯', '😎'];
+const PRICE = { stk: { '67': 10, '⚡': 10, '💎': 10 }, stkD: 2, skin: 1 };
+const priceOf = (cat, k) => (k === '' || (cat === 'skin' && k === 'smeraldo')) ? 0 : cat === 'stk' ? (PRICE.stk[k] || PRICE.stkD) : PRICE[cat];
+const owns = (cat, k) => priceOf(cat, k) === 0 || !!P.owned[cat + ':' + k];
+function buy(cat, k) {
+  if (owns(cat, k)) return true;
+  const pr = priceOf(cat, k), w = wallet();
+  if (pr > w) { toast(T.need(pr, w)); $('pMsg').textContent = T.need(pr, w); return false; }
+  P.spent = (P.spent || 0) + pr; P.owned[cat + ':' + k] = 1; savePro(); toast(T.bought(pr)); return true;
+}
+function applySkin(tmp) {
+  const dark = document.documentElement.dataset.theme === 'dark', k = SKINS[tmp || P.eq.skin] || SKINS.smeraldo, c = dark ? k.d : k.l, r = document.documentElement.style;
+  r.setProperty('--g', c[0]); r.setProperty('--p', c[1]);
+  r.setProperty('--g2', `color-mix(in srgb, ${c[0]} 14%, var(--bg))`); r.setProperty('--p2', `color-mix(in srgb, ${c[1]} 16%, var(--bg))`);
+  r.setProperty('--head', dark ? `color-mix(in srgb, ${c[0]} 30%, #0b1512)` : c[0]); r.setProperty('--onG', dark ? '#06130f' : '#ffffff');
+  const sk = prev && prev.cat === 'stk' ? prev.k : (P.eq.txt || P.eq.stk || '');
+  $('who').textContent = S.name ? '· ' + S.name + (sk ? ' ' + sk : '') : '';
+}
+let prev = null;
+function paintShop() {
+  syncWallet();
+  $('shTitle').textContent = T.shTitle(wallet()); $('shNote').textContent = T.shNote; $('shColL').textContent = T.col; $('shStkL').textContent = T.stk;
+  $('shClose').textContent = T.close; $('pExp').textContent = T.exp; $('pImpB').textContent = T.imp;
+  const on = (cat, k, cur) => (prev && prev.cat === cat ? prev.k === k : cur === k) ? ' on' : '';
+  const tag = (cat, k) => owns(cat, k) ? '' : `<span class="pr">${priceOf(cat, k)} 🪙</span>`;
+  $('shSkin').innerHTML = Object.keys(SKINS).map(k => `<button type="button" class="sw${on('skin', k, P.eq.skin)}" data-sk="${k}" aria-label="${T.colors} ${k}" style="background:${SKINS[k].l[0]};color:#fff">${tag('skin', k)}</button>`).join('');
+  $('shStk').innerHTML = STK.map(k => `<button type="button" class="sec st${on('stk', k, P.eq.txt ? null : P.eq.stk)}" data-st="${k}">${k || '∅'}${tag('stk', k)}</button>`).join('');
+  if (prev) { const pr = priceOf(prev.cat, prev.k), w = wallet(); $('buyBar').innerHTML = `👀 ${T.prev} <b>${prev.cat === 'skin' ? T.colors + ' ' + prev.k : T.sticker + ' ' + prev.k}</b> · <button id="buyBtn" ${pr > w ? 'disabled' : ''}>${T.buy(pr)}</button> <button id="buyNo" class="sec">${T.cancel}</button>${pr > w ? ` <span class="ko">${T.poor(w)}</span>` : ''}`; }
+  else $('buyBar').innerHTML = `<span class="mut">${T.tryIt}</span>`;
+  applySkin(prev && prev.cat === 'skin' ? prev.k : null);
+}
+function equip(cat, k) { if (cat === 'skin') P.eq.skin = k; else { P.eq.stk = k; P.eq.txt = ''; } savePro(); applySkin(); }
+$('shopBtn').onclick = () => { P.opened = true; savePro(); prev = null; paintShop(); $('shop').showModal(); };
+$('shClose').onclick = () => $('shop').close();
+$('shop').addEventListener('close', () => { prev = null; applySkin(); syncWallet(); });
+$('shop').onclick = e => {
+  const t = e.target.closest('button'); if (!t || t.disabled) return;
+  if (t.id === 'buyBtn') { if (buy(prev.cat, prev.k)) { equip(prev.cat, prev.k); prev = null; } paintShop(); return; }
+  if (t.id === 'buyNo') { prev = null; paintShop(); return; }
+  const c = t.dataset.sk ? 'skin' : t.dataset.st != null ? 'stk' : null; if (!c) return;
+  const k = t.dataset.sk || t.dataset.st || '';
+  if (owns(c, k)) { prev = null; equip(c, k); } else prev = { cat: c, k };
+  paintShop();
+};
+$('pExp').onclick = () => {
+  const d = { ...P, sig: undefined }; d.sig = hashP({ ...P, sig: undefined });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 1)], { type: 'application/json' }));
+  a.download = 'profilo-fisica-' + CONFIG.classe + '-' + ((P.names[0] || S.name || 'studente').replace(/[^A-Za-zÀ-ÿ0-9]+/g, '-')) + '.json'; a.click();
+  $('pMsg').textContent = T.expOk;
+};
+$('pImpB').onclick = () => $('pImp').click();
+$('pImp').onchange = async () => {
+  const fl = $('pImp').files[0]; if (!fl) return;
+  try {
+    const d = JSON.parse(await fl.text()), sig = d.sig; delete d.sig;
+    if (d.app !== PKEY || hashP({ ...d, sig: undefined }) !== sig) { $('pMsg').textContent = T.impBad; return; }
+    P = Object.assign(pblank(), d); savePro(); paintShop(); $('pMsg').textContent = T.impOk;
+  } catch { $('pMsg').textContent = T.impErr; }
+};
+
+/* ---------- interfaccia ---------- */
+function ptsBump() { const c = $('pts'); c.textContent = '⭐ ' + total(); c.classList.add('bump'); setTimeout(() => c.classList.remove('bump'), 250); syncWallet(); }
 function toast(t) { const n = document.querySelectorAll('.toast').length; const d = document.createElement('div'); d.className = 'toast'; d.style.bottom = (24 + n * 70) + 'px'; d.innerHTML = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2400); }
-
-/* ---------- navigazione ---------- */
 function nav() {
   const n = $('nav'); n.innerHTML = '';
   const mk = (label, tab, dis) => { const b = document.createElement('button'); b.textContent = label; b.disabled = dis; b.setAttribute('aria-current', S.tab === tab); b.onclick = () => go(tab); n.appendChild(b); };
-  mk('Inizio', -1, false);
+  mk(T.home, -1, false);
   M.forEach((m, i) => mk((mDone(i) ? '🧱 ' : (i === 0 || mDone(i - 1) ? '' : '🔒 ')) + m.t, i, !(S.name.trim() && (i === 0 || mDone(i - 1)))));
-  mk('Pagella', M.length, !mDone(M.length - 1));
+  mk(T.pag, M.length, !mDone(M.length - 1));
 }
 function go(t) { S.tab = t; save(); render(); scrollTo(0, 0); }
-function render() { nav(); $('coins').textContent = '🪙 ' + total(); if (S.tab === -1) home(); else if (S.tab === M.length) pagella(); else brick(S.tab); }
-
+function render() { nav(); $('pts').textContent = '⭐ ' + total(); syncWallet(); applySkin(); if (S.tab === -1) home(); else if (S.tab === M.length) pagella(); else brick(S.tab); }
 function home() {
-  $('main').innerHTML = `<h2>Benvenuto in palestra</h2>
-  <p>Qui si lavora <b>un mattoncino alla volta</b>. Ogni mattoncino è un pezzo di fisica che, una volta conquistato, resta tuo.</p>
-  <div class="card"><h3 style="margin-top:0">Le regole del gioco</h3>
-  <p>🪙 Risposta giusta al primo tentativo: <b>3 monete</b>. Al secondo: <b>1 moneta</b>.</p>
-  <p>🔥 Tre risposte giuste di fila al primo colpo: <b>+2 monete</b> di bonus.</p>
-  <p>🧱 Mattoncino completo: <b>+5 monete</b> e si apre il mattoncino successivo.</p>
-  <p>📖 Quando c'è un testo verde, <b>leggilo tutto</b> prima di rispondere: le prime domande servono a capire che cosa chiede il problema.</p>
-  <p class="mut">Se sbagli, leggi il suggerimento: è lì per aiutarti, non per punirti. Le monete servono al gioco, non al voto.</p></div>
-  <label>Nome e cognome <input id="nm" class="w" autocomplete="off" value="${esc(S.name)}"></label>
-  <div class="row" style="margin-top:18px"><button id="start">Comincia</button></div>
-  <p id="nmMsg" class="ko"></p>`;
-  $('start').onclick = () => { const v = $('nm').value.trim(); if (v.split(/\s+/).length < 2) { $('nmMsg').textContent = 'Scrivi nome e cognome.'; return; } S.name = v; save(); go(firstOpen()); };
+  $('main').innerHTML = `<h2>${T.welcome}</h2><p>${T.intro}</p>
+  <div class="card"><h3 style="margin-top:0">${T.rules}</h3><p>${T.r1}</p><p>${T.r2}</p><p>${T.r3}</p><p>${T.r4}</p><p>${T.r5}</p><p class="mut">${T.r6}</p></div>
+  <label>${T.name} <input id="nm" class="w" autocomplete="off" value="${esc(S.name)}"></label>
+  <div class="row" style="margin-top:18px"><button id="start">${T.start}</button></div><p id="nmMsg" class="ko"></p>`;
+  $('start').onclick = () => { const v = $('nm').value.trim(); if (v.split(/\s+/).length < 2) { $('nmMsg').textContent = T.needName; return; } S.name = v; if (!P.names.length) { P.names = [v]; savePro(); } save(); go(firstOpen()); };
 }
 const firstOpen = () => { for (let i = 0; i < M.length; i++) if (!mDone(i)) return i; return M.length; };
-
 function brick(i) {
-  const m = M[i];
-  const done = m.items.filter(it => st(it.id).done).length;
-  let h = `<div class="badge">Mattoncino ${i + 1} di ${M.length}</div><h2>${m.t} <span class="mut" style="font-size:22px;font-weight:600">· <i>${m.en}</i></span></h2>
-  <div class="bar"><span style="width:${100 * done / m.items.length}%"></span></div><div class="mut">${done} / ${m.items.length} esercizi · 🪙 ${mCoins(i)} in questo mattoncino</div>
-  <div class="card">${m.intro}</div>`;
+  const m = M[i], done = m.items.filter(it => st(it.id).done).length;
+  let h = `<div class="badge">${T.brick} ${i + 1} ${T.of} ${M.length}</div><h2>${m.t}${m.en ? ` <span class="mut" style="font-size:22px;font-weight:600">· <i>${m.en}</i></span>` : ''}</h2>
+  <div class="bar"><span style="width:${100 * done / m.items.length}%"></span></div><div class="mut">${done} / ${m.items.length} ${T.exDone} · ⭐ ${mPts(i)} ${T.inBrick}</div><div class="card">${m.intro}</div>`;
   let open = true, lastCtx = null;
   m.items.forEach((it, j) => {
     const s = st(it.id), locked = !open && !S.unlocked[i];
     h += `<div class="item ${s.done ? 'done' : ''} ${locked ? 'locked' : ''}" id="it-${it.id}">`;
-    if (it.ctx && it.ctx !== lastCtx) h += `<div class="ctx"><div class="lab">📖 Testo del problema</div>${it.ctx}</div>`;
-    else if (it.ctx) h += `<div class="mut" style="margin-bottom:6px">📖 Stesso testo del problema qui sopra.</div>`;
+    if (it.ctx && it.ctx !== lastCtx) h += `<div class="ctx"><div class="lab">${T.ctx}</div>${it.ctx}</div>`;
+    else if (it.ctx) h += `<div class="mut" style="margin-bottom:6px">${T.same}</div>`;
     lastCtx = it.ctx || null;
     if (it.fig) h += `<div class="fig">${it.fig()}</div>`;
     h += `<div class="q">${j + 1}. ${it.q}</div><div class="body"></div><div class="fbx"></div></div>`;
     if (!s.done) open = false;
   });
-  if (mDone(i)) h += doneBox(i);
-  h += `<div class="teacher noprint">Docente: <input id="tc" type="password" class="n" autocomplete="off"> <button class="sec" id="tgo">Sblocca questo mattoncino</button> <span id="tmsg" class="mut"></span></div>`;
+  if (mDone(i)) h += `<div class="done-box"><h3 style="margin-top:0">${T.won}</h3><p>${T.wonP(m.t)}</p>${i + 1 < M.length ? `<button onclick="go(${i + 1})">${T.next} ${M[i + 1].t} →</button>` : `<button onclick="go(${M.length})">${T.toPag}</button>`}</div>`;
+  h += `<div class="teacher noprint">${T.teacher} <input id="tc" type="password" class="n" autocomplete="off"> <button class="sec" id="tgo">${T.unlock}</button> <span id="tmsg" class="mut"></span></div>`;
   $('main').innerHTML = h;
-  m.items.forEach(it => drawItem(it));
-  $('tgo').onclick = () => { if ($('tc').value.trim().toLowerCase() === TEACHER) { S.unlocked[i] = true; save(); render(); } else $('tmsg').textContent = 'codice errato'; };
+  m.items.forEach(drawItem);
+  $('tgo').onclick = () => { if ($('tc').value.trim().toLowerCase() === CONFIG.teacher) { S.unlocked[i] = true; save(); render(); } else $('tmsg').textContent = T.badCode; };
 }
-function doneBox(i) {
-  const nxt = i + 1 < M.length ? `<button onclick="go(${i + 1})">Prossimo mattoncino: ${M[i + 1].t} →</button>` : `<button onclick="go(${M.length})">Vedi la tua pagella →</button>`;
-  return `<div class="done-box"><h3 style="margin-top:0">🧱 Mattoncino conquistato!</h3><p>Hai messo da parte <b>${M[i].t}</b>: questo ormai lo sai fare.</p>${nxt}</div>`;
-}
-
-/* ---------- esercizi ---------- */
 function drawItem(it) {
   const box = $('it-' + it.id), s = st(it.id), body = box.querySelector('.body'), fbx = box.querySelector('.fbx');
   if (it.t === 'mc') {
     body.innerHTML = `<div class="opts">${it.o.map((o, k) => `<button class="opt ${s.done && k === it.c ? 'right' : ''} ${s.wrong.includes(k) ? 'wrong' : ''}" data-k="${k}" ${s.done ? 'disabled' : ''}>${String.fromCharCode(65 + k)} · ${o}</button>`).join('')}</div>`;
     body.querySelectorAll('.opt').forEach(b => b.onclick = () => answer(it, +b.dataset.k));
   } else {
-    const inp = it.t === 'sci'
-      ? `<input class="n" inputmode="decimal" id="a-${it.id}" placeholder="es. 3,5"> × 10 <sup><input class="e" inputmode="numeric" id="x-${it.id}" placeholder="exp"></sup> ${it.unit}`
-      : `${it.pre || ''} <input class="n" inputmode="decimal" id="a-${it.id}"> ${it.unit}`;
-    body.innerHTML = `<div class="row">${inp} <button id="b-${it.id}" ${s.done ? 'disabled' : ''}>Controlla</button></div>` + (it.t === 'sci' ? `<div class="mut" style="margin-top:6px">Scrivi il risultato in notazione scientifica: un numero e l'esponente di 10 (anche negativo, es. −6).</div>` : '');
+    const inp = it.t === 'sci' ? `<input class="n" inputmode="decimal" id="a-${it.id}" placeholder="${T.eg}"> × 10 <sup><input class="e" inputmode="numeric" id="x-${it.id}" placeholder="${T.exp}"></sup> ${it.unit}` : `${it.pre || ''} <input class="n" inputmode="decimal" id="a-${it.id}"> ${it.unit}`;
+    body.innerHTML = `<div class="row">${inp} <button id="b-${it.id}" ${s.done ? 'disabled' : ''}>${T.check}</button></div>` + (it.t === 'sci' ? `<div class="mut" style="margin-top:6px">${T.sciHelp}</div>` : '');
     if (s.val) { $('a-' + it.id).value = s.val[0]; if (it.t === 'sci') $('x-' + it.id).value = s.val[1]; }
     $('b-' + it.id).onclick = () => answer(it);
     body.querySelectorAll('input').forEach(x => x.onkeydown = e => { if (e.key === 'Enter') answer(it); });
   }
-  if (s.done) fbx.innerHTML = `<div class="fb"><span class="ok">✓ ${s.coins ? 'Giusto!' : 'Ecco la risposta.'}</span>${s.coins ? ` <span class="pop">+${s.coins} 🪙</span>` : ''}<br>${it.ex}</div>`;
+  if (s.done) fbx.innerHTML = `<div class="fb"><span class="ok">✓ ${s.coins ? T.right : T.shown}</span>${s.coins ? ` <span class="pop">+${s.coins} ⭐</span>` : ''}<br>${it.ex}</div>`;
   else if (s.lastFb) fbx.innerHTML = s.lastFb;
 }
 function answer(it, k) {
   const s = st(it.id); if (s.done) return;
   let right, fb = '';
-  if (it.t === 'mc') { right = k === it.c; if (!right) { if (!s.wrong.includes(k)) s.wrong.push(k); fb = it.fb[k] || ''; } }
+  if (it.t === 'mc') { right = k === it.c; if (!right) { if (!s.wrong.includes(k)) s.wrong.push(k); fb = (it.fb || {})[k] || ''; } }
   else {
     const a = num($('a-' + it.id).value), x = it.t === 'sci' ? num($('x-' + it.id).value) : 0;
-    if (!isFinite(a) || !isFinite(x)) { $('it-' + it.id).querySelector('.fbx').innerHTML = `<div class="fb ko">Scrivi un numero${it.t === 'sci' ? ' e un esponente' : ''}.</div>`; return; }
+    if (!isFinite(a) || !isFinite(x)) { $('it-' + it.id).querySelector('.fbx').innerHTML = `<div class="fb ko">${T.needNum}${it.t === 'sci' ? T.andExp : ''}.</div>`; return; }
     const v = a * Math.pow(10, x); right = Math.abs(v - it.ans) <= it.tol * Math.abs(it.ans);
     s.val = [$('a-' + it.id).value, it.t === 'sci' ? $('x-' + it.id).value : ''];
-    if (!right) { const r = v / it.ans; fb = (r > 0 && Math.abs(Math.log10(r) - Math.round(Math.log10(r))) < .02 && Math.round(Math.log10(r)) !== 0) ? 'Le cifre sono giuste ma l\'esponente no: controlla le potenze di 10 (e le unità: cm → m, μC → C, nC → C).' : 'Non ancora.'; }
+    if (!right) { const r = v / it.ans; fb = (r > 0 && Math.abs(Math.log10(r) - Math.round(Math.log10(r))) < .02 && Math.round(Math.log10(r)) !== 0) ? T.expo : T.notYet; }
   }
   s.tries++;
   if (right) {
     s.done = true; s.coins = s.tries === 1 ? 3 : s.tries === 2 ? 1 : 0; s.first = s.tries === 1; s.lastFb = '';
-    if (s.first) { S.streak++; if (S.streak % 3 === 0) { S.bonus += 2; toast('🔥 Tre di fila! +2 🪙'); } } else S.streak = 0;
+    if (s.first) { S.streak++; if (S.streak % 3 === 0) { S.bonus += 2; toast(T.streak); } } else S.streak = 0;
   } else {
     S.streak = 0;
-    const help = s.tries >= 1 && it.hint ? `<br><b>Suggerimento:</b> ${it.hint}` : '';
+    const help = it.hint ? `<br><b>${T.hint}</b> ${it.hint}` : '';
     if (s.tries >= 3 || (it.t === 'mc' && s.tries >= 2 && it.o.length <= 3)) { s.done = true; s.coins = 0; s.first = false; s.lastFb = ''; }
-    else s.lastFb = `<div class="fb"><span class="ko">✗ ${fb}</span>${help}<br><span class="mut">Riprova: al prossimo tentativo vale ancora ${s.tries === 1 ? '1 moneta' : 'la soluzione'}.</span></div>`;
+    else s.lastFb = `<div class="fb"><span class="ko">✗ ${fb}</span>${help}<br><span class="mut">${s.tries === 1 ? T.retry1 : T.retry2}</span></div>`;
   }
-  const i = M.findIndex(m => m.id === it.m), wasDone = !!S.badges[M[i].id];
-  if (M[i].items.every(x => st(x.id).done) && !wasDone) { S.badges[M[i].id] = true; save(); toast('🧱 Mattoncino conquistato! +5 🪙'); }
-  save(); coinBump(); brick(i); nav();
+  const i = M.findIndex(m => m.id === it.m);
+  if (M[i].items.every(x => st(x.id).done) && !S.badges[M[i].id]) { S.badges[M[i].id] = true; save(); toast(T.wonT(2 + (mPerfect(i) ? 1 : 0))); }
+  save(); ptsBump(); brick(i); nav();
   const nxt = document.querySelector('.item:not(.done):not(.locked)'); if (right && nxt) nxt.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
-
-/* ---------- pagella ---------- */
 function pagella() {
   let rows = '', review = [];
   M.forEach((m, i) => {
-    const f = m.items.filter(it => st(it.id).first).length;
-    rows += `<tr><td>🧱 ${m.t}</td><td>${f} / ${m.items.length}</td><td>🪙 ${mCoins(i)}</td></tr>`;
+    rows += `<tr><td>🧱 ${m.t}</td><td>${m.items.filter(it => st(it.id).first).length} / ${m.items.length}</td><td>⭐ ${mPts(i)}</td></tr>`;
     m.items.forEach((it, j) => { if (!st(it.id).first) review.push(`<li><b>${m.t} · ${j + 1}</b> — ${it.q.replace(/<[^>]+>/g, '').slice(0, 110)}</li>`); });
   });
-  $('main').innerHTML = `<h2>La pagella di ${esc(S.name)}</h2>
-  <p>Monete totali: <b>🪙 ${total()}</b> (di cui bonus serie: ${S.bonus}).</p>
-  <div class="card"><table><tr><th>Mattoncino</th><th>Giusti al primo colpo</th><th>Monete</th></tr>${rows}</table></div>
-  ${review.length ? `<h3>Da ripassare</h3><p>Questi li hai sbagliati al primo tentativo: sono i primi da rifare a casa.</p><ul>${review.join('')}</ul>` : '<h3>Tutto giusto al primo colpo. Complimenti.</h3>'}
-  <p class="mut">Mostra questa pagina al docente prima di chiudere.</p>
-  <div class="row noprint"><button onclick="print()">Salva in PDF</button><button class="sec" id="reset">Ricomincia da capo</button></div>`;
-  $('reset').onclick = () => { if (confirm('Cancellare tutti i progressi e le monete?')) { S = blank(); save(); go(-1); } };
+  $('main').innerHTML = `<h2>${T.pagT(esc(S.name))}</h2>
+  <p>${T.total}: <b>⭐ ${total()}</b> (${T.bonus}: ${S.bonus}) · ${T.coinsE}: <b>🪙 ${earnedHere()}</b></p>
+  <div class="card"><table><tr><th>${T.thB}</th><th>${T.thF}</th><th>${T.thP}</th></tr>${rows}</table></div>
+  ${review.length ? `<h3>${T.review}</h3><p>${T.reviewP}</p><ul>${review.join('')}</ul>` : `<h3>${T.allOk}</h3>`}
+  <p class="mut">${T.show}</p>
+  <div class="row noprint"><button onclick="print()">${T.pdf}</button><button class="sec" id="reset">${T.reset}</button></div>`;
+  $('reset').onclick = () => { if (confirm(T.resetQ)) { S = blank(); save(); go(-1); } };
 }
-
-/* ---------- tema ---------- */
-function setTheme(t) { document.documentElement.dataset.theme = t; $('theme').textContent = t === 'dark' ? '☀' : '☾'; try { localStorage.setItem(TKEY, t); } catch {} if (S.tab >= 0 && S.tab < M.length) brick(S.tab); }
+function setTheme(t) { document.documentElement.dataset.theme = t; $('theme').textContent = t === 'dark' ? '☀' : '☾'; try { localStorage.setItem(TKEY, t); } catch {} applySkin(); if (S.tab >= 0 && S.tab < M.length) brick(S.tab); }
 let th0 = null; try { th0 = localStorage.getItem(TKEY); } catch {}
 $('theme').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
 setTheme(th0 || 'light');
