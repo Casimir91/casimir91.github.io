@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Telecomando</title>
+<style>
+  :root{--bg:#0d3b2e;--fg:#f4f1ea;--acc:#ff7a59;--mut:#9fc4b6}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+  .view{display:none;height:100%}
+  .view.on{display:flex}
+  .center{flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}
+  h1{margin:0;font-size:1.6rem}
+  p{margin:0;color:var(--mut);max-width:34rem;line-height:1.4}
+  button,.btn{font:inherit;color:var(--fg);background:#14533f;border:2px solid #1f7a5c;border-radius:16px;padding:16px 26px;font-size:1.2rem}
+  button.big{background:var(--acc);border-color:var(--acc);color:#1b1b1b;font-weight:700}
+  input{font:inherit;font-size:1.6rem;letter-spacing:.2em;text-transform:uppercase;text-align:center;width:11em;padding:12px;border-radius:12px;border:2px solid #1f7a5c;background:#0a2f24;color:var(--fg)}
+  .code{font-size:3.2rem;font-weight:800;letter-spacing:.25em;color:var(--acc)}
+  .small{font-size:.85rem;word-break:break-all}
+
+  /* LIM */
+  #lim{position:relative}
+  #frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+  #overlay{position:absolute;inset:0;z-index:5;background:var(--bg)}
+  #badge{position:fixed;right:10px;bottom:8px;z-index:9;font-size:.8rem;padding:4px 10px;border-radius:99px;
+         background:rgba(0,0,0,.55);color:#fff;pointer-events:none;opacity:0;transition:opacity .4s}
+  #badge.show{opacity:1}
+
+  /* telefono */
+  #tel{flex-direction:column;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}
+  #pad{flex:1;display:flex;gap:12px;min-height:0}
+  #pad button{flex:1;font-size:4.5rem;border-radius:24px;touch-action:manipulation}
+  #pad #next{flex:2;background:var(--acc);border-color:var(--acc);color:#1b1b1b}
+  #pad button:active{transform:scale(.97);filter:brightness(1.15)}
+  #bar{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 2px;font-size:.9rem;color:var(--mut)}
+  #bar button{padding:8px 16px;font-size:1.1rem;border-radius:12px}
+  #stat{flex:1;text-align:center}
+  @media (orientation:portrait){#pad{flex-direction:column}}
+</style>
+</head>
+<body>
+
+<!-- Scelta iniziale -->
+<section id="home" class="view center">
+  <h1>Telecomando slide</h1>
+  <p>Apri questa stessa pagina su due dispositivi: sul computer della LIM e sul telefono.</p>
+  <button class="big" id="b-lim">Sono la LIM</button>
+  <button id="b-tel">Sono il telefono</button>
+</section>
+
+<!-- LIM -->
+<section id="lim" class="view">
+  <div id="overlay" class="view on center">
+    <h1>Pronto sulla LIM</h1>
+    <p>Sul telefono apri questa pagina, scegli "Sono il telefono" e inserisci il codice:</p>
+    <div class="code" id="code"></div>
+    <p class="small">oppure apri direttamente<br><span id="link"></span></p>
+    <button class="big" id="go">Tocca per iniziare la lezione</button>
+  </div>
+  <iframe id="frame" allow="autoplay; fullscreen" allowfullscreen title="lezione"></iframe>
+</section>
+<div id="badge"></div>
+
+<!-- Telefono -->
+<section id="tel" class="view">
+  <div id="setup" class="view center" style="display:none">
+    <h1>Inserisci il codice</h1>
+    <p>È il codice di 6 caratteri mostrato sulla LIM.</p>
+    <input id="codein" maxlength="6" autocapitalize="characters" autocomplete="off" spellcheck="false">
+    <button class="big" id="ok">Collega</button>
+  </div>
+  <div id="pad">
+    <button id="prev" aria-label="Indietro">◀</button>
+    <button id="next" aria-label="Avanti">▶</button>
+  </div>
+  <div id="bar">
+    <button id="mute" aria-label="Audio on/off">🔊</button>
+    <span id="stat">—</span>
+    <button id="change" aria-label="Cambia codice">⚙︎</button>
+  </div>
+</section>
+
+<script>
+(function(){
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const params = new URLSearchParams(location.search);
+  // Servizio di messaggi. Con ?r=https://tuo-server/ si può usarne un altro.
+  const RELAY = (params.get('r') || 'https://ntfy.sh/').replace(/\/?$/, '/');
+
+  const store = {
+    get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+    set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  };
+  const clean = c => (c||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,6);
+  const topic = c => 'frosi-tc-' + c;
+  function newCode(){
+    const a='abcdefghjkmnpqrstuvwxyz23456789', r=crypto.getRandomValues(new Uint8Array(6));
+    return Array.from(r, x => a[x % a.length]).join('');
+  }
+  function view(id){
+    for (const el of document.querySelectorAll('section.view')) el.classList.remove('on');
+    $('#'+id).classList.add('on');
+  }
+
+  /* ---------- scelta ---------- */
+  const mode = params.get('m');
+  if (mode === 'lim') startLim();
+  else if (mode === 'tel') startTel();
+  else {
+    view('home');
+    $('#b-lim').onclick = () => { params.set('m','lim'); location.search = params.toString(); };
+    $('#b-tel').onclick = () => { params.set('m','tel'); location.search = params.toString(); };
+  }
+
+  /* ---------- LIM ---------- */
+  function startLim(){
+    view('lim');
+    let code = clean(params.get('c') || store.get('tc_code'));
+    if (code.length < 6) code = newCode();
+    store.set('tc_code', code);
+    $('#code').textContent = code.toUpperCase();
+    $('#link').textContent = location.origin + location.pathname + '?m=tel&c=' + code;
+
+    const frame = $('#frame');
+    const via = params.get('via') || 'key';           // 'key' (default) oppure 'click'
+    const target = params.get('p') || 'cartone.html'; // pagina da mostrare
+
+    const KEYS = {
+      n:{key:'ArrowRight', code:'ArrowRight', kc:39, sym:'▶'},
+      p:{key:'ArrowLeft',  code:'ArrowLeft',  kc:37, sym:'◀'},
+      m:{key:'m',          code:'KeyM',       kc:77, sym:'🔊'}
+    };
+
+    function pressKey(win, type, k){
+      const ev = new win.KeyboardEvent(type, {key:k.key, code:k.code, keyCode:k.kc, which:k.kc, bubbles:true, cancelable:true});
+      try{
+        Object.defineProperty(ev,'keyCode',{get:()=>k.kc});
+        Object.defineProperty(ev,'which',{get:()=>k.kc});
+      }catch(e){}
+      const d = win.document;
+      const t = (d.activeElement && d.activeElement !== d.documentElement) ? d.activeElement : d.body;
+      t.dispatchEvent(ev);
+    }
+    function clickSymbol(doc, sym){
+      const els = Array.from(doc.querySelectorAll('button,[role=button],a,div,span'));
+      const el = els.find(e => e.children.length === 0 && e.textContent.trim().indexOf(sym) === 0);
+      if (el) { el.click(); return true; }
+      return false;
+    }
+    function act(cmd){
+      const k = KEYS[cmd]; if (!k) return;
+      let win;
+      try{ win = frame.contentWindow; void win.document; }catch(e){ badge('⚠ la pagina non è dello stesso sito', true); return; }
+      if (via === 'click' && clickSymbol(win.document, k.sym)) return;
+      pressKey(win, 'keydown', k);
+      pressKey(win, 'keyup', k);
+    }
+
+    // la lezione si carica subito sotto la copertina: il tocco su "Inizia" vale
+    // anche per la pagina nell'iframe (stesso sito) e sblocca l'audio
+    frame.src = target;
+    $('#go').onclick = async () => {
+      $('#overlay').classList.remove('on');
+      try{ await document.documentElement.requestFullscreen(); }catch(e){}
+    };
+
+    // ascolto
+    const seen = new Set();
+    let timer;
+    function badge(txt, keep){
+      const b = $('#badge'); b.textContent = txt; b.classList.add('show');
+      clearTimeout(timer);
+      if (!keep) timer = setTimeout(() => b.classList.remove('show'), 3500);
+    }
+    function listen(){
+      const es = new EventSource(RELAY + topic(code) + '/sse');
+      es.addEventListener('open',  () => badge('● in ascolto'));
+      es.addEventListener('error', () => badge('○ riconnessione…', true));
+      es.addEventListener('message', e => {
+        let d; try{ d = JSON.parse(e.data); }catch(x){ return; }
+        if (d.event !== 'message' || seen.has(d.id)) return;
+        seen.add(d.id);
+        if (d.message === 'hi') { badge('📱 telefono collegato'); return; }
+        act(d.message);
+      });
+    }
+    listen();
+  }
+
+  /* ---------- telefono ---------- */
+  function startTel(){
+    view('tel');
+    let code = clean(params.get('c') || store.get('tc_code'));
+    const stat = $('#stat');
+
+    function askCode(){
+      $('#pad').style.display = 'none'; $('#bar').style.display = 'none';
+      $('#setup').style.display = 'flex'; $('#codein').focus();
+    }
+    $('#ok').onclick = () => {
+      const c = clean($('#codein').value);
+      if (c.length < 6) { $('#codein').focus(); return; }
+      store.set('tc_code', c); params.set('c', c); location.search = params.toString();
+    };
+    $('#change').onclick = askCode;
+    if (code.length < 6) { askCode(); return; }
+    store.set('tc_code', code);
+
+    async function send(cmd){
+      stat.textContent = '…';
+      try{
+        const r = await fetch(RELAY + topic(code), {method:'POST', body:cmd});
+        stat.textContent = r.ok ? '✓ inviato' : ('errore ' + r.status + (r.status===429 ? ' (troppo veloce)' : ''));
+      }catch(e){ stat.textContent = '⚠ rete non raggiungibile'; }
+    }
+    $('#next').onclick = () => send('n');
+    $('#prev').onclick = () => send('p');
+    $('#mute').onclick = () => send('m');
+    document.addEventListener('keydown', e => {            // utile per provare da PC
+      if (e.key === 'ArrowRight' || e.key === ' ') send('n');
+      else if (e.key === 'ArrowLeft') send('p');
+    });
+    // tieni acceso lo schermo
+    let lock;
+    async function wake(){ try{ lock = await navigator.wakeLock.request('screen'); }catch(e){} }
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wake(); });
+    document.addEventListener('pointerdown', wake, {once:true});
+    send('hi');
+  }
+})();
+</script>
+</body>
+</html>
