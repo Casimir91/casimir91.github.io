@@ -71,12 +71,26 @@ dialog#shop::backdrop{background:rgba(0,0,0,.6)}
 .sw.on,.st.on{outline:4px solid var(--gold);outline-offset:2px}
 .st{min-width:64px;padding:0 10px;font-size:24px}
 .pr{display:block;font-size:12px;font-weight:800}
+#avatar{float:left;margin:2px 12px 6px 0;width:96px;min-height:0;padding:3px 5px;border:3px solid var(--p);border-radius:16px;background:var(--bg);box-shadow:0 3px 0 var(--p);display:block}
+#avatar svg{width:100%;height:auto}
+header nav{clear:both}
+@media(max-width:560px){#avatar{width:58px;padding:2px 3px;border-width:2px;border-radius:12px;margin-right:8px;box-shadow:0 2px 0 var(--p)}}
+#sbar{position:sticky;top:0;z-index:3;background:var(--bg);display:flex;gap:14px;align-items:center;margin:0 -26px 8px;padding:0 26px 8px;border-bottom:2px solid var(--line)}
+#avShop{width:150px;flex:none;border:3px solid var(--p);border-radius:16px;padding:4px;background:var(--bg)}
+@media(max-width:560px){#avShop{width:96px}#sbar h2{font-size:22px}#sbar .card{font-size:15px}#sbar button{min-height:40px;padding:0 14px;font-size:15px}#sbar{gap:10px}#sbar{margin:0 -18px 8px;padding:0 18px 8px}dialog#shop{padding:22px 18px}}
+@media(max-height:520px){#sbar{position:static}}
+.tx{min-height:54px;padding:4px 14px;font-size:16px;line-height:1.15}.tx small{display:block;font-size:12px;font-weight:700;color:var(--mut)}.tx.lk{opacity:.7}
+.fl{min-height:50px;padding:4px 8px}.fl svg{width:42px;height:28px}
+.tx.on,.fl.on{outline:4px solid var(--gold);outline-offset:2px}
+#tstack{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;display:flex;flex-direction:column-reverse;align-items:center;gap:10px;z-index:30;width:min(94vw,600px);pointer-events:none}
+#tstack .toast{position:static;transform:none;max-width:100%;font-size:18px;text-align:center;padding:12px 20px}
 @media print{header,nav,.noprint{display:none!important}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header class="noprint"><div class="in">
+<button id="avatar" type="button" aria-label="Blitz"><svg id="avSvg" viewBox="-146 -284 336 296"></svg></button>
 <button id="theme" class="hb" aria-label="Tema chiaro o scuro">☾</button>
 <button id="shopBtn" class="hb pulse"></button>
 <span id="pts">⭐ 0</span>
@@ -85,11 +99,13 @@ dialog#shop::backdrop{background:rgba(0,0,0,.6)}
 <nav id="nav"></nav>
 </div></header>
 <dialog id="shop">
- <h2 style="margin:0 0 6px" id="shTitle"></h2>
+ <div id="sbar"><svg id="avShop" viewBox="-146 -284 336 296"></svg><div style="flex:1"><h2 style="margin:0 0 6px" id="shTitle"></h2><div id="buyBar" class="card" style="margin:0;padding:8px 12px"></div></div></div>
  <p class="mut" id="shNote" style="margin:0 0 10px"></p>
- <div id="buyBar" class="card" style="margin:10px 0;padding:10px 14px"></div>
+ <b id="shTexL"></b><div id="shTex" class="row" style="margin:8px 0 16px"></div>
  <b id="shColL"></b><div id="shSkin" class="row" style="margin:8px 0 16px"></div>
  <b id="shStkL"></b><div id="shStk" class="row" style="margin:8px 0 16px"></div>
+ <b id="shFlagL"></b><div id="shFlag" class="row" style="margin:8px 0 16px"></div>
+ <b id="shTxtL"></b><div class="row" style="margin:8px 0 16px"><input id="shTxt" class="n" maxlength="6" autocomplete="off" style="width:150px"></div>
  <div class="row"><button id="shClose"></button><button id="pExp" class="sec"></button><button id="pImpB" class="sec"></button><input type="file" id="pImp" accept=".json,application/json" hidden></div>
  <p class="mut" id="pMsg"></p>
 </dialog>
@@ -176,23 +192,33 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const num = s => { s = String(s).trim().replace(/\s/g, '').replace(',', '.').replace('−', '-'); return s === '' ? NaN : Number(s); };
 const L = {
   it: { home: 'Inizio', pag: 'Pagella', welcome: 'Benvenuto in palestra', intro: 'Qui si lavora <b>un mattoncino alla volta</b>. Ogni mattoncino è un pezzo di fisica che, una volta conquistato, resta tuo.',
-    rules: 'Le regole del gioco', r1: '⭐ Risposta giusta al primo tentativo: <b>3 punti</b>. Al secondo: <b>1 punto</b>.', r2: '🔥 Tre risposte giuste di fila al primo colpo: <b>+2 punti</b>.', r3: '🧱 Mattoncino completo: <b>+5 punti</b> e <b>2 monete 🪙</b>, più <b>1 moneta</b> se era tutto giusto al primo colpo. Si apre il mattoncino successivo.', r4: '🎭 Con le monete compri colori e adesivi: sono le stesse monete dei laboratori, e ciò che compri resta tuo.', r5: '📖 Quando c\'è un testo verde, <b>leggilo tutto</b> prima di rispondere: le prime domande servono a capire che cosa chiede il problema.', r6: 'Se sbagli, leggi il suggerimento: è lì per aiutarti, non per punirti. Punti e monete servono al gioco, non al voto.',
+    rules: 'Le regole del gioco', r1: '⭐ Risposta giusta al primo tentativo: <b>3 punti</b>. Al secondo: <b>1 punto</b>.', r2: '🔥 Tre risposte giuste di fila al primo colpo: <b>+2 punti</b>.', r3: '🧱 Mattoncino completo: <b>+5 punti</b> e <b>2 monete 🪙</b>, più <b>1 moneta</b> se era tutto giusto al primo colpo. Si apre il mattoncino successivo.', r4: '🎭 Con le monete vesti <b>Blitz</b>, il tuo avatar, con texture, adesivi e bandiere, e cambi i colori dell\'app: sono le stesse monete dei laboratori, e ciò che compri resta tuo.', r5: '📖 Quando c\'è un testo verde, <b>leggilo tutto</b> prima di rispondere: le prime domande servono a capire che cosa chiede il problema.', r6: 'Se sbagli, leggi il suggerimento: è lì per aiutarti, non per punirti. Punti e monete servono al gioco, non al voto.',
     name: 'Nome e cognome', start: 'Comincia', needName: 'Scrivi nome e cognome.', brick: 'Mattoncino', of: 'di', exDone: 'esercizi', inBrick: 'in questo mattoncino', ctx: '📖 Testo del problema', same: '📖 Stesso testo del problema qui sopra.',
     check: 'Controlla', sciHelp: 'Scrivi il risultato in notazione scientifica: un numero e l\'esponente di 10 (anche negativo, es. −6).', eg: 'es. 3,5', exp: 'esp',
     right: 'Giusto!', shown: 'Ecco la risposta.', hint: 'Suggerimento:', retry1: 'Riprova: al prossimo tentativo vale ancora 1 punto.', retry2: 'Riprova: al prossimo tentativo vedrai la soluzione.', notYet: 'Non ancora.', expo: 'Le cifre sono giuste ma l\'esponente no: controlla le potenze di 10 (e le unità: cm → m, μC → C, nC → C).', needNum: 'Scrivi un numero', andExp: ' e un esponente',
     won: '🧱 Mattoncino conquistato!', wonP: b => `Hai messo da parte <b>${b}</b>: questo ormai lo sai fare.`, next: 'Prossimo mattoncino:', toPag: 'Vedi la tua pagella →', streak: '🔥 Tre di fila! +2 ⭐', wonT: c => `🧱 Mattoncino conquistato! +5 ⭐ +${c} 🪙`,
     teacher: 'Docente:', unlock: 'Sblocca questo mattoncino', badCode: 'codice errato',
     pagT: n => `La pagella di ${n}`, total: 'Punti', bonus: 'di cui bonus serie', coinsE: 'Monete guadagnate in questa palestra', thB: 'Mattoncino', thF: 'Giusti al primo colpo', thP: 'Punti', review: 'Da ripassare', reviewP: 'Questi li hai sbagliati al primo tentativo: sono i primi da rifare a casa.', allOk: 'Tutto giusto al primo colpo. Complimenti.', show: 'Mostra questa pagina al docente prima di chiudere.', pdf: 'Salva in PDF', reset: 'Ricomincia da capo', resetQ: 'Cancellare i progressi di questa palestra? Monete e skin restano.',
-    shopB: w => `🎭 Skin · 🪙 ${w}`, shTitle: w => `🎭 Skin · ${w} 🪙`, shNote: 'Le monete sono le stesse dei laboratori: si guadagnano con i mattoncini e con i livelli dei lab. Ciò che compri resta tuo anche nei prossimi laboratori e nelle prossime palestre.', col: 'Colori dell\'app', stk: 'Adesivo accanto al tuo nome', close: 'Chiudi', exp: '⬇ Scarica il profilo', imp: '⬆ Carica un profilo', tryIt: 'Clicca un oggetto per provarlo: lo compri solo se ti piace.', prev: 'Anteprima:', buy: p => `Compra e indossa · ${p} 🪙`, cancel: 'Annulla', poor: w => `ne hai ${w}: conquista altri mattoncini`, need: (p, w) => `Ti servono ${p} 🪙: ne hai ${w}.`, bought: p => `Comprato per ${p} 🪙`, expOk: 'Profilo scaricato: caricalo se usi un altro computer.', impOk: '✓ Profilo caricato.', impBad: '✗ File non valido o modificato a mano.', impErr: '✗ Non riesco a leggere il file.', colors: 'colori', sticker: 'adesivo' },
+    shopB: w => `🎭 Skin · 🪙 ${w}`, shTitle: w => `🎭 Skin · ${w} 🪙`, shNote: 'Blitz è il tuo avatar e ti segue nelle prossime palestre. Le monete sono le stesse dei laboratori: si guadagnano con i mattoncini e con i livelli dei lab. Ciò che compri resta tuo anche nei prossimi laboratori e nelle prossime palestre.', col: 'Colori dell\'app', stk: 'Adesivo su Blitz e accanto al tuo nome', close: 'Chiudi', expP: '⬇ Scarica il profilo', imp: '⬆ Carica un profilo', tryIt: 'Clicca un oggetto per provarlo: lo compri solo se ti piace.', prev: 'Anteprima:', buy: p => `Compra e indossa · ${p} 🪙`, cancel: 'Annulla', poor: w => `ne hai ${w}: conquista altri mattoncini`, need: (p, w) => `Ti servono ${p} 🪙: ne hai ${w}.`, bought: p => `Comprato per ${p} 🪙`, expOk: 'Profilo scaricato: caricalo se usi un altro computer.', impOk: '✓ Profilo caricato.', impBad: '✗ File non valido o modificato a mano.', impErr: '✗ Non riesco a leggere il file.', colors: 'colori', sticker: 'adesivo', texW: 'texture', flagW: 'bandiera', txtW: 'scritta',
+    texL: 'Texture di Blitz', flagL: 'Bandiera', txtL: 'Scritta su Blitz (5 🪙 la prima volta, poi gratis)',
+    texN: { liscio: 'Liscio', pixel: 'Blocchi pixel', mimetica: 'Leopardo', neon: 'Neon', diamante: 'Diamante', oro: 'Oro · LEGGENDARIO', olografico: 'Olografico · MITICO' },
+    flagN: { it: 'Italia', us: 'Stati Uniti', fr: 'Francia', de: 'Germania', es: 'Spagna', jp: 'Giappone', br: 'Brasile', ar: 'Argentina', ua: 'Ucraina', ro: 'Romania', gr: 'Grecia' },
+    wNeon: n => `completa ${n} mattoncini`, wDia: 'completa tutti i mattoncini', wGold: n => `tutti i mattoncini, con al massimo ${n} errori`, wHolo: 'tutto giusto al primo tentativo',
+    unlT: n => `🎁 Sbloccata la texture ${n}: la trovi in 🎭`, holoT: '🌈 OLOGRAFICO: tutto giusto al primo colpo! È tuo, gratis, anche nei prossimi laboratori' },
   en: { home: 'Start', pag: 'Report', welcome: 'Welcome to the gym', intro: 'Here you work <b>one brick at a time</b>. Each brick is a piece of physics: once you have earned it, it is yours.',
-    rules: 'Rules of the game', r1: '⭐ Right at the first attempt: <b>3 points</b>. At the second: <b>1 point</b>.', r2: '🔥 Three right in a row at the first attempt: <b>+2 points</b>.', r3: '🧱 Brick completed: <b>+5 points</b> and <b>2 coins 🪙</b>, plus <b>1 coin</b> if everything was right at the first attempt. The next brick opens.', r4: '🎭 Spend coins on colours and stickers: they are the same coins as in the labs, and what you buy stays yours.', r5: '📖 When there is a green text, <b>read all of it</b> before answering: the first questions check what the problem is asking.', r6: 'If you get it wrong, read the hint: it is there to help you. Points and coins are for the game, not for your mark.',
+    rules: 'Rules of the game', r1: '⭐ Right at the first attempt: <b>3 points</b>. At the second: <b>1 point</b>.', r2: '🔥 Three right in a row at the first attempt: <b>+2 points</b>.', r3: '🧱 Brick completed: <b>+5 points</b> and <b>2 coins 🪙</b>, plus <b>1 coin</b> if everything was right at the first attempt. The next brick opens.', r4: '🎭 Spend coins to dress <b>Blitz</b>, your avatar, with textures, stickers and flags, and to change the app colours: they are the same coins as in the labs, and what you buy stays yours.', r5: '📖 When there is a green text, <b>read all of it</b> before answering: the first questions check what the problem is asking.', r6: 'If you get it wrong, read the hint: it is there to help you. Points and coins are for the game, not for your mark.',
     name: 'Name and surname', start: 'Start', needName: 'Write your name and surname.', brick: 'Brick', of: 'of', exDone: 'questions', inBrick: 'in this brick', ctx: '📖 The problem', same: '📖 Same problem as above.',
     check: 'Check', sciHelp: 'Write the answer in standard form: a number and the power of 10 (it can be negative, e.g. −6).', eg: 'e.g. 3.5', exp: 'exp',
     right: 'Correct!', shown: 'Here is the answer.', hint: 'Hint:', retry1: 'Try again: the next attempt is still worth 1 point.', retry2: 'Try again: after the next attempt you will see the solution.', notYet: 'Not yet.', expo: 'The digits are right but the power of 10 is not: check the powers of ten (and the units: cm → m, μC → C, nC → C).', needNum: 'Write a number', andExp: ' and a power',
     won: '🧱 Brick earned!', wonP: b => `<b>${b}</b> is now yours: you can do this.`, next: 'Next brick:', toPag: 'See your report →', streak: '🔥 Three in a row! +2 ⭐', wonT: c => `🧱 Brick earned! +5 ⭐ +${c} 🪙`,
     teacher: 'Teacher:', unlock: 'Unlock this brick', badCode: 'wrong code',
     pagT: n => `Report: ${n}`, total: 'Points', bonus: 'streak bonus', coinsE: 'Coins earned in this gym', thB: 'Brick', thF: 'Right at first attempt', thP: 'Points', review: 'To revise', reviewP: 'You got these wrong at the first attempt: redo them first at home.', allOk: 'All right at the first attempt. Well done.', show: 'Show this page to your teacher before closing.', pdf: 'Save as PDF', reset: 'Start again', resetQ: 'Delete your progress in this gym? Coins and skins stay.',
-    shopB: w => `🎭 Skins · 🪙 ${w}`, shTitle: w => `🎭 Skins · ${w} 🪙`, shNote: 'These are the same coins as in the labs: you earn them with bricks and lab levels. What you buy stays yours in the next labs and gyms.', col: 'App colours', stk: 'Sticker next to your name', close: 'Close', exp: '⬇ Download profile', imp: '⬆ Load a profile', tryIt: 'Click an item to try it: you only buy it if you like it.', prev: 'Preview:', buy: p => `Buy and wear · ${p} 🪙`, cancel: 'Cancel', poor: w => `you have ${w}: earn more bricks`, need: (p, w) => `You need ${p} 🪙: you have ${w}.`, bought: p => `Bought for ${p} 🪙`, expOk: 'Profile downloaded: load it if you use another computer.', impOk: '✓ Profile loaded.', impBad: '✗ Invalid or hand-edited file.', impErr: '✗ Cannot read the file.', colors: 'colours', sticker: 'sticker' }
+    shopB: w => `🎭 Skins · 🪙 ${w}`, shTitle: w => `🎭 Skins · ${w} 🪙`, shNote: 'Blitz is your avatar and follows you to the next gyms. These are the same coins as in the labs: you earn them with bricks and lab levels. What you buy stays yours in the next labs and gyms.', col: 'App colours', stk: 'Sticker on Blitz and next to your name', close: 'Close', expP: '⬇ Download profile', imp: '⬆ Load a profile', tryIt: 'Click an item to try it: you only buy it if you like it.', prev: 'Preview:', buy: p => `Buy and wear · ${p} 🪙`, cancel: 'Cancel', poor: w => `you have ${w}: earn more bricks`, need: (p, w) => `You need ${p} 🪙: you have ${w}.`, bought: p => `Bought for ${p} 🪙`, expOk: 'Profile downloaded: load it if you use another computer.', impOk: '✓ Profile loaded.', impBad: '✗ Invalid or hand-edited file.', impErr: '✗ Cannot read the file.', colors: 'colours', sticker: 'sticker', texW: 'texture', flagW: 'flag', txtW: 'text',
+    texL: 'Blitz\'s texture', flagL: 'Flag', txtL: 'Text on Blitz (5 🪙 the first time, then free)',
+    texN: { liscio: 'Plain', pixel: 'Pixel blocks', mimetica: 'Leopard', neon: 'Neon', diamante: 'Diamond', oro: 'Gold · LEGENDARY', olografico: 'Holographic · MYTHIC' },
+    flagN: { it: 'Italy', us: 'United States', fr: 'France', de: 'Germany', es: 'Spain', jp: 'Japan', br: 'Brazil', ar: 'Argentina', ua: 'Ukraine', ro: 'Romania', gr: 'Greece' },
+    wNeon: n => `finish ${n} bricks`, wDia: 'finish all the bricks', wGold: n => `all bricks, with at most ${n} mistakes`, wHolo: 'everything right at the first attempt',
+    unlT: n => `🎁 Texture unlocked: ${n}. You find it in 🎭`, holoT: '🌈 HOLOGRAPHIC: everything right at the first attempt! It is yours, free, in the next labs too' }
 };
 const T = L[CONFIG.lang] || L.it;
 document.documentElement.lang = CONFIG.lang;
@@ -212,18 +238,19 @@ const total = () => M.reduce((a, _, i) => a + mPts(i), 0) + S.bonus;
 
 /* ---------- profilo condiviso con i laboratori: monete e skin (stesso formato del lab di fisica) ---------- */
 const PKEY = 'fisica-' + CONFIG.classe + '-profilo', PSALT = CONFIG.salt;
-const pblank = () => ({ app: PKEY, v: 1, names: [], earned: {}, spent: 0, owned: {}, eq: { tex: 'liscio', stk: '', txt: '', flag: '', skin: 'smeraldo' }, unl: {}, opened: false });
+const pblank = () => ({ app: PKEY, v: 1, names: [], earned: {}, spent: 0, owned: {}, eq: { obj: 'blitz', tex: 'liscio', stk: '', txt: '', flag: '', skin: 'smeraldo' }, unl: {}, opened: false });
 let P; try { P = Object.assign(pblank(), JSON.parse(localStorage.getItem(PKEY) || 'null') || {}); } catch { P = pblank(); }
-if (!P.eq) P.eq = pblank().eq;
+P.eq = Object.assign({}, pblank().eq, P.eq || {}); P.unl = P.unl || {};
 const savePro = () => { try { localStorage.setItem(PKEY, JSON.stringify(P)); } catch {} };
 const wallet = () => 3 + Object.values(P.earned).reduce((a, b) => a + (+b || 0), 0) - (P.spent || 0);
 function hashP(o) { let h = 5381; const t = PSALT + JSON.stringify(o); for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) >>> 0; return h.toString(36); }
 const earnedHere = () => M.reduce((a, m, i) => a + (S.badges[m.id] ? 2 + (mPerfect(i) ? 1 : 0) : 0), 0);
-function syncWallet() { const e = earnedHere(); if (e > (P.earned[CONFIG.id] || 0)) { P.earned[CONFIG.id] = e; savePro(); } $('shopBtn').textContent = T.shopB(wallet()); $('shopBtn').classList.toggle('pulse', !P.opened); }
+function syncWallet() { try { checkUnlocks(); } catch {} const e = earnedHere(); if (e > (P.earned[CONFIG.id] || 0)) { P.earned[CONFIG.id] = e; savePro(); } $('shopBtn').textContent = T.shopB(wallet()); $('shopBtn').classList.toggle('pulse', !P.opened); }
 const SKINS = { smeraldo: { l: ['#004D43', '#D6336C'], d: ['#7fd6b8', '#ff6fa3'] }, elettrico: { l: ['#1740c9', '#d9540a'], d: ['#7aa2ff', '#ffa24d'] }, magenta: { l: ['#a3127a', '#0a7a68'], d: ['#ff7ad9', '#4de0c4'] }, solare: { l: ['#a64200', '#1a5fd1'], d: ['#ffb454', '#7fb0ff'] }, viola: { l: ['#5b2bd1', '#a87500'], d: ['#b79bff', '#ffd45e'] } };
 const STK = ['', '67', '⚡', '💎', '🔥', '💀', '👑', '🐐', '🧲', '🚀', '🎯', '😎'];
-const PRICE = { stk: { '67': 10, '⚡': 10, '💎': 10 }, stkD: 2, skin: 1 };
-const priceOf = (cat, k) => (k === '' || (cat === 'skin' && k === 'smeraldo')) ? 0 : cat === 'stk' ? (PRICE.stk[k] || PRICE.stkD) : PRICE[cat];
+const FLAGS = ['', 'it', 'us', 'fr', 'de', 'es', 'jp', 'br', 'ar', 'ua', 'ro', 'gr'];
+const PRICE = { tex: { liscio: 0, pixel: 3, mimetica: 3, neon: 10, diamante: 10, oro: 12, olografico: 15 }, stk: { '67': 10, '⚡': 10, '💎': 10 }, stkD: 2, flag: { it: 3, br: 3, ar: 3, gr: 2, fr: 2, es: 2, jp: 2, de: 2, us: 1, ua: 4, ro: 4 }, txt: 5, skin: 1 };
+const priceOf = (cat, k) => (k === '' || (cat === 'skin' && k === 'smeraldo')) ? 0 : cat === 'tex' ? PRICE.tex[k] : cat === 'stk' ? (PRICE.stk[k] || PRICE.stkD) : cat === 'flag' ? PRICE.flag[k] : PRICE[cat];
 const owns = (cat, k) => priceOf(cat, k) === 0 || !!P.owned[cat + ':' + k];
 function buy(cat, k) {
   if (owns(cat, k)) return true;
@@ -231,6 +258,79 @@ function buy(cat, k) {
   if (pr > w) { toast(T.need(pr, w)); $('pMsg').textContent = T.need(pr, w); return false; }
   P.spent = (P.spent || 0) + pr; P.owned[cat + ':' + k] = 1; savePro(); toast(T.bought(pr)); return true;
 }
+/* ---------- texture sbloccabili (stessi nomi e stesso profilo dei laboratori) ---------- */
+const nB = () => M.filter(m => S.badges[m.id]).length;
+const nErr = () => ALL.filter(it => !st(it.id).first).length;
+const half = () => Math.ceil(M.length / 2);
+const TEX = [
+  { k: 'liscio' }, { k: 'pixel' }, { k: 'mimetica' },
+  { k: 'neon', need: () => nB() >= half(), why: () => T.wNeon(half()) },
+  { k: 'diamante', need: () => nB() >= M.length, why: () => T.wDia },
+  { k: 'oro', need: () => nB() >= M.length && nErr() <= 3, why: () => T.wGold(3) },
+  { k: 'olografico', need: () => nB() >= M.length && nErr() === 0, why: () => T.wHolo }
+];
+const texOK = t => !t.need || !!P.unl[t.k];
+function checkUnlocks() {
+  const got = [];
+  TEX.forEach(t => { if (t.need && !P.unl[t.k] && t.need()) { P.unl[t.k] = true; got.push(T.texN[t.k]); if (t.k === 'olografico') P.owned['tex:olografico'] = 1; } });
+  if (got.length) { P.opened = false; savePro(); toast(T.unlT(got.join(' · ')), 4200); if (P.unl.olografico && got.some(n => n === T.texN.olografico)) toast(T.holoT, 4200); }
+}
+/* ---------- Blitz: l'avatar (stesso stile dell'avatar dei laboratori) ---------- */
+function flagSVG(code, x, y, w, h) {
+  const R = (a, b, c, d, col) => `<rect x="${x + a}" y="${y + b}" width="${c}" height="${d}" fill="${col}"/>`;
+  const v3 = cs => cs.map((c, i) => R(i * w / 3, 0, w / 3 + .3, h, c)).join(''), h3 = cs => cs.map((c, i) => R(0, i * h / 3, w, h / 3 + .3, c)).join('');
+  let o = '';
+  if (code === 'it') o = v3(['#009246', '#fff', '#ce2b37']);
+  else if (code === 'fr') o = v3(['#0055a4', '#fff', '#ef4135']);
+  else if (code === 'ro') o = v3(['#002b7f', '#fcd116', '#ce1126']);
+  else if (code === 'de') o = h3(['#000', '#dd0000', '#ffce00']);
+  else if (code === 'ua') o = R(0, 0, w, h / 2, '#0057b7') + R(0, h / 2, w, h / 2, '#ffd700');
+  else if (code === 'es') o = R(0, 0, w, h, '#aa151b') + R(0, h / 4, w, h / 2, '#f1bf00');
+  else if (code === 'ar') o = h3(['#74acdf', '#fff', '#74acdf']) + `<circle cx="${x + w / 2}" cy="${y + h / 2}" r="${h / 8}" fill="#f6b40e"/>`;
+  else if (code === 'jp') o = R(0, 0, w, h, '#fff') + `<circle cx="${x + w / 2}" cy="${y + h / 2}" r="${h * .3}" fill="#bc002d"/>`;
+  else if (code === 'br') o = R(0, 0, w, h, '#009c3b') + `<path d="M${x + w / 2} ${y + h * .1}L${x + w * .9} ${y + h / 2}L${x + w / 2} ${y + h * .9}L${x + w * .1} ${y + h / 2}Z" fill="#ffdf00"/><circle cx="${x + w / 2}" cy="${y + h / 2}" r="${h * .22}" fill="#002776"/>`;
+  else if (code === 'us') { for (let i = 0; i < 7; i++) o += R(0, i * h / 7, w, h / 7 + .3, i % 2 ? '#fff' : '#b22234'); o += R(0, 0, w * .42, h * 4 / 7, '#3c3b6e'); for (let a = 0; a < 3; a++) for (let b = 0; b < 2; b++) o += `<circle cx="${x + w * .08 + a * w * .13}" cy="${y + h * .14 + b * h * .27}" r="${w * .03}" fill="#fff"/>`; }
+  else if (code === 'gr') { for (let i = 0; i < 9; i++) o += R(0, i * h / 9, w, h / 9 + .3, i % 2 ? '#fff' : '#0d5eaf'); o += R(0, 0, h * 5 / 9, h * 5 / 9, '#0d5eaf') + R(h * 2 / 9, 0, h / 9, h * 5 / 9, '#fff') + R(0, h * 2 / 9, h * 5 / 9, h / 9, '#fff'); }
+  return `<g>${o}<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#222" stroke-width="${w > 40 ? 2 : .8}"/></g>`;
+}
+const AV_VB = '-146 -284 336 296';
+function blitzSVG(o) {
+  const id = o.id, t = o.tex || 'liscio', g = o.g || '#004D43', p = o.p || '#D6336C';
+  let c = '#b5651d', m = p, d = '#7a4515', ol = '#2a1a10', hoof = '#2a2a2a', defs = '', over = '', neon = false;
+  const grad = (n, cols) => { defs += `<linearGradient id="${n}-${id}" gradientUnits="userSpaceOnUse" x1="-140" y1="-280" x2="190" y2="0">${cols.map((x, i) => `<stop offset="${(i / (cols.length - 1)).toFixed(2)}" stop-color="${x}"/>`).join('')}</linearGradient>`; return `url(#${n}-${id})`; };
+  if (t === 'oro') { c = m = grad('go', ['#7a5a12', '#ffe28a', '#c9971f', '#fff2c2', '#8f6a16']); d = '#8f6a16'; ol = '#4a3300'; }
+  if (t === 'olografico') { c = m = grad('ho', ['#ff6ec7', '#7afcff', '#feff9c', '#b28dff', '#ff9a8b']); d = '#9a7cff'; ol = '#1a1030'; }
+  if (t === 'diamante') { c = m = grad('di', ['#b9f2ff', '#ffffff', '#7fd3ff', '#e8fbff', '#5fb8e8']); d = '#5fb8e8'; ol = '#073a52'; }
+  if (t === 'neon') { c = m = d = hoof = '#0b0b14'; ol = p; neon = true; defs += `<filter id="gl-${id}" x="-15%" y="-15%" width="130%" height="130%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`; }
+  const BODY = 'M-98,-112 Q-100,-156 -50,-156 Q0,-146 44,-158 L84,-228 Q112,-232 124,-198 L98,-104 Q92,-66 40,-66 L-54,-66 Q-96,-70 -98,-112 Z';
+  const EARS = 'M84,-242 l-2,-32 l20,18 Z M108,-246 l8,-30 l12,26 Z';
+  const HEAD = 'M78,-222 Q82,-252 112,-250 Q140,-246 152,-224 Q184,-218 184,-198 Q182,-176 154,-176 Q128,-176 116,-186 Q80,-188 78,-222 Z';
+  const MANE = 'M82,-246 Q60,-222 60,-196 Q48,-190 52,-168 Q40,-160 42,-146 Q66,-160 74,-186 Q88,-206 96,-236 Z';
+  const TAIL = 'M-94,-128 Q-140,-120 -132,-48 Q-112,-60 -108,-92 Q-100,-108 -86,-112 Z';
+  const MUZ = 'M152,-222 Q184,-218 184,-198 Q182,-176 156,-176 Q144,-196 152,-222 Z';
+  const leg = (x, far) => `<rect x="${x}" y="-78" width="20" height="78" rx="7" fill="${far ? d : c}" stroke="${ol}" stroke-width="3"/><rect x="${x - 1}" y="-13" width="22" height="13" rx="3" fill="${hoof}" stroke="${ol}" stroke-width="2"/>`;
+  const sh = (dd, f) => `<path d="${dd}" fill="${f}" stroke="${ol}" stroke-width="3.2" stroke-linejoin="round"/>`;
+  let h = `<ellipse cx="0" cy="6" rx="150" ry="9" fill="#000" opacity=".15"/>`;
+  h += sh(TAIL, m) + leg(-64, 1) + leg(44, 1) + leg(-88, 0) + leg(68, 0) + sh(BODY, c) + sh(MANE, m) + sh(EARS, c) + sh(HEAD, c) + sh(MUZ, neon ? c : '#e9b98a');
+  let det = '';
+  det += `<ellipse cx="172" cy="-206" rx="4" ry="5" fill="${ol}"/><ellipse cx="122" cy="-222" rx="11" ry="13" fill="#fff" stroke="${ol}" stroke-width="2.5"/><circle cx="125" cy="-221" r="5.5" fill="${ol}"/>`;
+  det += `<path d="M110,-242 q12,-8 24,0" stroke="${ol}" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M150,-190 Q164,-180 178,-190" stroke="${ol}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+  det += `<path d="M62,-152 Q104,-140 108,-112" stroke="${ol}" stroke-width="13" fill="none"/><path d="M62,-152 Q104,-140 108,-112" stroke="${g}" stroke-width="7" fill="none"/>`;
+  if (t === 'pixel' || t === 'mimetica') {
+    const mk = `<mask id="mk-${id}" maskUnits="userSpaceOnUse" x="-146" y="-284" width="336" height="296"><g fill="#fff">${[-64, 44, -88, 68].map(x => `<rect x="${x}" y="-78" width="20" height="66" rx="7"/>`).join('')}<path d="${BODY}"/><path d="${EARS}"/><path d="${HEAD}"/></g></mask>`;
+    defs += mk;
+    if (t === 'pixel') defs += `<pattern id="pt-${id}" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#000" fill-opacity=".22"/><rect x="5" y="5" width="5" height="5" fill="#000" fill-opacity=".12"/><rect x="5" width="5" height="5" fill="#fff" fill-opacity=".18"/></pattern>`;
+    else defs += `<pattern id="pt-${id}" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#d9a441" fill-opacity=".75"/>${[[8, 9, 5, 4], [27, 22, 6, 4], [12, 31, 4, 3], [32, 5, 4, 3], [20, 12, 3, 2]].map(([cx, cy, rx, ry]) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="#2a1a0a" stroke-width="2.2"/><ellipse cx="${cx}" cy="${cy}" rx="${rx * .45}" ry="${ry * .45}" fill="#7a4a1a"/>`).join('')}</pattern>`;
+    over = `<rect x="-146" y="-284" width="336" height="296" fill="url(#pt-${id})" mask="url(#mk-${id})"/>`;
+  }
+  h += over + det;
+  const s = (o.txt || '').trim() || o.stk;
+  if (s) { const n = [...s].length; h += `<rect x="-86" y="-142" width="58" height="44" rx="9" fill="#fff" fill-opacity=".93" stroke="#222" stroke-width="2.5"/><text x="-57" y="${n > 3 ? -112 : n > 2 ? -109 : -106}" text-anchor="middle" font-size="${n > 3 ? 17 : n > 2 ? 22 : 31}" font-weight="900" fill="#111">${esc(s)}</text>`; }
+  if (o.flag) h += flagSVG(o.flag, -16, -138, 50, 33);
+  return `<defs>${defs}</defs>` + (neon ? `<g filter="url(#gl-${id})">${h}</g>` : h);
+}
+const OBJ = { blitz: blitzSVG };
+/* ---------- colori ---------- */
 function applySkin(tmp) {
   const dark = document.documentElement.dataset.theme === 'dark', k = SKINS[tmp || P.eq.skin] || SKINS.smeraldo, c = dark ? k.d : k.l, r = document.documentElement.style;
   r.setProperty('--g', c[0]); r.setProperty('--p', c[1]);
@@ -238,33 +338,52 @@ function applySkin(tmp) {
   r.setProperty('--head', dark ? `color-mix(in srgb, ${c[0]} 30%, #0b1512)` : c[0]); r.setProperty('--onG', dark ? '#06130f' : '#ffffff');
   const sk = prev && prev.cat === 'stk' ? prev.k : (P.eq.txt || P.eq.stk || '');
   $('who').textContent = S.name ? '· ' + S.name + (sk ? ' ' + sk : '') : '';
+  drawAvatars();
 }
 let prev = null;
+const prevObj = () => !prev ? {} : prev.cat === 'tex' ? { tex: prev.k } : prev.cat === 'stk' ? { stk: prev.k, txt: '' } : prev.cat === 'flag' ? { flag: prev.k } : prev.cat === 'txt' ? { txt: prev.k } : {};
+const eqNow = () => ({ ...P.eq, ...prevObj() });
+function drawAvatars() {
+  const cs = getComputedStyle(document.documentElement), g = cs.getPropertyValue('--g').trim(), p = cs.getPropertyValue('--p').trim();
+  const put = (id, e, tag) => { const s = $(id); if (s) s.innerHTML = (OBJ[e.obj] || OBJ.blitz)({ ...e, id: tag, g, p }); };
+  put('avSvg', P.eq, 'hd'); put('avShop', eqNow(), 'sh'); put('avPag', P.eq, 'pg');
+}
+const pvName = p => p.cat === 'skin' ? T.colors + ' ' + p.k : p.cat === 'tex' ? T.texW + ' ' + T.texN[p.k] : p.cat === 'flag' ? T.flagW + ' ' + T.flagN[p.k] : p.cat === 'txt' ? T.txtW + ' «' + p.k + '»' : T.sticker + ' ' + p.k;
 function paintShop() {
   syncWallet();
   $('shTitle').textContent = T.shTitle(wallet()); $('shNote').textContent = T.shNote; $('shColL').textContent = T.col; $('shStkL').textContent = T.stk;
-  $('shClose').textContent = T.close; $('pExp').textContent = T.exp; $('pImpB').textContent = T.imp;
+  $('shTexL').textContent = T.texL; $('shFlagL').textContent = T.flagL; $('shTxtL').textContent = T.txtL;
+  $('shClose').textContent = T.close; $('pExp').textContent = T.expP; $('pImpB').textContent = T.imp;
   const on = (cat, k, cur) => (prev && prev.cat === cat ? prev.k === k : cur === k) ? ' on' : '';
   const tag = (cat, k) => owns(cat, k) ? '' : `<span class="pr">${priceOf(cat, k)} 🪙</span>`;
+  $('shTex').innerHTML = TEX.map(t => { const ok = texOK(t); return `<button type="button" class="sec tx${on('tex', t.k, P.eq.tex)}${ok ? '' : ' lk'}" data-tx="${t.k}" ${ok ? '' : 'disabled'}>${ok ? '' : '🔒 '}${T.texN[t.k]}${ok ? tag('tex', t.k) : `<small>${t.why()}</small>`}</button>`; }).join('');
   $('shSkin').innerHTML = Object.keys(SKINS).map(k => `<button type="button" class="sw${on('skin', k, P.eq.skin)}" data-sk="${k}" aria-label="${T.colors} ${k}" style="background:${SKINS[k].l[0]};color:#fff">${tag('skin', k)}</button>`).join('');
   $('shStk').innerHTML = STK.map(k => `<button type="button" class="sec st${on('stk', k, P.eq.txt ? null : P.eq.stk)}" data-st="${k}">${k || '∅'}${tag('stk', k)}</button>`).join('');
-  if (prev) { const pr = priceOf(prev.cat, prev.k), w = wallet(); $('buyBar').innerHTML = `👀 ${T.prev} <b>${prev.cat === 'skin' ? T.colors + ' ' + prev.k : T.sticker + ' ' + prev.k}</b> · <button id="buyBtn" ${pr > w ? 'disabled' : ''}>${T.buy(pr)}</button> <button id="buyNo" class="sec">${T.cancel}</button>${pr > w ? ` <span class="ko">${T.poor(w)}</span>` : ''}`; }
+  $('shFlag').innerHTML = FLAGS.map(k => `<button type="button" class="sec fl${on('flag', k, P.eq.flag)}" data-fl="${k}" aria-label="${k ? T.flagN[k] : '∅'}" title="${k ? T.flagN[k] : ''}">${k ? `<svg viewBox="0 0 30 20" width="42" height="28">${flagSVG(k, 0, 0, 30, 20)}</svg>` : '∅'}${tag('flag', k)}</button>`).join('');
+  if (document.activeElement !== $('shTxt')) $('shTxt').value = eqNow().txt || '';
+  $('shTxt').placeholder = owns('txt', 'x') ? '67' : '5 🪙';
+  if (prev) { const pr = priceOf(prev.cat, prev.cat === 'txt' ? 'x' : prev.k), w = wallet(); $('buyBar').innerHTML = `👀 ${T.prev} <b>${esc(pvName(prev))}</b> · <button id="buyBtn" ${pr > w ? 'disabled' : ''}>${T.buy(pr)}</button> <button id="buyNo" class="sec">${T.cancel}</button>${pr > w ? ` <span class="ko">${T.poor(w)}</span>` : ''}`; }
   else $('buyBar').innerHTML = `<span class="mut">${T.tryIt}</span>`;
   applySkin(prev && prev.cat === 'skin' ? prev.k : null);
 }
-function equip(cat, k) { if (cat === 'skin') P.eq.skin = k; else { P.eq.stk = k; P.eq.txt = ''; } savePro(); applySkin(); }
-$('shopBtn').onclick = () => { P.opened = true; savePro(); prev = null; paintShop(); $('shop').showModal(); };
+function equip(cat, k) {
+  if (cat === 'skin') P.eq.skin = k; else if (cat === 'tex') P.eq.tex = k; else if (cat === 'stk') { P.eq.stk = k; P.eq.txt = ''; } else if (cat === 'flag') P.eq.flag = k; else if (cat === 'txt') P.eq.txt = k;
+  savePro(); applySkin();
+}
+$('shopBtn').onclick = () => { checkUnlocks(); P.opened = true; savePro(); prev = null; paintShop(); $('shop').showModal(); };
+$('avatar').onclick = () => $('shopBtn').click();
 $('shClose').onclick = () => $('shop').close();
 $('shop').addEventListener('close', () => { prev = null; applySkin(); syncWallet(); });
 $('shop').onclick = e => {
   const t = e.target.closest('button'); if (!t || t.disabled) return;
-  if (t.id === 'buyBtn') { if (buy(prev.cat, prev.k)) { equip(prev.cat, prev.k); prev = null; } paintShop(); return; }
+  if (t.id === 'buyBtn') { const c = prev.cat, k = prev.k; if (buy(c, c === 'txt' ? 'x' : k)) { equip(c, k); prev = null; } paintShop(); return; }
   if (t.id === 'buyNo') { prev = null; paintShop(); return; }
-  const c = t.dataset.sk ? 'skin' : t.dataset.st != null ? 'stk' : null; if (!c) return;
-  const k = t.dataset.sk || t.dataset.st || '';
+  const c = t.dataset.sk ? 'skin' : t.dataset.tx ? 'tex' : t.dataset.st != null ? 'stk' : t.dataset.fl != null ? 'flag' : null; if (!c) return;
+  const k = t.dataset.sk || t.dataset.tx || t.dataset.st || t.dataset.fl || '';
   if (owns(c, k)) { prev = null; equip(c, k); } else prev = { cat: c, k };
   paintShop();
 };
+$('shTxt').oninput = () => { const v = $('shTxt').value; if (owns('txt', 'x') || !v) { prev = null; equip('txt', v); } else prev = { cat: 'txt', k: v }; paintShop(); };
 $('pExp').onclick = () => {
   const d = { ...P, sig: undefined }; d.sig = hashP({ ...P, sig: undefined });
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 1)], { type: 'application/json' }));
@@ -277,13 +396,13 @@ $('pImp').onchange = async () => {
   try {
     const d = JSON.parse(await fl.text()), sig = d.sig; delete d.sig;
     if (d.app !== PKEY || hashP({ ...d, sig: undefined }) !== sig) { $('pMsg').textContent = T.impBad; return; }
-    P = Object.assign(pblank(), d); savePro(); paintShop(); $('pMsg').textContent = T.impOk;
+    P = Object.assign(pblank(), d); P.eq = Object.assign({}, pblank().eq, P.eq || {}); P.unl = P.unl || {}; savePro(); prev = null; paintShop(); $('pMsg').textContent = T.impOk;
   } catch { $('pMsg').textContent = T.impErr; }
 };
 
 /* ---------- interfaccia ---------- */
 function ptsBump() { const c = $('pts'); c.textContent = '⭐ ' + total(); c.classList.add('bump'); setTimeout(() => c.classList.remove('bump'), 250); syncWallet(); }
-function toast(t) { const n = document.querySelectorAll('.toast').length; const d = document.createElement('div'); d.className = 'toast'; d.style.bottom = (24 + n * 70) + 'px'; d.innerHTML = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2400); }
+function toast(t, ms) { let c = $('tstack'); if (!c) { c = document.createElement('div'); c.id = 'tstack'; document.body.appendChild(c); } const d = document.createElement('div'); d.className = 'toast'; d.innerHTML = t; c.appendChild(d); setTimeout(() => d.remove(), ms || 2400); }
 function nav() {
   const n = $('nav'); n.innerHTML = '';
   const mk = (label, tab, dis) => { const b = document.createElement('button'); b.textContent = label; b.disabled = dis; b.setAttribute('aria-current', S.tab === tab); b.onclick = () => go(tab); n.appendChild(b); };
@@ -369,12 +488,13 @@ function pagella() {
     rows += `<tr><td>🧱 ${m.t}</td><td>${m.items.filter(it => st(it.id).first).length} / ${m.items.length}</td><td>⭐ ${mPts(i)}</td></tr>`;
     m.items.forEach((it, j) => { if (!st(it.id).first) review.push(`<li><b>${m.t} · ${j + 1}</b> — ${it.q.replace(/<[^>]+>/g, '').slice(0, 110)}</li>`); });
   });
-  $('main').innerHTML = `<h2>${T.pagT(esc(S.name))}</h2>
+  $('main').innerHTML = `<div class="row" style="gap:18px;flex-wrap:nowrap"><svg id="avPag" viewBox="-146 -284 336 296" style="width:150px;flex:none"></svg><h2 style="margin:0">${T.pagT(esc(S.name))}</h2></div>
   <p>${T.total}: <b>⭐ ${total()}</b> (${T.bonus}: ${S.bonus}) · ${T.coinsE}: <b>🪙 ${earnedHere()}</b></p>
   <div class="card"><table><tr><th>${T.thB}</th><th>${T.thF}</th><th>${T.thP}</th></tr>${rows}</table></div>
   ${review.length ? `<h3>${T.review}</h3><p>${T.reviewP}</p><ul>${review.join('')}</ul>` : `<h3>${T.allOk}</h3>`}
   <p class="mut">${T.show}</p>
   <div class="row noprint"><button onclick="print()">${T.pdf}</button><button class="sec" id="reset">${T.reset}</button></div>`;
+  drawAvatars();
   $('reset').onclick = () => { if (confirm(T.resetQ)) { S = blank(); save(); go(-1); } };
 }
 function setTheme(t) { document.documentElement.dataset.theme = t; $('theme').textContent = t === 'dark' ? '☀' : '☾'; try { localStorage.setItem(TKEY, t); } catch {} applySkin(); if (S.tab >= 0 && S.tab < M.length) brick(S.tab); }
