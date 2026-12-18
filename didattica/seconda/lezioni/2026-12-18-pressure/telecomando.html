@@ -174,19 +174,67 @@
       clearTimeout(timer);
       if (!keep) timer = setTimeout(() => b.classList.remove('show'), 3500);
     }
-    function listen(){
-      const es = new EventSource(RELAY + topic(code) + '/sse');
-      es.addEventListener('open',  () => badge('● in ascolto'));
-      es.addEventListener('error', () => badge('○ riconnessione…', true));
-      es.addEventListener('message', e => {
-        let d; try{ d = JSON.parse(e.data); }catch(x){ return; }
-        if (d.event !== 'message' || seen.has(d.id)) return;
-        seen.add(d.id);
-        if (d.message === 'hi') { badge('📱 telefono collegato'); return; }
-        act(d.message);
-      });
+    let lastId = null;
+    function onMsg(raw){
+      let d; try{ d = (typeof raw === 'string') ? JSON.parse(raw) : raw; }catch(x){ return; }
+      if (!d || d.event !== 'message' || seen.has(d.id)) return;
+      seen.add(d.id); lastId = d.id;
+      if (d.message === 'hi') { badge('📱 telefono collegato'); return; }
+      act(d.message);
     }
-    listen();
+
+    // Tre vie, dalla più veloce alla più robusta: SSE → WebSocket → polling.
+    // Se una non si collega entro 6 s, o cade, si passa alla successiva.
+    // Con ?t=sse|ws|poll si forza una via sola (per le prove).
+    const base = RELAY + topic(code);
+    const forced = params.get('t');
+    function startSSE(){
+      let up = false, gone = false;
+      const es = new EventSource(base + '/sse');
+      const giveUp = () => { if (gone) return; gone = true; es.close(); startWS(); };
+      const to = setTimeout(() => { if (!up) giveUp(); }, 6000);
+      es.addEventListener('open', () => { if (up) return; up = true; clearTimeout(to); badge('● in ascolto (SSE)'); });
+      es.addEventListener('error', () => {
+        if (!up) { clearTimeout(to); if (!forced) giveUp(); else badge('○ SSE non riesce a collegarsi', true); }
+        else badge('○ riconnessione…', true);
+      });
+      es.addEventListener('message', e => onMsg(e.data));
+    }
+    function startWS(){
+      let up = false, gone = false, ws;
+      const giveUp = () => { if (gone) return; gone = true; try{ ws.close(); }catch(e){} startPoll(); };
+      try{ ws = new WebSocket(base.replace(/^http/, 'ws') + '/ws'); }
+      catch(e){ startPoll(); return; }
+      const to = setTimeout(() => { if (!up) giveUp(); }, 6000);
+      ws.onopen = () => { up = true; clearTimeout(to); badge('● in ascolto (WebSocket)'); };
+      ws.onmessage = e => onMsg(e.data);
+      ws.onerror = () => { if (!up) { clearTimeout(to); if (!forced) giveUp(); else badge('○ WebSocket non riesce a collegarsi', true); } };
+      ws.onclose = () => { if (up && !gone) { up = false; badge('○ riconnessione…', true); setTimeout(() => { if (!gone) startWS(); }, 2000); } };
+    }
+    function startPoll(){
+      let delay = 3000, ok = false;
+      const since0 = String(Math.floor(Date.now() / 1000));
+      async function tick(){
+        try{
+          const r = await fetch(base + '/json?poll=1&since=' + encodeURIComponent(lastId || since0));
+          if (r.status === 429) { delay = 10000; badge('◐ modalità lenta: troppe richieste, attendo…', true); }
+          else if (!r.ok) { badge('✗ ntfy.sh risponde ' + r.status, true); }
+          else {
+            delay = 3000; ok = true;
+            const txt = await r.text();
+            txt.split('\n').forEach(line => { if (line.trim()) onMsg(line); });
+            badge('◐ modalità lenta (ritardo ~3 s)', true);
+          }
+        }catch(e){
+          badge('✗ ntfy.sh non raggiungibile da questa rete', true);
+        }
+        setTimeout(tick, delay);
+      }
+      tick();
+    }
+    if (forced === 'poll') startPoll();
+    else if (forced === 'ws') startWS();
+    else startSSE();
   }
 
   /* ---------- telefono ---------- */
