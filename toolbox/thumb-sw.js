@@ -4,7 +4,7 @@
 // network is slower than 4 s, the stored copy is used. No version number to bump after a publish.
 const CACHE = 'thumb-app';
 const FILES = [
-  'thumb.html', 'thumb.js', 'thumb.css', 'thumb-edit.js', 'radial.js', 'radial.css', 'calculator-engine.js',
+  'thumb.html', 'thumb.js', 'thumb.css', 'thumb-edit.js', 'thumb-mini.js', 'radial.js', 'radial.css', 'calculator-engine.js',
   'toolbox.css', 'toolbox.js', 'refresh.js', 'thumb.webmanifest',
   'vendor/mathlive/mathlive.min.mjs', 'vendor/mathlive/mathlive-fonts.css', 'vendor/mathlive/mathlive-static.css',
   '../img/thumb-192.png', '../img/thumb-512.png', '../img/thumb-maskable-512.png', '../img/thumb-apple-180.png',

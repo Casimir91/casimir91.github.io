@@ -20,6 +20,7 @@
 <meta name="twitter:description" content="A one-hand calculator for phones: hold a key, slide to a hidden one, let go.">
 <meta name="twitter:image" content="https://ermesfrosi.it/img/thumb-og.png">
 <!-- tool-meta:end -->
+<script>if (/[?&]mini\b/.test(location.search)) document.documentElement.className += " mini embedded";</script>
 <link rel="stylesheet" href="toolbox.css">
 <link rel="stylesheet" href="vendor/mathlive/mathlive-fonts.css">
 <link rel="stylesheet" href="vendor/mathlive/mathlive-static.css">
@@ -40,6 +41,7 @@
     <a href="index.html">← Toolbox</a>
     <span class="status">Thumb Calculator · hold, swipe, release</span>
     <div class="themebar" id="themebar">
+      <button type="button" class="toggle tb-q" id="miniBtn" aria-pressed="false" title="Mini calculator: a small window that stays on top of other pages">⧉ Mini</button>
       <button type="button" class="toggle tb-q" id="pwaBtn" hidden aria-label="Install as an app" title="Install as an app (works offline)">⤓</button>
       <button type="button" class="toggle tb-q" id="tourBtn" aria-label="How it works" title="How it works">?</button>
     </div>
@@ -64,6 +66,10 @@
       </section>
       <section class="pad" id="pad" aria-label="Keypad"></section>
     </main>
+    <div class="floatnote" id="floatnote" role="status">
+      <p>The calculator is in the small window.</p>
+      <button type="button" class="toggle" id="floatBack">Bring it back here</button>
+    </div>
     <div class="toast" id="toast" hidden role="status"><span></span></div>
     <p class="desk-hint">Made for phones. On a computer: press and hold a key with the mouse, then slide.</p>
   </div>
@@ -81,7 +87,10 @@
     </div>
   </div>
 
+  <button type="button" class="miniback" id="miniBack" aria-label="Leave the compact view" title="Back to the normal view">⤢</button>
+
   <noscript><p class="status">This calculator needs JavaScript.</p></noscript>
+  <script src="thumb-mini.js" defer></script>
   <script type="module" src="thumb.js"></script>
 </body>
 </html>
