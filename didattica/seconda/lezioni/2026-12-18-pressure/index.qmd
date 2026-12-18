@@ -4,6 +4,8 @@ subtitle: "Sedici cavalli non riescono a staccare due mezze sfere vuote: chi le 
 date: 2026-12-18
 tipo: "Lecture"
 categories: [Fisica]
+resources:
+  - telecomando.html
 ---
 
 ::: {.callout-note appearance="simple" icon=false}
