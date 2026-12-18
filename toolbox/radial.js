@@ -23,8 +23,13 @@ function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch 
 
 export function attachRadial(btn, items, onPick, opts = {}) {
   const HOLD = opts.hold ?? 220, FLICK = 14;
-  const R = opts.radius ?? (items.length > 3 ? 88 : 74), R2 = opts.radius2 ?? 150;
-  const two = items.some((it) => it.outer), SPLIT = (R + R2) / 2, FAR = two ? 290 : 210;
+  const baseR = opts.radius ?? (items.length > 3 ? 88 : 74), baseR2 = opts.radius2 ?? 150;
+  const two = items.some((it) => it.outer);
+  let R = baseR, R2 = baseR2, SPLIT = (R + R2) / 2, FAR = two ? 290 : 210;
+  const geom = () => {                                                   // the mini window is small: a smaller fan (checked at each opening)
+    const k = document.documentElement.classList.contains("mini") ? 0.8 : 1;
+    R = baseR * k; R2 = baseR2 * k; SPLIT = (R + R2) / 2; FAR = (two ? 290 : 210) * k;
+  };
   btn.classList.add("has-alt");
   btn.dataset.alts = String(items.length);
   if (items.some((it) => it.outer)) btn.dataset.rings = "2";
@@ -39,7 +44,7 @@ export function attachRadial(btn, items, onPick, opts = {}) {
 
   function open() {
     if (!st || st.open) return;
-    clearTimeout(st.timer);
+    clearTimeout(st.timer); geom();
     st.open = true; st.c = centre();
     const vw = window.innerWidth;
     let shift = 0;                                                       // near a screen edge: lean the fan inwards

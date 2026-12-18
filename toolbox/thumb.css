@@ -260,3 +260,56 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 
 /* the right-hand column (operators, delete, equals) is a little wider, like the return key of the phone keyboard */
 .pad.lefty { grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr)); }
+
+/* ===================== Mini calculator (23/12: floating window and compact view) ===================== */
+/* "mini" = the whole window is the calculator: no top bar, no phone frame. It is the content of the floating window
+   (thumb.html?mini=1) and also the compact view of the page itself (small window, split screen, ⧉ Mini without Picture-in-Picture). */
+.floatnote, .miniback { display: none; }
+html.floating .thumb, html.floating .desk-hint { display: none; }
+html.floating .floatnote {
+  display: flex; flex-direction: column; align-items: center; gap: .8rem; max-width: 22rem; padding: 1.4rem 1.2rem; text-align: center;
+  border: 1px solid var(--card-border); border-radius: var(--leaf-l); background: var(--card); color: var(--fg);
+}
+html.floating .floatnote p { margin: 0; }
+html.floating .stage { justify-content: center; }
+#miniBtn { white-space: nowrap; }
+
+html.mini body { overflow: hidden; height: 100dvh; }
+html.mini .topbar, html.mini .desk-hint, html.mini .tour { display: none; }
+html.mini .stage { height: 100dvh; justify-content: flex-start; }
+html.mini .thumb {
+  width: 100%; max-width: none; height: 100dvh; flex: 1 1 auto; padding: .4rem .45rem calc(.4rem + env(safe-area-inset-bottom));
+  border: 0; border-radius: 0; box-shadow: none; background: transparent; overflow: visible; gap: .4rem;
+}
+html.mini .screen { flex: 0 0 31%; min-height: 5.6rem; padding: .4rem .35rem .4rem .7rem; gap: .4rem; }
+html.mini .pad { height: auto; flex: 1 1 0; gap: .4rem; }
+html.mini math-field { font-size: 1.7rem; min-height: 2.5rem; }
+html.mini .entry-row { min-height: 2.5rem; }
+html.mini .entry { padding-top: .1rem; }
+html.mini .result { min-height: 2.3rem; padding-top: .15rem; }
+html.mini .res-main { font-size: 1.55em; }
+html.mini .res-note { font-size: .7em; min-height: 0; }
+html.mini .angle { font-size: .62rem; } html.mini .angle span { padding: .2rem .4rem; }
+html.mini .del-region { flex-basis: 2.4rem; font-size: 1.15rem; }
+html.mini .key { font-size: clamp(.85rem, 4.4vw, 1.3rem); border-width: 1.5px; }
+html.mini .key.fn { font-size: clamp(.8rem, 4vw, 1.15rem); }
+html.mini .key.op { font-size: clamp(1.1rem, 5.8vw, 1.6rem); }
+html.mini .key.eq { font-size: clamp(1.2rem, 6.5vw, 1.8rem); }
+html.mini .key.mono { font-size: clamp(.8rem, 3.8vw, 1.05rem); }
+html.mini .key svg { width: clamp(18px, 7vw, 28px); height: auto; }
+html.mini .has-alt::after { top: 3px; right: 4px; width: 3px; height: 3px; }
+html.mini .has-alt::before { top: 2px; left: 4px; }
+html.mini .toast { bottom: 1rem; }
+/* wide and low window: display on the left, keys on the right */
+@media (min-aspect-ratio: 6/5) {
+  html.mini .thumb { flex-direction: row; }
+  html.mini .screen { flex: 0 0 40%; min-height: 0; }
+  html.mini .pad { flex: 1 1 0; }
+}
+/* the way out of the compact view of the page itself (not needed in the floating window) */
+html.mini:not(.embedded) .miniback {
+  display: flex; align-items: center; justify-content: center; position: fixed; top: .3rem; right: .3rem; z-index: 90;
+  width: 1.7rem; height: 1.7rem; min-width: 0; min-height: 0; padding: 0; font-size: .9rem; border-radius: 50%;
+  background: var(--card); color: var(--primary); border: 1px solid var(--primary); opacity: .85;
+}
+html.mini:not(.embedded) .angle.q { display: none; }

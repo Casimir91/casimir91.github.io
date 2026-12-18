@@ -28,6 +28,36 @@ const state = {
 };
 if (state.angle !== "rad") state.angle = "deg";
 
+/* ---------- hooks for the mini window (thumb-mini.js): the state can be read and handed over ---------- */
+const listeners = [];
+let ready = false, pending = null, notifyQ = false;
+function snapshot() {
+  let ans = null;
+  try {
+    if (state.ans) { const d = describe(state.ans, { dec: "." }); ans = d.kind === "approx" ? d.decimal.latex : d.exact; }
+  } catch (e) { ans = null; }
+  return { expr: mf.getValue("latex"), ans, committed: !!state.committed && !state.live, angle: state.angle };
+}
+function applySnapshot(s) {
+  if (!s) return;
+  if (s.angle === "deg" || s.angle === "rad") { state.angle = s.angle; paintAngle(); }
+  state.ans = null; state.committed = null; state.live = null;
+  if (s.ans) { try { state.ans = evaluate(s.ans, { angle: state.angle }); } catch (e) { state.ans = null; } }
+  if (s.committed && state.ans) state.committed = state.ans;
+  mf.setValue(s.expr || "");
+  onInput();
+}
+function notify() {
+  if (!listeners.length || notifyQ) return;
+  notifyQ = true;
+  queueMicrotask(() => { notifyQ = false; const snap = snapshot(); listeners.forEach((f) => { try { f(snap); } catch (e) {} }); });
+}
+window.ThumbCalc = {
+  snapshot,
+  restore(s) { if (ready) applySnapshot(s); else pending = s; },
+  onChange(f) { listeners.push(f); },
+};
+
 /* ---------- math field ---------- */
 const mf = new MathfieldElement();
 const coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
@@ -42,6 +72,8 @@ mf.addEventListener("mount", () => {
   refresh();
   if (!coarse) mf.focus({ preventScroll: true });
   watchFit();
+  ready = true;
+  if (pending) { const p = pending; pending = null; applySnapshot(p); }
 }, { once: true });
 mf.setAttribute("placeholder", "\\text{Type here}");
 $("entry").appendChild(mf);
@@ -160,7 +192,8 @@ function formLatex(d, f) {
 }
 
 let lastShown = "";
-function refresh({ error = null, fresh = false } = {}) {
+function refresh(o) { paintResult(o); notify(); }
+function paintResult({ error = null, fresh = false } = {}) {
   const value = state.live || state.committed;
   const main = $("resMain"), note = $("resNote");
   note.className = "res-note";
@@ -448,7 +481,7 @@ $("tourNext").addEventListener("click", () => { if (step < STEPS.length - 1) { s
 $("tourSkip").addEventListener("click", closeTour);
 $("tourBtn").addEventListener("click", openTour);
 tour.addEventListener("keydown", (e) => { if (e.key === "Escape") closeTour(); });
-if (store.get("thumb-tour", "") !== "1") setTimeout(openTour, 500);
+if (store.get("thumb-tour", "") !== "1" && !document.documentElement.classList.contains("embedded")) setTimeout(openTour, 500);
 
 /* ---------- app (PWA): installable and offline ---------- */
 {
