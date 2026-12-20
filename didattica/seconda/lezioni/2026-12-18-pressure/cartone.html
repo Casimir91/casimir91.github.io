@@ -24,6 +24,12 @@ body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#1d1d1d}
 #hint{left:0;right:0;top:calc(env(safe-area-inset-top) + 14px);text-align:center;color:#ffe9a8;font-weight:800;font-size:17px;padding:0 64px 0 18px;line-height:1.35;text-align:left}
 #fs{width:42px;height:42px;border-radius:12px;font-size:22px;right:8px;top:calc(env(safe-area-inset-top) + 8px)}
 body.small #nav{display:flex}
+/* LIM e computer: comandi piccoli e discreti in basso a sinistra, accanto ai suoni */
+body:not(.small) #nav{display:flex;left:64px;bottom:12px;gap:6px;opacity:.3;transition:opacity .2s}
+body:not(.small) #nav:hover,body:not(.small) #nav:focus-within{opacity:1}
+body:not(.small) #nav button{width:34px;height:34px;font-size:15px;border-width:2px}
+body:not(.small).canfs #fs{display:block;left:150px;right:auto;bottom:12px;top:auto;width:34px;height:34px;font-size:16px;border-width:2px;border-radius:50%;opacity:.3}
+body:not(.small).canfs #fs:hover{opacity:1}
 body.small.port #hint{display:block}
 body.small.canfs #fs{display:block}
 /* lavagna */
@@ -427,6 +433,14 @@ SCENE.gabinetto = SCENE.laboratorio;
 /* ================= suoni (sintetizzati, nessun file esterno) ================= */
 let AC = null, MUTE = false;
 function ac() { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); return AC; }
+/* sblocco dell'audio al primo tocco (telefoni): contesto creato e ripreso dentro il gesto, buffer muto, sessione "playback" e <audio> muto per l'iPhone */
+let UNL = false;
+function unlockAudio() {
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  try { const a = ac(), b = a.createBuffer(1, 1, 22050), s = a.createBufferSource(); s.buffer = b; s.connect(a.destination); s.start(0); } catch (e) {}
+  if (!UNL) { UNL = true; try { const el = new Audio('data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA=='); el.loop = true; el.volume = 0.01; el.play().catch(() => { UNL = false; }); } catch (e) {} }
+}
+['touchend', 'pointerdown', 'mousedown', 'click', 'keydown'].forEach(ev => addEventListener(ev, () => { if (AC && AC.state === 'running' && UNL) return; unlockAudio(); }, { capture: true, passive: true }));
 function noise(dur, o = {}) {
   if (MUTE) return; const a = ac(), t = a.currentTime + (o.delay || 0), n = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
   for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
@@ -554,7 +568,7 @@ function fit() {
   const W = innerWidth, H = innerHeight, s = Math.min(W / 1280, H / 720); $('stage').style.transform = `scale(${s})`;
   const small = Math.min(W, H) < 620 || (matchMedia('(pointer:coarse)').matches && W < 1100), port = H > W, it = document.documentElement.lang === 'it';
   document.body.classList.toggle('small', small); document.body.classList.toggle('port', port); document.body.classList.toggle('canfs', !!document.documentElement.requestFullscreen);
-  if (!small) return;
+  if (!small) { ['nav', 'bk', 'nx', 'fs'].forEach(i => $(i).removeAttribute('style')); return; }
   $('hint').textContent = it ? 'Gira il telefono in orizzontale: l\u2019immagine diventa più grande' : 'Turn your phone sideways: the picture gets bigger';
   const nav = $('nav'), bk = $('bk'), nx = $('nx');
   if (port) { const z = Math.min(76, Math.max(56, W * .2)); [bk, nx].forEach(b => { b.style.width = b.style.height = z + 'px'; }); Object.assign(nav.style, { left: '0', right: '0', top: 'auto', bottom: 'calc(env(safe-area-inset-bottom) + 28px)', justifyContent: 'center', gap: '40px', flexDirection: 'row', transform: 'none' }); }
@@ -567,7 +581,7 @@ document.addEventListener('fullscreenchange', () => setTimeout(fit, 100));
 let TX = null;
 $('stage').addEventListener('touchstart', e => { TX = e.target.closest('input,.poll,canvas,button') || e.touches.length > 1 ? null : [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });
 $('stage').addEventListener('touchend', e => { if (!TX) return; const t = e.changedTouches[0], dx = t.clientX - TX[0], dy = t.clientY - TX[1]; TX = null; if (Math.abs(dx) > 60 && Math.abs(dy) < 50) { e.preventDefault(); render(cur + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); } });
-$('stage').addEventListener('click', e => { if (e.target.closest('.poll') || e.target.closest('#mute')) return; render(cur + 1, 1); });
+$('stage').addEventListener('click', e => { if (e.target.closest('.poll') || e.target.closest('#mute') || e.target.closest('#nav') || e.target.closest('#fs')) return; render(cur + 1, 1); });
 addEventListener('keydown', e => {
   if (['ArrowRight', ' ', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); render(cur + 1, 1); }
   if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); render(cur - 1, -1); }
