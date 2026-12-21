@@ -1,0 +1,319 @@
+\documentclass[11pt,a4paper]{scrartcl}
+
+\usepackage[a4paper,margin=2.1cm,top=1.9cm,bottom=2.0cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{array}
+
+\newtcolorbox{esercizio}[1][]{enhanced,colback=white,colframe=black,boxrule=0.8pt,sharp corners,
+  left=2.5mm,right=2.5mm,top=2mm,bottom=2mm,before skip=4mm, after skip=2.5mm,#1}
+\newcommand{\un}[1]{\,\mathrm{#1}}
+\newcommand{\mk}[1]{\hfill\textbf{[#1]}}
+\newcommand{\ris}[1]{\par\noindent\textit{Result:} #1\par}
+\newcommand{\ex}[2]{\needspace{7\baselineskip}\bigskip\subsection*{Exercise #1 --- #2}\vspace{1mm}}
+\newcommand{\so}[2]{\needspace{4\baselineskip}\smallskip\noindent\textbf{Exercise #1 --- #2}\par\smallskip\noindent\ignorespaces}
+\newcommand{\linea}{\par\vspace{4.2mm}\noindent\dotfill}
+\newcommand{\lineamk}[1]{\par\vspace{4.2mm}\noindent\dotfill\ \textbf{[#1]}}
+\newcommand{\parte}[2]{\needspace{#2}\section*{#1}}
+\newcommand{\A}{\textbf{A}\;} \newcommand{\G}{\textbf{G}\;} \newcommand{\Fm}{\textbf{F}\;}
+\setlist[enumerate,1]{label=\textbf{(\alph*)},leftmargin=*,itemsep=1.5mm,topsep=1.5mm}
+\tikzset{>={Latex[length=2mm]}}
+
+% a graph in the style of the paper: grid, axes, sine curve
+% #1 = xmax, #2 = x grid step, #3 = ymax, #4 = y grid step, #5 = period (x units), #6 = amplitude, #7 = x label, #8 = y label, #9 = x tick list
+\newcommand{\wgraph}[9]{%
+\begin{tikzpicture}[xscale=6/#1,yscale=1.1/#3]
+\draw[gray!45,line width=0.3pt,xstep=#2,ystep=#4] (0,-#3) grid (#1,#3);
+\draw[line width=0.8pt,->] (0,0)--(#1*1.04,0); \draw[line width=0.8pt] (0,-#3)--(0,#3);
+\draw[line width=1.1pt,domain=0:#1,samples=160] plot (\x,{#6*sin(\x*360/#5)});
+\foreach \t in {#9} \node[below,font=\footnotesize] at (\t,-#3) {\t};
+\foreach \t in {-#3,#3} \node[left,font=\footnotesize] at (0,\t) {\pgfmathprintnumber{\t}};
+\node[left,font=\footnotesize] at (0,0) {0};
+\node[below left,font=\footnotesize,yshift=-3mm] at (#1*1.04,-#3) {#7};
+\node[above right,font=\footnotesize] at (0,#3) {#8};
+\end{tikzpicture}}
+
+\title{\bfseries Exercises --- Waves}
+\author{3A --- 21 December 2026 --- The toad that heard Longxi}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-14mm}
+
+\begin{esercizio}
+\textbf{The rule, for every problem.}\\[1mm]
+\A \textbf{Asks:} what does the problem ask for? Write the quantity and its unit.\\
+\G \textbf{Gives:} what does it give me? Write every datum with its unit, then convert to SI units ($1\un{MHz} = 10^{6}\un{Hz}$, $1\un{km} = 1000\un{m}$, $1\un{cm} = 0.01\un{m}$).\\
+\Fm \textbf{Formula:} which formula connects them? Only now use the numbers: $f = \dfrac{1}{T}$, \; $v = f\lambda$.\\[1mm]
+With a graph, \textbf{read the x-axis first}: distance $\rightarrow$ crest to crest is $\lambda$; time $\rightarrow$ crest to crest is $T$.
+\end{esercizio}
+
+\noindent In Part B the result is under each question, so you can check your work alone. The answers to the other parts and the full solutions are at the end. Use the speed of sound in air $= 340\un{m/s}$ and the speed of electromagnetic waves $= 3.0\times10^{8}\un{m/s}$.
+
+\parte{Part A --- Choose (Paper 2 style)}{12\baselineskip}
+
+\ex{1}{A wave on the sea}
+\begin{esercizio}
+A wave travels across the sea, from a boat to the beach. What does the wave transfer to the beach?
+\begin{enumerate}[label=\textbf{\Alph*},itemsep=0.5mm]
+\item water and energy
+\item energy only
+\item water only
+\item neither water nor energy
+\end{enumerate}\mk{1}
+\end{esercizio}
+
+\ex{2}{Choose the row}
+\begin{esercizio}
+Which row is correct?
+\begin{center}\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|c|c|c|c|}\hline
+ & light & sound & seismic P-wave\\\hline
+\textbf{A} & transverse & transverse & longitudinal\\\hline
+\textbf{B} & longitudinal & transverse & transverse\\\hline
+\textbf{C} & transverse & longitudinal & longitudinal\\\hline
+\textbf{D} & transverse & longitudinal & transverse\\\hline
+\end{tabular}\end{center}\mk{1}
+\end{esercizio}
+
+\ex{3}{Which distance?}
+\begin{esercizio}
+The diagram shows a wave at one instant. Which distance is the wavelength?
+\begin{center}
+\begin{tikzpicture}[xscale=1.1,yscale=0.9]
+\draw[gray,dashed] (0,0)--(8.3,0);
+\draw[line width=1.1pt,domain=0:8,samples=160] plot (\x,{sin(\x*360/4)});
+\draw[<->] (1,1.25)--(5,1.25) node[midway,above]{\textbf{B}};
+\draw[<->] (1,-1.05)--(3,-1.05) node[midway,below]{\textbf{D}};
+\draw[<->] (6.6,-1)--(6.6,1) node[midway,right]{\textbf{A}};
+\draw[<->] (5,0)--(5,1) node[midway,left]{\textbf{C}};
+\draw[gray,dotted] (3,-1)--(6.6,-1) (5,1)--(6.6,1);
+\end{tikzpicture}
+\end{center}\mk{1}
+\end{esercizio}
+
+\ex{4}{Double the frequency}
+\begin{esercizio}
+A loudspeaker makes a sound of frequency $500\un{Hz}$. Then it makes a sound of frequency $1000\un{Hz}$ in the same air. What happens to the wavelength?
+\par\smallskip\noindent\textbf{A} \; it doubles \qquad \textbf{B} \; it halves \qquad \textbf{C} \; it stays the same \qquad \textbf{D} \; it becomes four times larger
+\mk{1}
+\end{esercizio}
+
+\parte{Part B --- Calculate}{16\baselineskip}
+
+\ex{5}{Ripples on the palace pond}
+\begin{esercizio}
+A frog jumps into the palace pond. Ripples spread out. $12$ complete waves pass a post in $4.0\un{s}$. The distance between two neighbouring crests is $0.25\un{m}$.
+\begin{enumerate}
+\item Calculate the frequency of the ripples. \mk{2}
+\item Calculate the speed of the ripples. \mk{2}
+\item The pond is $6.0\un{m}$ wide. Calculate the time a ripple takes to cross it. \mk{2}
+\end{enumerate}
+\end{esercizio}
+\ris{(a) $3.0\un{Hz}$ \; (b) $0.75\un{m/s}$ \; (c) $8.0\un{s}$}
+
+\ex{6}{The radio station}
+\begin{esercizio}
+A radio station broadcasts at $95\un{MHz}$.
+\begin{enumerate}
+\item Write the frequency in hertz, in standard form. \mk{1}
+\item Calculate the wavelength of the radio waves. \mk{2}
+\end{enumerate}
+\end{esercizio}
+\ris{(a) $9.5\times10^{7}\un{Hz}$ \; (b) $3.2\un{m}$}
+
+\ex{7}{Two graphs of the same wave}
+\begin{esercizio}
+A wave travels along a rope. Fig.~7.1 is a displacement--distance graph of the rope at one instant. Fig.~7.2 is a displacement--time graph of one point of the rope.
+\begin{center}
+\begin{tabular}{cc}
+\wgraph{3.6}{0.3}{6}{2}{1.2}{4}{distance / m}{displacement / cm}{1.2,2.4,3.6} &
+\wgraph{1.5}{0.125}{6}{2}{0.5}{4}{time / s}{displacement / cm}{0.5,1.0,1.5}\\[1mm]
+\textbf{Fig.~7.1} & \textbf{Fig.~7.2}
+\end{tabular}
+\end{center}
+\begin{enumerate}
+\item State the amplitude of the wave. \mk{1}
+\item State the wavelength. \mk{1}
+\item Determine the period and the frequency. \mk{2}
+\item Calculate the speed of the wave. \mk{2}
+\end{enumerate}
+\end{esercizio}
+\ris{(a) $4.0\un{cm}$ \; (b) $1.2\un{m}$ \; (c) $0.50\un{s}$, $2.0\un{Hz}$ \; (d) $2.4\un{m/s}$}
+
+\ex{8}{Sound in a tube}
+\begin{esercizio}
+A loudspeaker sends a sound of frequency $850\un{Hz}$ along a tube. From the centre of the first compression to the centre of the seventh there are $2.4\un{m}$.
+\begin{enumerate}
+\item Calculate the wavelength. \mk{2}
+\item Calculate the speed of the sound in the tube. \mk{2}
+\end{enumerate}
+\end{esercizio}
+\ris{(a) $0.40\un{m}$ \; (b) $340\un{m/s}$}
+
+\ex{9}{From the wavelength to the frequency}
+\begin{esercizio}
+A sound in air has a wavelength of $0.68\un{m}$.
+\begin{enumerate}
+\item Calculate its frequency. \mk{2}
+\item Calculate its period. \mk{1}
+\end{enumerate}
+\end{esercizio}
+\ris{(a) $500\un{Hz}$ \; (b) $0.0020\un{s} = 2.0\times10^{-3}\un{s}$}
+
+\ex{10}{Flash, thunder and earthquakes (challenge)}
+\begin{esercizio}
+\begin{enumerate}
+\item Gùa sees a flash of lightning and hears the thunder $4.5\un{s}$ later. Calculate the distance of the lightning. \mk{2}
+\item An earthquake sends a P-wave ($6.0\un{km/s}$) and an S-wave ($3.5\un{km/s}$). They leave the same place at the same instant. A station records the S-wave $30\un{s}$ after the P-wave. Calculate the distance of the earthquake from the station. \mk{3}
+\item Explain why, in (b), you cannot use only the arrival time of the P-wave. \mk{1}
+\end{enumerate}
+\end{esercizio}
+\ris{(a) $1530\un{m}$, about $1.5\un{km}$ \; (b) about $250\un{km}$}
+
+\parte{Part C --- Explain and draw (Paper 4 style)}{10\baselineskip}
+
+\ex{11}{The cork}
+\begin{esercizio}
+A cork floats on a pond. A stone falls into the pond far from the cork. Waves spread out and reach the cork.
+\begin{enumerate}
+\item State what the waves transfer to the cork. \lineamk{1}
+\item Describe the motion of the cork as the waves pass. \linea\lineamk{2}
+\item Seen from above, the waves spread out as circles. State the name of a line joining points on the same crest. \lineamk{1}
+\end{enumerate}
+\end{esercizio}
+
+\ex{12}{Correct the mistake}
+\begin{esercizio}
+A student looks at the trace of a sound on an oscilloscope and writes:
+\begin{quote}\emph{«The trace has crests and troughs, so sound is a transverse wave. The distance between two crests on the screen is the wavelength.»}\end{quote}
+\begin{enumerate}
+\item State the two mistakes. Give a reason for each. \linea\linea\linea\lineamk{4}
+\item Describe how the particles of the air move when a sound wave passes. \linea\lineamk{2}
+\end{enumerate}
+\end{esercizio}
+
+\ex{13}{Draw the two waves}
+\begin{esercizio}
+\begin{enumerate}
+\item Draw a transverse wave. Label one wavelength, the amplitude, and the directions of vibration and of travel. \mk{3}
+\item Draw a longitudinal wave as a row of lines. Label a compression, a rarefaction and one wavelength. \mk{3}
+\end{enumerate}
+\vspace{4.2cm}
+\end{esercizio}
+
+\newpage
+\section*{Full solutions}
+
+\so{1}{A wave on the sea} \textbf{B}. A wave transfers energy without transferring matter: the water vibrates about the same position.
+
+\so{2}{Choose the row} \textbf{C}. Light, like all electromagnetic waves, is transverse; sound and seismic P-waves are longitudinal.
+
+\so{3}{Which distance?} \textbf{B}: from one crest to the next. \textbf{A} is from a trough to a crest (twice the amplitude), \textbf{C} is the amplitude, \textbf{D} is half a wavelength.
+
+\so{4}{Double the frequency} \textbf{B}. In the same air the speed is the same; $v = f\lambda$, so if $f$ doubles, $\lambda$ halves: $340 \div 500 = 0.68\un{m}$ and $340 \div 1000 = 0.34\un{m}$.
+
+\so{5}{Ripples on the palace pond}
+\begin{enumerate}
+\item \A the frequency $f$, in Hz. \; \G $12$ waves in $4.0\un{s}$.\\
+ \Fm $f = \dfrac{\text{number of waves}}{\text{time}} = \dfrac{12}{4.0} = 3.0\un{Hz}$
+\item \A the speed $v$, in m/s. \; \G $f = 3.0\un{Hz}$, $\lambda = 0.25\un{m}$ (crest to crest).\\
+ \Fm $v = f\lambda = 3.0 \times 0.25 = 0.75\un{m/s}$
+\item \A the time $t$, in s. \; \G $d = 6.0\un{m}$, $v = 0.75\un{m/s}$.\\
+ \Fm $t = \dfrac{d}{v} = \dfrac{6.0}{0.75} = 8.0\un{s}$
+\end{enumerate}
+
+\so{6}{The radio station}
+\begin{enumerate}
+\item $95\un{MHz} = 95 \times 10^{6}\un{Hz} = 9.5\times10^{7}\un{Hz}$
+\item \A the wavelength $\lambda$, in m. \; \G $v = 3.0\times10^{8}\un{m/s}$, $f = 9.5\times10^{7}\un{Hz}$.\\
+ \Fm $v = f\lambda$, so $\lambda = \dfrac{v}{f} = \dfrac{3.0\times10^{8}}{9.5\times10^{7}}$\\
+ digits: $3.0 \div 9.5 = 0.316$ \; · \; powers of 10: $10^{8} \div 10^{7} = 10^{8-7} = 10^{1}$\\
+ $\lambda = 0.316 \times 10 \approx 3.2\un{m}$
+\end{enumerate}
+
+\so{7}{Two graphs of the same wave}
+\begin{enumerate}
+\item From the rest line to a crest: $4.0\un{cm}$ (not $8.0\un{cm}$, which is from a trough to a crest).
+\item Fig.~7.1 has distance on the x-axis: one full wave from $0$ to $1.2\un{m}$, so $\lambda = 1.2\un{m}$.
+\item Fig.~7.2 has time on the x-axis: one full wave from $0$ to $0.50\un{s}$, so $T = 0.50\un{s}$.\\
+ $f = \dfrac{1}{T} = \dfrac{1}{0.50} = 2.0\un{Hz}$
+\item $v = f\lambda = 2.0 \times 1.2 = 2.4\un{m/s}$
+\end{enumerate}
+
+\so{8}{Sound in a tube}
+\begin{enumerate}
+\item \G from the 1st to the 7th compression there are $7 - 1 = 6$ gaps, that is 6 wavelengths, in $2.4\un{m}$.\\
+ \Fm $\lambda = \dfrac{2.4}{6} = 0.40\un{m}$
+\item \Fm $v = f\lambda = 850 \times 0.40 = 340\un{m/s}$
+\end{enumerate}
+
+\so{9}{From the wavelength to the frequency}
+\begin{enumerate}
+\item \A $f$, in Hz. \; \G $v = 340\un{m/s}$, $\lambda = 0.68\un{m}$.\\
+ \Fm $v = f\lambda$, so $f = \dfrac{v}{\lambda} = \dfrac{340}{0.68} = 500\un{Hz}$
+\item $T = \dfrac{1}{f} = \dfrac{1}{500} = 0.0020\un{s} = 2.0\times10^{-3}\un{s}$
+\end{enumerate}
+
+\so{10}{Flash, thunder and earthquakes}
+\begin{enumerate}
+\item The light arrives almost at once ($3.0\times10^{8}\un{m/s}$), so the time is the travel time of the sound.\\
+ \Fm $d = v\,t = 340 \times 4.5 = 1530\un{m} \approx 1.5\un{km}$
+\item The two waves leave together, at an unknown time $t_0$:
+ \[t_P = t_0 + \frac{d}{v_P} \qquad t_S = t_0 + \frac{d}{v_S}\]
+ Subtract: $t_0$ cancels, and only the distance is left.
+ \[\Delta t = t_S - t_P = d\left(\frac{1}{v_S} - \frac{1}{v_P}\right) \quad\Rightarrow\quad d = \frac{\Delta t}{\dfrac{1}{v_S} - \dfrac{1}{v_P}}\]
+ \[\frac{1}{v_S} - \frac{1}{v_P} = \frac{1}{3.5} - \frac{1}{6.0} = 0.119\un{s/km} \qquad d = \frac{30}{0.119} \approx 252\un{km} \approx 250\un{km}\]
+\item The station does not know when the earthquake started: with one wave the travel time is unknown. With two waves the unknown start cancels in the difference. \hfill[1]
+\end{enumerate}
+
+\so{11}{The cork}
+\begin{enumerate}
+\item Energy. \hfill[1]
+\item It moves up and down about the same position. \hfill[1]\\
+ It does not travel with the waves. \hfill[1]
+\item A wavefront. \hfill[1]
+\end{enumerate}
+
+\so{12}{Correct the mistake}
+\begin{enumerate}
+\item «So sound is a transverse wave» is wrong. \hfill[1]\\
+ The trace is a displacement--time graph of the microphone: it does not show the direction of vibration. Sound is longitudinal. \hfill[1]\\
+ «The distance between two crests on the screen is the wavelength» is wrong. \hfill[1]\\
+ The x-axis of the trace is time: crest to crest is the period $T$, not $\lambda$. \hfill[1]
+\item The particles vibrate back and forth, parallel to the direction of travel, about fixed positions, \hfill[1]\\
+ making compressions and rarefactions. \hfill[1]
+\end{enumerate}
+
+\so{13}{Draw the two waves}
+\begin{enumerate}
+\item A wavy line \hfill[1] with $\lambda$ from one crest to the next and the amplitude from the rest line to a crest \hfill[1]; vibration arrow at right angles to the arrow of travel. \hfill[1]
+\item Lines close together (compression) and far apart (rarefaction) \hfill[2], with $\lambda$ from the centre of one compression to the centre of the next. \hfill[1]
+\end{enumerate}
+\begin{center}
+\begin{tikzpicture}[scale=0.8]
+\draw[line width=1pt,domain=0:8,samples=120] plot (\x,{sin(\x*360/4)});
+\draw[gray,dashed] (0,0)--(8.2,0);
+\draw[<->] (1,1.3)--(5,1.3) node[midway,above]{$\lambda$};
+\draw[<->] (5,0)--(5,1) node[midway,right]{amplitude};
+\draw[<->] (0.4,-1.6)--(0.4,-0.4) node[midway,left]{vibration};
+\draw[->] (5.5,-1.5)--(7.9,-1.5) node[midway,below]{travel};
+\begin{scope}[xshift=9.5cm]
+\draw (0,-1) rectangle (7,1);
+\foreach \i in {0,...,41}{\pgfmathsetmacro{\x}{0.1+\i*0.165} \pgfmathsetmacro{\w}{0.3+1.6*max(0,cos(\i*0.165*360/2.3))} \draw[line width=\w pt] (\x,-.9)--(\x,.9);}
+\node[below,font=\small] at (0.1,-1){C}; \node[below,font=\small] at (1.25,-1){R}; \node[below,font=\small] at (2.4,-1){C};
+\draw[<->] (0.1,1.3)--(2.4,1.3) node[midway,above]{$\lambda$};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+
+\end{document}
