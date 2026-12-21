@@ -1,0 +1,38 @@
+---
+title: "Adding vectors"
+subtitle: "VEX ha camminato 30 m verso est e poi 40 m verso nord, nella tempesta: quanto è lontana la navicella?"
+date: 2026-12-21
+tipo: "Lecture"
+categories: [Fisica]
+---
+
+::: {.callout-note appearance="simple" icon=false}
+Pianeta Zerdan, anno 3067: la navicella XR-67 fa un atterraggio di fortuna in una tempesta di polvere e VEX, esploratore alieno, deve ritrovarla senza vederla e senza GPS. Per riuscirci servono i vettori: sommarli su una retta, metterli punta-coda con un disegno in scala, usare Pitagora quando sono a 90°, e trovare la forza risultante di più forze. L'episodio racconta tutto un mattoncino alla volta; poi tocca a voi, con la palestra.
+
+**Percorso:** risultante lungo una retta · somma punta-coda con il disegno in scala · vettori a 90° e Pitagora · forza risultante di forze concorrenti · domande in stile Paper 4 · palestra · spiegare un mattoncino alla lavagna.
+:::
+
+## La storia animata
+
+Si va avanti con un clic, con la freccia destra o con lo spazio; la freccia sinistra torna indietro. Il tasto F mette a schermo intero, il tasto M spegne i suoni.
+
+**Da telefono:** apri la storia a schermo intero con il pulsante qui sotto e tieni il telefono in orizzontale. Ci sono i pulsanti ◀ ▶ per andare avanti e indietro (oppure scorri il dito a sinistra o a destra), e il pulsante ⛶ per lo schermo intero. Su iPhone con l'interruttore laterale sul silenzioso i suoni possono non uscire.
+
+::: {style="position: relative; padding-top: 56.25%;"}
+<iframe src="cartone.html" title="Lost in the Dust" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" allowfullscreen></iframe>
+:::
+
+[Apri la storia a schermo intero ↗](cartone.html){target="_blank" .btn .btn-primary}
+
+## La palestra
+
+Esercizi a mattoncini, ognuno sul proprio computer: un mattoncino si apre solo quando il precedente è completo, ogni risposta ha un feedback subito, e alla fine la pagella ti dice che cosa ripassare. Con le monete vesti VEX, il tuo avatar. Punti e monete valgono solo per la palestra e per il negozio dei laboratori: non entrano in nessuna media.
+
+[Apri la palestra ↗](palestra.html){target="_blank" .btn .btn-primary}
+
+## Materiali e indicazioni per le vacanze
+
+Studia la scheda dei mattoncini ripetendo ad alta voce le quattro frasi di ogni riquadro. Poi fai gli esercizi per le vacanze con le tre mosse *asks · gives · formula* prima di ogni calcolo: per i disegni in scala servono carta a quadretti, righello e goniometro. Nella parte B il risultato è sotto ogni esercizio; le soluzioni complete sono in fondo. Rifai la palestra sui punti «da ripassare».
+
+[La scheda dei mattoncini (PDF) ↗](scheda-mattoncini.pdf){target="_blank" .btn .btn-outline-primary}
+[Esercizi per le vacanze con soluzioni (PDF) ↗](esercizi.pdf){target="_blank" .btn .btn-outline-primary}

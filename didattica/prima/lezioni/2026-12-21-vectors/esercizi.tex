@@ -1,0 +1,275 @@
+\documentclass[11pt,a4paper]{scrartcl}
+
+\usepackage[a4paper,margin=2.1cm,top=1.9cm,bottom=2.0cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{array}
+
+\newtcolorbox{esercizio}[1][]{enhanced,colback=white,colframe=black,boxrule=0.8pt,sharp corners,
+  left=2.5mm,right=2.5mm,top=2mm,bottom=2mm,before skip=4mm, after skip=2.5mm,#1}
+\newcommand{\un}[1]{\,\mathrm{#1}}
+\newcommand{\mk}[1]{\hfill\textbf{[#1]}}
+\newcommand{\ris}[1]{\par\noindent\textit{Result:} #1\par}
+\newcommand{\ex}[2]{\needspace{7\baselineskip}\bigskip\subsection*{Exercise #1 --- #2}\vspace{1mm}}
+\newcommand{\so}[2]{\needspace{4\baselineskip}\smallskip\noindent\textbf{Exercise #1 --- #2}\par\smallskip\noindent\ignorespaces}
+\newcommand{\linea}{\par\vspace{4.2mm}\noindent\dotfill}
+\newcommand{\lineamk}[1]{\par\vspace{4.2mm}\noindent\dotfill\ \textbf{[#1]}}
+\newcommand{\parte}[2]{\needspace{#2}\section*{#1}}
+\newcommand{\A}{\textbf{A}\;} \newcommand{\G}{\textbf{G}\;} \newcommand{\Fm}{\textbf{F}\;}
+\setlist[enumerate,1]{label=\textbf{(\alph*)},leftmargin=*,itemsep=1.5mm,topsep=1.5mm}
+\tikzset{>={Latex[length=2mm]}}
+
+\title{\bfseries Holiday exercises --- Adding vectors}
+\author{1A --- 21 December 2026 --- \emph{Lost in the Dust}}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-14mm}
+
+\begin{esercizio}
+\textbf{The rule, for every problem.}\\[1mm]
+\A \textbf{Asks:} what does the problem ask for? A size only, or a size \emph{and} a direction?\\
+\G \textbf{Gives:} what does it give me? Write every vector with its size, unit \emph{and} direction.\\
+\Fm \textbf{Formula or method:} same line $\to$ add or subtract; at $90^\circ$ $\to$ Pythagoras; any other angle $\to$ tip-to-tail scale drawing.\\[1mm]
+For scale drawings you need squared paper, a sharp pencil, a ruler and a protractor. Always \textbf{state the scale}, and convert the measured length back with it.
+\end{esercizio}
+
+\noindent In Part B the result is under each question, so you can check your work alone. The answers to the other parts and the full solutions are at the end.
+
+\parte{Part A --- Choose (Paper 2 style)}{12\baselineskip}
+
+\ex{1}{Spot the vector}
+\begin{esercizio}
+Which quantity is a vector?
+\begin{enumerate}[label=\textbf{\Alph*},itemsep=0.5mm]
+\item distance
+\item mass
+\item displacement
+\item time
+\end{enumerate}\mk{1}
+\end{esercizio}
+
+\ex{2}{The impossible resultant}
+\begin{esercizio}
+Two forces of $7\un{N}$ and $4\un{N}$ act at the same point. The angle between them can be anything. Which value can \textbf{not} be the size of the resultant force?
+\begin{enumerate}[label=\textbf{\Alph*},itemsep=0.5mm]
+\item $3\un{N}$
+\item $8\un{N}$
+\item $11\un{N}$
+\item $12\un{N}$
+\end{enumerate}\mk{1}
+\end{esercizio}
+
+\ex{3}{Choose the row}
+\begin{esercizio}
+A boat sails $300\un{m}$ due east and then $400\un{m}$ due north. Which row is correct?
+\begin{center}\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|c|c|c|}\hline
+ & distance travelled & size of the displacement\\\hline
+\textbf{A} & $700\un{m}$ & $700\un{m}$\\\hline
+\textbf{B} & $700\un{m}$ & $500\un{m}$\\\hline
+\textbf{C} & $500\un{m}$ & $700\un{m}$\\\hline
+\textbf{D} & $500\un{m}$ & $500\un{m}$\\\hline
+\end{tabular}\end{center}\mk{1}
+\end{esercizio}
+
+\parte{Part B --- Calculate and draw}{16\baselineskip}
+
+\ex{4}{The space lift}
+\begin{esercizio}
+A lift in a space station goes up $24\un{m}$, then down $9\un{m}$, then up $6\un{m}$.
+\begin{enumerate}
+\item Calculate the total distance travelled by the lift. \mk{1}
+\item Calculate the resultant displacement of the lift, and state its direction. \mk{2}
+\end{enumerate}
+\end{esercizio}
+\ris{(a) $39\un{m}$ \; (b) $21\un{m}$ up}
+
+\ex{5}{Tug of war}
+\begin{esercizio}
+Team A pulls a rope with a force of $650\un{N}$ to the left. Team B pulls the same rope with $590\un{N}$ to the right.
+\begin{enumerate}
+\item Calculate the resultant force on the rope, and state its direction. \mk{2}
+\item How much more force must team B add so that the rope is in equilibrium? \mk{1}
+\end{enumerate}
+\end{esercizio}
+\ris{(a) $60\un{N}$ to the left \; (b) $60\un{N}$}
+
+\ex{6}{The hiker}
+\begin{esercizio}
+A hiker walks $1.2\un{km}$ due north and then $0.50\un{km}$ due east.
+\begin{enumerate}
+\item Calculate the total distance walked. \mk{1}
+\item Calculate the size of the hiker's displacement from the start. \mk{2}
+\end{enumerate}
+\end{esercizio}
+\ris{(a) $1.7\un{km}$ \; (b) $1.3\un{km}$}
+
+\ex{7}{The delivery drone}
+\begin{esercizio}
+A delivery drone flies $600\un{m}$ due east, then $300\un{m}$ due north, then $200\un{m}$ due west. Use the scale $1\un{cm} = 100\un{m}$.
+\begin{enumerate}
+\item Calculate the length of each arrow on your drawing. \mk{1}
+\item Draw the three arrows tip-to-tail on squared paper. \mk{2}
+\item Draw the resultant. Measure its length and its angle from east, and write the resultant displacement. \mk{2}
+\end{enumerate}
+\end{esercizio}
+\ris{(a) $6.0\un{cm}$, $3.0\un{cm}$, $2.0\un{cm}$ \; (c) $5.0\un{cm}$, so $500\un{m}$ at about $37^\circ$ north of east}
+
+\ex{8}{Two tugboats}
+\begin{esercizio}
+\begin{minipage}[c]{0.68\linewidth}
+Two tugboats pull a ship. One pulls with a force of $24\un{kN}$ due east, the other with $10\un{kN}$ due north. ($1\un{kN} = 1000\un{N}$.)
+\end{minipage}\hfill
+\begin{minipage}[c]{0.28\linewidth}\centering
+\begin{tikzpicture}[scale=0.8]
+\draw[fill=gray!25,line width=0.8pt] (-0.5,-0.3) rectangle (0.5,0.3);
+\draw[->,line width=1.1pt] (0.5,0)--(2.4,0) node[right]{\small $24\un{kN}$};
+\draw[->,line width=1.1pt] (0,0.3)--(0,1.4) node[above]{\small $10\un{kN}$};
+\end{tikzpicture}
+\end{minipage}
+\begin{enumerate}
+\item Calculate the size of the resultant force on the ship. \mk{2}
+\item Using the scale $1\un{cm} = 4\un{kN}$, draw the two forces tip-to-tail and measure the angle of the resultant from east. \mk{2}
+\end{enumerate}
+\end{esercizio}
+\ris{(a) $26\un{kN}$ \; (b) about $23^\circ$ north of east}
+
+\ex{9}{Forces at $50^\circ$}
+\begin{esercizio}
+Two forces of $6.0\un{N}$ and $8.0\un{N}$ act at the same point. The angle between them is $50^\circ$. Determine the size of the resultant force by drawing a scale diagram with $1\un{cm} = 1\un{N}$. State the scale you use. \mk{3}\\[1mm]
+{\small\emph{Hint:} the $50^\circ$ is the angle between the two forces. In the tip-to-tail drawing, measure it from the dashed continuation of the first arrow, as in the episode.}
+\end{esercizio}
+\ris{about $12.7\un{N}$ (a careful drawing gives $12.5\un{N}$ to $12.9\un{N}$)}
+
+\ex{10}{VEX goes home (challenge)}
+\begin{esercizio}
+On another trip VEX walks $50\un{m}$ due north, then $80\un{m}$ due east, then $110\un{m}$ due south.
+\begin{enumerate}
+\item Find how far VEX ends up east of the ship and how far south of it. \mk{2}
+\item Calculate how far VEX is from the ship. \mk{2}
+\item State in which direction VEX must walk to go straight home. Use a scale drawing for the angle. \mk{1}
+\end{enumerate}
+\end{esercizio}
+\ris{(a) $80\un{m}$ east, $60\un{m}$ south \; (b) $100\un{m}$ \; (c) about $37^\circ$ north of west}
+
+\parte{Part C --- Explain (Paper 4 style)}{24\baselineskip}
+
+\ex{11}{One lap}
+\begin{esercizio}
+A runner completes exactly one lap of a $400\un{m}$ track and stops on the starting line.
+\begin{enumerate}
+\item State the distance travelled and the size of the displacement. \lineamk{2}
+\item Explain why the two values are different. \linea\lineamk{2}
+\end{enumerate}
+\end{esercizio}
+
+\ex{12}{Correct the mistake}
+\begin{esercizio}
+A student writes: \emph{«Two forces of $5\un{N}$ always give a resultant force of $10\un{N}$.»}
+\begin{enumerate}
+\item State whether the student is right. \lineamk{1}
+\item Explain your answer. Give the smallest and the largest possible resultant. \linea\linea\lineamk{3}
+\end{enumerate}
+\end{esercizio}
+
+\ex{13}{The crate in the cargo bay}
+\begin{esercizio}
+A crate floats on an anti-gravity pad, so there is no friction. Two ropes pull it: one with $12\un{N}$ due east, the other with $9.0\un{N}$ due north.
+\begin{enumerate}
+\item State what is meant by the \emph{resultant force}. \linea\lineamk{1}
+\item Calculate the size of the resultant force on the crate. \linea\lineamk{2}
+\item A third rope is added so that the crate stays at rest. State the size and the direction of the force in the third rope. \linea\lineamk{2}
+\end{enumerate}
+\end{esercizio}
+
+\newpage
+\section*{Full solutions}
+
+\so{1}{Spot the vector} \textbf{C}. A displacement has a size \emph{and} a direction. Distance, mass and time have only a size: they are scalars.
+
+\so{2}{The impossible resultant} \textbf{D}. The resultant is largest when the forces point the same way ($7 + 4 = 11\un{N}$) and smallest when they point opposite ways ($7 - 4 = 3\un{N}$). Every value from $3\un{N}$ to $11\un{N}$ is possible; $12\un{N}$ is not.
+
+\so{3}{Choose the row} \textbf{B}. Distance: $300 + 400 = 700\un{m}$. Displacement: east and north are at $90^\circ$, so $R = \sqrt{300^2 + 400^2} = \sqrt{90\,000 + 160\,000} = \sqrt{250\,000} = 500\un{m}$.
+
+\so{4}{The space lift}
+\begin{enumerate}
+\item \A the distance, a scalar. \; $24 + 9 + 6 = 39\un{m}$
+\item \A the resultant displacement: size and direction. \; \G $24\un{m}$ up, $9\un{m}$ down, $6\un{m}$ up.\\
+ \Fm same line: up is $+$, down is $-$. \; $24 - 9 + 6 = 21\un{m}$, \textbf{up}.
+\end{enumerate}
+
+\so{5}{Tug of war}
+\begin{enumerate}
+\item Same line, opposite directions: subtract. \; $650 - 590 = 60\un{N}$, to the \textbf{left} (the side of the bigger force).
+\item Team B must pull $60\un{N}$ more (in total $650\un{N}$): equal and opposite forces give a resultant of zero, so the rope is in equilibrium.
+\end{enumerate}
+
+\so{6}{The hiker}
+\begin{enumerate}
+\item $1.2 + 0.50 = 1.7\un{km}$
+\item \A the size of the displacement. \; \G $1.2\un{km}$ north, $0.50\un{km}$ east: at $90^\circ$.\\
+ \Fm $R = \sqrt{1.2^2 + 0.50^2} = \sqrt{1.44 + 0.25} = \sqrt{1.69} = 1.3\un{km}$
+\end{enumerate}
+
+\so{7}{The delivery drone}
+\begin{enumerate}
+\item $600 \div 100 = 6.0\un{cm}$, \; $300 \div 100 = 3.0\un{cm}$, \; $200 \div 100 = 2.0\un{cm}$.
+\item Draw $6.0\un{cm}$ to the right; from its tip, $3.0\un{cm}$ up; from that tip, $2.0\un{cm}$ to the left.
+\item The resultant goes from the first tail to the last tip. It measures $5.0\un{cm}$, so $5.0 \times 100 = 500\un{m}$, at about $37^\circ$ north of east.\\
+ Check: east and west together give $600 - 200 = 400\un{m}$ east; with $300\un{m}$ north, Pythagoras gives $\sqrt{400^2 + 300^2} = 500\un{m}$.
+\end{enumerate}
+
+\so{8}{Two tugboats}
+\begin{enumerate}
+\item \A the size of the resultant force. \; \G $24\un{kN}$ east, $10\un{kN}$ north: at $90^\circ$.\\
+ \Fm $R = \sqrt{24^2 + 10^2} = \sqrt{576 + 100} = \sqrt{676} = 26\un{kN}$
+\item Arrows of $24 \div 4 = 6.0\un{cm}$ (east) and $10 \div 4 = 2.5\un{cm}$ (north), tip-to-tail. The resultant measures $6.5\un{cm}$ ($6.5 \times 4 = 26\un{kN}$ \checkmark) and makes about $23^\circ$ with east.
+\end{enumerate}
+
+\so{9}{Forces at $50^\circ$} Scale $1\un{cm} = 1\un{N}$ \hfill[1]\\
+Draw $6.0\un{cm}$. At its tip, continue the line with a dashed line; measure $50^\circ$ from the dashed line with the protractor and draw $8.0\un{cm}$ (tail on tip). \hfill[1]\\
+The resultant, from the first tail to the last tip, measures about $12.7\un{cm}$, so $R \approx 12.7\un{N}$. \hfill[1]\\
+It is less than $6.0 + 8.0 = 14\un{N}$ because the forces do not point the same way.
+
+\so{10}{VEX goes home}
+\begin{enumerate}
+\item East: $80\un{m}$. North--south: $50\un{m}$ north and $110\un{m}$ south, so $110 - 50 = 60\un{m}$ \textbf{south}.
+\item East and south are at $90^\circ$: \; $R = \sqrt{80^2 + 60^2} = \sqrt{6400 + 3600} = \sqrt{10\,000} = 100\un{m}$
+\item The home vector is the resultant turned round: $100\un{m}$ at about $37^\circ$ \textbf{north of west}.
+\end{enumerate}
+
+\so{11}{One lap}
+\begin{enumerate}
+\item Distance $400\un{m}$; displacement $0\un{m}$. \hfill[2]
+\item The distance is the length of the path, so it counts every metre run. \hfill[1]\\
+ The displacement is the straight line from start to finish; the runner finishes where she started, so it is zero. \hfill[1]
+\end{enumerate}
+
+\so{12}{Correct the mistake}
+\begin{enumerate}
+\item No, the student is wrong. \hfill[1]
+\item Forces are vectors: the resultant depends on the angle between them. \hfill[1]\\
+ Same direction: $5 + 5 = 10\un{N}$, the largest. \hfill[1]\\
+ Opposite directions: $5 - 5 = 0\un{N}$, the smallest; at any other angle the resultant is between $0$ and $10\un{N}$. \hfill[1]
+\end{enumerate}
+
+\so{13}{The crate in the cargo bay}
+\begin{enumerate}
+\item The single force that has the same effect as all the forces acting on the crate together. \hfill[1]
+\item East and north are at $90^\circ$: \; $R^2 = 12^2 + 9.0^2 = 144 + 81 = 225$ \hfill[1]\\
+ $R = \sqrt{225} = 15\un{N}$ \hfill[1]
+\item $15\un{N}$ \hfill[1]\\
+ in the opposite direction to the resultant: about $37^\circ$ south of west. \hfill[1]
+\end{enumerate}
+
+\end{document}
