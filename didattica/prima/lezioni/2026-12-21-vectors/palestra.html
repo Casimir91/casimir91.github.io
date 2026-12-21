@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Palestra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--ink:#0f201b;--mut:#56675f;--g:#004D43;--onG:#ffffff;--g2:#e3f1ec;--p:#D6336C;--p2:#fbe4ec;--line:#d6e0db;--soft:#f2f6f4;--ok:#137a46;--ko:#b3261e;--head:#004D43;--inbg:#ffffff;--inln:#b9c7c0;--gold:#e0a800;--gold2:#fff4cc;color-scheme:light}
+:root[data-theme=dark]{--bg:#0b1512;--ink:#e6f0eb;--mut:#9db1a8;--g:#7fd6b8;--onG:#062019;--g2:#12302a;--p:#ff6fa3;--p2:#3a1626;--line:#26372f;--soft:#13211c;--ok:#5fd39a;--ko:#ff8a80;--head:#0f3a32;--inbg:#0f1c18;--inln:#36504a;--gold:#f2c14e;--gold2:#2c2a1c;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Plus Jakarta Sans",system-ui,"Segoe UI",sans-serif}
+h1,h2,h3{line-height:1.1;margin:0 0 .45em;font-weight:800}
+h2{font-size:clamp(30px,3.4vw,42px)}h3{font-size:22px;margin-top:1.2em}
+p{margin:.4em 0 .9em;max-width:72ch}
+b{font-weight:800}
+button,input{font:inherit;font-size:18px}
+button{min-height:50px;padding:0 22px;border-radius:12px;border:2px solid var(--g);background:var(--g);color:var(--onG);font-weight:800;cursor:pointer}
+button.sec{background:transparent;color:var(--ink);border-color:var(--line)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--p);outline-offset:2px}
+input{min-height:48px;padding:6px 12px;border:2px solid var(--inln);border-radius:10px;background:var(--inbg);color:var(--ink);font-weight:600}
+input.n{width:150px}input.e{width:80px}input.w{width:100%;max-width:460px}
+.ok{color:var(--ok);font-weight:800}.ko{color:var(--ko);font-weight:800}.mut{color:var(--mut);font-size:16px}
+.card{background:var(--soft);border-radius:18px;padding:22px 24px;margin:16px 0}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+header{background:var(--head);color:#fff;padding:16px 16px 0;position:sticky;top:0;z-index:5}
+header .in{max-width:1000px;margin:0 auto}
+header h1{font-size:clamp(26px,3.4vw,40px)}
+header p{color:#e4f1ec;margin:0 0 10px}
+.hb{float:right;min-height:40px;padding:0 14px;margin:4px 0 0 10px;background:transparent;border:2px solid #e4f1ec;color:#fff;font-size:16px}
+#shopBtn{background:var(--p);border-color:var(--p)}
+#shopBtn.pulse{animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--p) 30%,transparent)}}
+#pts{float:right;background:var(--gold);color:#1c1500;border-radius:999px;padding:6px 16px;font-weight:800;font-size:18px;margin:4px 0 0 10px;transition:transform .2s}
+#pts.bump{transform:scale(1.2)}
+#who{font-weight:800;color:#fff;margin-left:6px}
+nav{display:flex;gap:4px;overflow-x:auto;clear:both}
+nav button{background:transparent;border:0;border-radius:12px 12px 0 0;color:#e4f1ec;padding:0 14px;flex:none;font-weight:700;font-size:16px;min-height:46px}
+nav button[aria-current=true]{background:var(--bg);color:var(--ink)}
+nav button:disabled{opacity:.45}
+main{max-width:1000px;margin:0 auto;padding:26px 16px 90px}
+.bar{height:16px;background:var(--line);border-radius:999px;overflow:hidden;margin:6px 0 4px}
+.bar span{display:block;height:100%;background:var(--gold);width:0;transition:width .4s}
+.item{border:2px solid var(--line);border-radius:18px;padding:18px 22px;margin:18px 0}
+.item.done{border-color:var(--ok)}
+.item.locked{opacity:.35;pointer-events:none;filter:grayscale(1)}
+.item .q{font-weight:700;margin-bottom:10px}
+.ctx{background:var(--g2);border-left:6px solid var(--g);border-radius:14px;padding:14px 18px;margin:8px 0 14px}
+.ctx .lab{font-size:15px;font-weight:800;color:var(--g);letter-spacing:.04em;text-transform:uppercase}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--inln);font-weight:600;padding:10px 16px;min-height:52px}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.opt.wrong{border-color:var(--ko);background:color-mix(in srgb,var(--ko) 12%,var(--bg));text-decoration:line-through}
+.fb{margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--soft)}
+.pop{display:inline-block;background:var(--gold2);color:var(--ink);border:2px solid var(--gold);border-radius:999px;padding:2px 12px;font-weight:800;margin-left:8px;animation:pop .5s}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}
+.badge{font-size:15px;font-weight:800;color:var(--mut)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);background:var(--g);color:var(--onG);padding:14px 26px;border-radius:16px;font-weight:800;font-size:20px;box-shadow:0 8px 30px rgba(0,0,0,.25);z-index:20;animation:pop .4s}
+.done-box{background:var(--gold2);border:2px solid var(--gold);border-radius:18px;padding:18px 22px;margin:20px 0}
+.teacher{margin-top:28px;padding:12px 16px;border:2px dashed var(--p);border-radius:12px}
+.fig{max-width:420px;margin:8px 0 12px}
+svg{display:block;width:100%;height:auto}
+table{border-collapse:collapse;width:100%}th{text-align:left;font-size:16px;color:var(--mut);padding:6px 8px;border-bottom:2px solid var(--line)}td{padding:6px 8px;border-bottom:1px solid var(--line)}
+sup{font-size:.7em}
+dialog#shop{width:min(820px,94vw);max-height:92vh;border:3px solid var(--p);border-radius:22px;background:var(--bg);color:var(--ink);padding:22px 26px}
+dialog#shop::backdrop{background:rgba(0,0,0,.6)}
+.sw{width:56px;height:56px;min-height:56px;padding:0;border-radius:14px;border:3px solid var(--line)}
+.sw.on,.st.on{outline:4px solid var(--gold);outline-offset:2px}
+.st{min-width:64px;padding:0 10px;font-size:24px}
+.pr{display:block;font-size:12px;font-weight:800}
+#avatar{float:left;margin:2px 12px 6px 0;width:96px;min-height:0;padding:3px 5px;border:3px solid var(--p);border-radius:16px;background:var(--bg);box-shadow:0 3px 0 var(--p);display:block}
+#avatar svg{width:100%;height:auto}
+header nav{clear:both}
+@media(max-width:560px){#avatar{width:58px;padding:2px 3px;border-width:2px;border-radius:12px;margin-right:8px;box-shadow:0 2px 0 var(--p)}}
+#sbar{position:sticky;top:0;z-index:3;background:var(--bg);display:flex;gap:14px;align-items:center;margin:0 -26px 8px;padding:0 26px 8px;border-bottom:2px solid var(--line)}
+#avShop{width:150px;flex:none;border:3px solid var(--p);border-radius:16px;padding:4px;background:var(--bg)}
+@media(max-width:560px){#avShop{width:96px}#sbar h2{font-size:22px}#sbar .card{font-size:15px}#sbar button{min-height:40px;padding:0 14px;font-size:15px}#sbar{gap:10px}#sbar{margin:0 -18px 8px;padding:0 18px 8px}dialog#shop{padding:22px 18px}}
+@media(max-height:520px){#sbar{position:static}}
+.tx{min-height:54px;padding:4px 14px;font-size:16px;line-height:1.15}.tx small{display:block;font-size:12px;font-weight:700;color:var(--mut)}.tx.lk{opacity:.7}
+.fl{min-height:50px;padding:4px 8px}.fl svg{width:42px;height:28px}
+.tx.on,.fl.on{outline:4px solid var(--gold);outline-offset:2px}
+#tstack{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;display:flex;flex-direction:column-reverse;align-items:center;gap:10px;z-index:30;width:min(94vw,600px);pointer-events:none}
+#tstack .toast{position:static;transform:none;max-width:100%;font-size:18px;text-align:center;padding:12px 20px}
+@media print{header,nav,.noprint{display:none!important}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="noprint"><div class="in">
+<button id="avatar" type="button" aria-label="VEX"><svg id="avSvg" viewBox="-96 -262 200 272"></svg></button>
+<button id="theme" class="hb" aria-label="Tema chiaro o scuro">☾</button>
+<button id="shopBtn" class="hb pulse"></button>
+<span id="pts">⭐ 0</span>
+<h1 id="ttl"></h1>
+<p><span id="sub"></span> <span id="who"></span></p>
+<nav id="nav"></nav>
+</div></header>
+<dialog id="shop">
+ <div id="sbar"><svg id="avShop" viewBox="-146 -284 336 296"></svg><div style="flex:1"><h2 style="margin:0 0 6px" id="shTitle"></h2><div id="buyBar" class="card" style="margin:0;padding:8px 12px"></div></div></div>
+ <p class="mut" id="shNote" style="margin:0 0 10px"></p>
+ <b id="shTexL"></b><div id="shTex" class="row" style="margin:8px 0 16px"></div>
+ <b id="shColL"></b><div id="shSkin" class="row" style="margin:8px 0 16px"></div>
+ <b id="shStkL"></b><div id="shStk" class="row" style="margin:8px 0 16px"></div>
+ <b id="shFlagL"></b><div id="shFlag" class="row" style="margin:8px 0 16px"></div>
+ <b id="shTxtL"></b><div class="row" style="margin:8px 0 16px"><input id="shTxt" class="n" maxlength="6" autocomplete="off" style="width:150px"></div>
+ <div class="row"><button id="shClose"></button><button id="pWall" class="sec"></button><button id="pExp" class="sec"></button><button id="pImpB" class="sec"></button><input type="file" id="pImp" accept=".json,application/json" hidden></div>
+ <p class="mut" id="pMsg"></p>
+</dialog>
+<main id="main"></main>
+
+<script>
+/* avatar.js · modulo avatar condiviso da palestre e laboratori (v1, 18/12/2026)
+   Contiene: catalogo (texture, adesivi, bandiere), prezzi, nomi IT/EN, disegno degli oggetti (per ora Blitz)
+   e la funzione che compone l'avatar da un profilo `eq`. Non conosce il DOM, a parte lo stile del 67 oro.
+   Profilo condiviso (localStorage 'fisica-<classe>-profilo'): eq = { obj, tex, stk, txt, flag, skin }.
+   Gli sblocchi (quando una texture si può comprare) e il negozio stanno nel motore che include il modulo.
+   Per aggiungere un oggetto: AV.register('nome', { vb: 'x y w h', draw: o => '<svg interno>' }). */
+const AV = (() => {
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const STK = ['', '67', '⚡', '💎', '🔥', '💀', '👑', '🐐', '🧲', '🚀', '🎯', '😎'];
+  const FLAGS = ['', 'it', 'us', 'fr', 'de', 'es', 'jp', 'kr', 'br', 'ar', 'ua', 'ro', 'gr'];
+  const TEX = ['liscio', 'pixel', 'mimetica', 'rosa', 'neon', 'diamante', 'oro', 'olografico'];
+  const PRICE = { tex: { liscio: 0, pixel: 3, mimetica: 3, rosa: 3, neon: 10, diamante: 10, oro: 12, olografico: 15 }, stk: { '67': 10, '⚡': 10, '💎': 10 }, stkD: 2, flag: { it: 3, br: 3, ar: 3, gr: 2, fr: 2, es: 2, jp: 2, kr: 2, de: 2, us: 1, ua: 4, ro: 4 }, txt: 5, skin: 1 };
+  const priceOf = (cat, k) => (k === '' || (cat === 'skin' && k === 'smeraldo')) ? 0 : cat === 'tex' ? PRICE.tex[k] : cat === 'stk' ? (PRICE.stk[k] || PRICE.stkD) : cat === 'flag' ? PRICE.flag[k] : PRICE[cat];
+  const texN = {
+    it: { liscio: 'Liscio', pixel: 'Blocchi pixel', mimetica: 'Leopardo', rosa: 'Rosa', neon: 'Neon', diamante: 'Diamante', oro: 'Oro · LEGGENDARIO', olografico: 'Olografico · MITICO' },
+    en: { liscio: 'Plain', pixel: 'Pixel blocks', mimetica: 'Leopard', rosa: 'Pink', neon: 'Neon', diamante: 'Diamond', oro: 'Gold · LEGENDARY', olografico: 'Holographic · MYTHIC' }
+  };
+  const flagN = {
+    it: { it: 'Italia', us: 'Stati Uniti', fr: 'Francia', de: 'Germania', es: 'Spagna', jp: 'Giappone', kr: 'Corea del Sud', br: 'Brasile', ar: 'Argentina', ua: 'Ucraina', ro: 'Romania', gr: 'Grecia' },
+    en: { it: 'Italy', us: 'United States', fr: 'France', de: 'Germany', es: 'Spain', jp: 'Japan', kr: 'South Korea', br: 'Brazil', ar: 'Argentina', ua: 'Ukraine', ro: 'Romania', gr: 'Greece' }
+  };
+  /* il 67 è un adesivo d'oro: cifre dorate (stile definito qui, vale in palestra, in negozio e nell'intestazione) */
+  if (typeof document !== 'undefined') { const st = document.createElement('style'); st.textContent = '.g67{background:linear-gradient(135deg,#6b4500,#d9a21b 35%,#f2c94c 50%,#b07a0a 70%,#6b4500);-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;font-weight:900;filter:drop-shadow(0 1px 0 rgba(60,40,0,.55))}'; document.head.appendChild(st); }
+  const stkHTML = k => k === '67' ? '<span class="g67">67</span>' : esc(k || '');
+
+  function flagSVG(code, x, y, w, h) {
+    const R = (a, b, c, d, col) => `<rect x="${x + a}" y="${y + b}" width="${c}" height="${d}" fill="${col}"/>`;
+    const v3 = cs => cs.map((c, i) => R(i * w / 3, 0, w / 3 + .3, h, c)).join(''), h3 = cs => cs.map((c, i) => R(0, i * h / 3, w, h / 3 + .3, c)).join('');
+    let o = '';
+    if (code === 'it') o = v3(['#009246', '#fff', '#ce2b37']);
+    else if (code === 'fr') o = v3(['#0055a4', '#fff', '#ef4135']);
+    else if (code === 'ro') o = v3(['#002b7f', '#fcd116', '#ce1126']);
+    else if (code === 'de') o = h3(['#000', '#dd0000', '#ffce00']);
+    else if (code === 'ua') o = R(0, 0, w, h / 2, '#0057b7') + R(0, h / 2, w, h / 2, '#ffd700');
+    else if (code === 'es') o = R(0, 0, w, h, '#aa151b') + R(0, h / 4, w, h / 2, '#f1bf00');
+    else if (code === 'ar') o = h3(['#74acdf', '#fff', '#74acdf']) + `<circle cx="${x + w / 2}" cy="${y + h / 2}" r="${h / 8}" fill="#f6b40e"/>`;
+    else if (code === 'jp') o = R(0, 0, w, h, '#fff') + `<circle cx="${x + w / 2}" cy="${y + h / 2}" r="${h * .3}" fill="#bc002d"/>`;
+    else if (code === 'br') o = R(0, 0, w, h, '#009c3b') + `<path d="M${x + w / 2} ${y + h * .1}L${x + w * .9} ${y + h / 2}L${x + w / 2} ${y + h * .9}L${x + w * .1} ${y + h / 2}Z" fill="#ffdf00"/><circle cx="${x + w / 2}" cy="${y + h / 2}" r="${h * .22}" fill="#002776"/>`;
+    else if (code === 'us') { for (let i = 0; i < 7; i++) o += R(0, i * h / 7, w, h / 7 + .3, i % 2 ? '#fff' : '#b22234'); o += R(0, 0, w * .42, h * 4 / 7, '#3c3b6e'); for (let a = 0; a < 3; a++) for (let b = 0; b < 2; b++) o += `<circle cx="${x + w * .08 + a * w * .13}" cy="${y + h * .14 + b * h * .27}" r="${w * .03}" fill="#fff"/>`; }
+    else if (code === 'gr') { for (let i = 0; i < 9; i++) o += R(0, i * h / 9, w, h / 9 + .3, i % 2 ? '#fff' : '#0d5eaf'); o += R(0, 0, h * 5 / 9, h * 5 / 9, '#0d5eaf') + R(h * 2 / 9, 0, h / 9, h * 5 / 9, '#fff') + R(0, h * 2 / 9, h * 5 / 9, h / 9, '#fff'); }
+    else if (code === 'kr') {
+      const cx = x + w / 2, cy = y + h / 2, r = h * .25, q = r / 2;
+      o = R(0, 0, w, h, '#fff') + `<g transform="rotate(-33.7 ${cx} ${cy})"><path d="M${cx - r} ${cy}A${r} ${r} 0 0 1 ${cx + r} ${cy}A${q} ${q} 0 0 1 ${cx} ${cy}A${q} ${q} 0 0 0 ${cx - r} ${cy}Z" fill="#cd2e3a"/><path d="M${cx + r} ${cy}A${r} ${r} 0 0 1 ${cx - r} ${cy}A${q} ${q} 0 0 1 ${cx} ${cy}A${q} ${q} 0 0 0 ${cx + r} ${cy}Z" fill="#0047a0"/></g>`;
+      const L = h * .3, t = h * .05, gap = t * 1.9, bar = (ox, oy, ang, rows) => `<g transform="translate(${ox} ${oy}) rotate(${ang})">${rows.map((full, i) => full ? `<rect x="${-L / 2}" y="${(i - 1) * gap - t / 2}" width="${L}" height="${t}" fill="#000"/>` : `<rect x="${-L / 2}" y="${(i - 1) * gap - t / 2}" width="${L * .42}" height="${t}" fill="#000"/><rect x="${L / 2 - L * .42}" y="${(i - 1) * gap - t / 2}" width="${L * .42}" height="${t}" fill="#000"/>`).join('')}</g>`;
+      o += bar(x + w * .17, y + h * .22, -56.3, [1, 1, 1]) + bar(x + w * .83, y + h * .22, 56.3, [0, 1, 0]) + bar(x + w * .17, y + h * .78, 56.3, [1, 0, 1]) + bar(x + w * .83, y + h * .78, -56.3, [0, 0, 0]);
+    }
+    return `<g>${o}<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#222" stroke-width="${w > 40 ? 2 : .8}"/></g>`;
+  }
+
+  /* ---------- oggetti ---------- */
+  const objects = {};
+  const register = (name, def) => { objects[name] = def; };
+  register('blitz', {
+    vb: '-146 -284 336 296',
+    draw(o) {
+      const id = o.id, t = o.tex || 'liscio', g = o.g || '#004D43', p = o.p || '#D6336C';
+      let c = '#b5651d', m = p, d = '#7a4515', ol = '#2a1a10', hoof = '#2a2a2a', muz = '#e9b98a', defs = '', over = '', neon = false;
+      const grad = (n, cols) => { defs += `<linearGradient id="${n}-${id}" gradientUnits="userSpaceOnUse" x1="-140" y1="-280" x2="190" y2="0">${cols.map((x, i) => `<stop offset="${(i / (cols.length - 1)).toFixed(2)}" stop-color="${x}"/>`).join('')}</linearGradient>`; return `url(#${n}-${id})`; };
+      if (t === 'rosa') { c = '#ff9ccb'; m = '#d6226f'; d = '#e873a8'; ol = '#5c1236'; muz = '#ffd3e6'; }
+      if (t === 'oro') { c = m = grad('go', ['#7a5a12', '#ffe28a', '#c9971f', '#fff2c2', '#8f6a16']); d = '#8f6a16'; ol = '#4a3300'; }
+      if (t === 'olografico') { c = m = grad('ho', ['#ff6ec7', '#7afcff', '#feff9c', '#b28dff', '#ff9a8b']); d = '#9a7cff'; ol = '#1a1030'; }
+      if (t === 'diamante') { c = m = grad('di', ['#b9f2ff', '#ffffff', '#7fd3ff', '#e8fbff', '#5fb8e8']); d = '#5fb8e8'; ol = '#073a52'; }
+      if (t === 'neon') { c = m = d = hoof = '#0b0b14'; ol = p; neon = true; defs += `<filter id="gl-${id}" x="-15%" y="-15%" width="130%" height="130%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`; }
+      const BODY = 'M-98,-112 Q-100,-156 -50,-156 Q0,-146 44,-158 L84,-228 Q112,-232 124,-198 L98,-104 Q92,-66 40,-66 L-54,-66 Q-96,-70 -98,-112 Z';
+      const EARS = 'M84,-242 l-2,-32 l20,18 Z M108,-246 l8,-30 l12,26 Z';
+      const HEAD = 'M78,-222 Q82,-252 112,-250 Q140,-246 152,-224 Q184,-218 184,-198 Q182,-176 154,-176 Q128,-176 116,-186 Q80,-188 78,-222 Z';
+      const MANE = 'M82,-246 Q60,-222 60,-196 Q48,-190 52,-168 Q40,-160 42,-146 Q66,-160 74,-186 Q88,-206 96,-236 Z';
+      const TAIL = 'M-94,-128 Q-140,-120 -132,-48 Q-112,-60 -108,-92 Q-100,-108 -86,-112 Z';
+      const MUZ = 'M152,-222 Q184,-218 184,-198 Q182,-176 156,-176 Q144,-196 152,-222 Z';
+      const leg = (x, far) => `<rect x="${x}" y="-78" width="20" height="78" rx="7" fill="${far ? d : c}" stroke="${ol}" stroke-width="3"/><rect x="${x - 1}" y="-13" width="22" height="13" rx="3" fill="${hoof}" stroke="${ol}" stroke-width="2"/>`;
+      const sh = (dd, f) => `<path d="${dd}" fill="${f}" stroke="${ol}" stroke-width="3.2" stroke-linejoin="round"/>`;
+      let h = `<ellipse cx="0" cy="6" rx="150" ry="9" fill="#000" opacity=".15"/>`;
+      h += sh(TAIL, m) + leg(-64, 1) + leg(44, 1) + leg(-88, 0) + leg(68, 0) + sh(BODY, c) + sh(MANE, m) + sh(EARS, c) + sh(HEAD, c) + sh(MUZ, neon ? c : muz);
+      let det = `<ellipse cx="172" cy="-206" rx="4" ry="5" fill="${ol}"/><ellipse cx="122" cy="-222" rx="11" ry="13" fill="#fff" stroke="${ol}" stroke-width="2.5"/><circle cx="125" cy="-221" r="5.5" fill="${ol}"/>`;
+      det += `<path d="M110,-242 q12,-8 24,0" stroke="${ol}" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M150,-190 Q164,-180 178,-190" stroke="${ol}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+      det += `<path d="M62,-152 Q104,-140 108,-112" stroke="${ol}" stroke-width="13" fill="none"/><path d="M62,-152 Q104,-140 108,-112" stroke="${g}" stroke-width="7" fill="none"/>`;
+      if (t === 'pixel' || t === 'mimetica') {
+        defs += `<mask id="mk-${id}" maskUnits="userSpaceOnUse" x="-146" y="-284" width="336" height="296"><g fill="#fff">${[-64, 44, -88, 68].map(x => `<rect x="${x}" y="-78" width="20" height="66" rx="7"/>`).join('')}<path d="${BODY}"/><path d="${EARS}"/><path d="${HEAD}"/></g></mask>`;
+        if (t === 'pixel') defs += `<pattern id="pt-${id}" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#000" fill-opacity=".22"/><rect x="5" y="5" width="5" height="5" fill="#000" fill-opacity=".12"/><rect x="5" width="5" height="5" fill="#fff" fill-opacity=".18"/></pattern>`;
+        else defs += `<pattern id="pt-${id}" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#d9a441" fill-opacity=".75"/>${[[8, 9, 5, 4], [27, 22, 6, 4], [12, 31, 4, 3], [32, 5, 4, 3], [20, 12, 3, 2]].map(([cx, cy, rx, ry]) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="#2a1a0a" stroke-width="2.2"/><ellipse cx="${cx}" cy="${cy}" rx="${rx * .45}" ry="${ry * .45}" fill="#7a4a1a"/>`).join('')}</pattern>`;
+        over = `<rect x="-146" y="-284" width="336" height="296" fill="url(#pt-${id})" mask="url(#mk-${id})"/>`;
+      }
+      h += over + det;
+      const txt = (o.txt || '').trim(), s = txt || o.stk;
+      if (s) {
+        const n = [...s].length, gold = !txt && s === '67', fs = n > 3 ? 17 : n > 2 ? 22 : 31, ty = n > 3 ? -112 : n > 2 ? -109 : -106;
+        if (gold) {
+          defs += `<linearGradient id="g67-${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a5d00"/><stop offset=".35" stop-color="#ffe28a"/><stop offset=".55" stop-color="#c9971f"/><stop offset=".75" stop-color="#fff2c2"/><stop offset="1" stop-color="#8a5d00"/></linearGradient>`;
+          h += `<rect x="-86" y="-142" width="58" height="44" rx="9" fill="#17140c" stroke="#c9971f" stroke-width="2.5"/><text x="-57" y="${ty}" text-anchor="middle" font-size="${fs}" font-weight="900" fill="url(#g67-${id})" stroke="#5a3d00" stroke-width=".8">67</text>`;
+        } else h += `<rect x="-86" y="-142" width="58" height="44" rx="9" fill="#fff" fill-opacity=".93" stroke="#222" stroke-width="2.5"/><text x="-57" y="${ty}" text-anchor="middle" font-size="${fs}" font-weight="900" fill="#111">${esc(s)}</text>`;
+      }
+      if (o.flag) h += flagSVG(o.flag, -16, -138, 50, 33);
+      return `<defs>${defs}</defs>` + (neon ? `<g filter="url(#gl-${id})">${h}</g>` : h);
+    }
+  });
+  register('vex', {
+    vb: '-96 -262 200 272',
+    draw(o) {
+      const id = o.id, t = o.tex || 'liscio', g = o.g || '#004D43', p = o.p || '#D6336C';
+      let c = '#5b3fd1', d = '#3e2a9a', ol = '#1d1d1d', skin = '#7ddc6a', boot = '#2b2b3a', defs = '', over = '', neon = false;
+      const grad = (n, cols) => { defs += `<linearGradient id="${n}-${id}" gradientUnits="userSpaceOnUse" x1="-90" y1="-250" x2="100" y2="0">${cols.map((x, i) => `<stop offset="${(i / (cols.length - 1)).toFixed(2)}" stop-color="${x}"/>`).join('')}</linearGradient>`; return `url(#${n}-${id})`; };
+      if (t === 'rosa') { c = '#ff9ccb'; d = '#e873a8'; ol = '#5c1236'; }
+      if (t === 'oro') { c = grad('go', ['#7a5a12', '#ffe28a', '#c9971f', '#fff2c2', '#8f6a16']); d = '#8f6a16'; ol = '#4a3300'; }
+      if (t === 'olografico') { c = grad('ho', ['#ff6ec7', '#7afcff', '#feff9c', '#b28dff', '#ff9a8b']); d = '#9a7cff'; ol = '#1a1030'; }
+      if (t === 'diamante') { c = grad('di', ['#b9f2ff', '#ffffff', '#7fd3ff', '#e8fbff', '#5fb8e8']); d = '#5fb8e8'; ol = '#073a52'; }
+      if (t === 'neon') { c = d = boot = '#0b0b14'; ol = p; neon = true; defs += `<filter id="gl-${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`; }
+      const TORSO = 'M-36,-98 Q-36,-122 -12,-122 L12,-122 Q36,-122 36,-98 L36,-50 Q36,-42 28,-42 L-28,-42 Q-36,-42 -36,-50 Z';
+      const LEGS = 'M-24,-50 h18 v36 h-18 Z M6,-50 h18 v36 h-18 Z';
+      const ARMS = 'M-38,-114 L-62,-66 L-50,-60 L-28,-104 Z M38,-114 L62,-66 L50,-60 L28,-104 Z';
+      const sh = (dd, f) => `<path d="${dd}" fill="${f}" stroke="${ol}" stroke-width="3" stroke-linejoin="round"/>`;
+      let h = `<ellipse cx="0" cy="4" rx="80" ry="8" fill="#000" opacity=".15"/>`;
+      // jetpack, con fiammella
+      h += `<rect x="-68" y="-128" width="30" height="66" rx="9" fill="#8c96a3" stroke="${ol}" stroke-width="3"/><rect x="-64" y="-118" width="22" height="8" fill="${p}"/><path d="M-62,-62 h18 l4,12 h-26 Z" fill="#5d6670" stroke="${ol}" stroke-width="2.5"/><path d="M-58,-50 q5,22 5,30 q0,-8 5,-30 Z" fill="#ffb703"/>`;
+      h += sh(LEGS, d) + `<rect x="-32" y="-18" width="28" height="18" rx="8" fill="${boot}" stroke="${ol}" stroke-width="2.5"/><rect x="4" y="-18" width="28" height="18" rx="8" fill="${boot}" stroke="${ol}" stroke-width="2.5"/>`;
+      h += sh(ARMS, c) + sh(TORSO, c) + `<rect x="-36" y="-62" width="72" height="9" fill="${g}" stroke="${ol}" stroke-width="2"/>`;
+      h += `<circle cx="-56" cy="-62" r="10" fill="#f2f2f2" stroke="${ol}" stroke-width="2.5"/><circle cx="56" cy="-62" r="10" fill="#f2f2f2" stroke="${ol}" stroke-width="2.5"/>`;
+      if (t === 'pixel' || t === 'mimetica') {
+        defs += `<mask id="mk-${id}" maskUnits="userSpaceOnUse" x="-96" y="-262" width="200" height="272"><g fill="#fff"><path d="${TORSO}"/><path d="${ARMS}"/><path d="${LEGS}"/></g></mask>`;
+        if (t === 'pixel') defs += `<pattern id="pt-${id}" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#000" fill-opacity=".22"/><rect x="5" y="5" width="5" height="5" fill="#000" fill-opacity=".12"/><rect x="5" width="5" height="5" fill="#fff" fill-opacity=".18"/></pattern>`;
+        else defs += `<pattern id="pt-${id}" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#d9a441" fill-opacity=".75"/>${[[8, 9, 5, 4], [27, 22, 6, 4], [12, 31, 4, 3], [32, 5, 4, 3], [20, 12, 3, 2]].map(([cx, cy, rx, ry]) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="#2a1a0a" stroke-width="2.2"/><ellipse cx="${cx}" cy="${cy}" rx="${rx * .45}" ry="${ry * .45}" fill="#7a4a1a"/>`).join('')}</pattern>`;
+        over = `<rect x="-96" y="-262" width="200" height="272" fill="url(#pt-${id})" mask="url(#mk-${id})"/>`;
+      }
+      h += over;
+      // collo, testa, occhio, antenne, casco
+      const hy = -172;
+      h += `<ellipse cx="0" cy="-124" rx="28" ry="8" fill="#8c96a3" stroke="${ol}" stroke-width="2.5"/>`;
+      h += `<path d="M-14,${hy - 30} q-10,-16 -4,-26 M14,${hy - 30} q10,-16 4,-26" stroke="${ol}" stroke-width="3.5" fill="none"/><circle cx="-18" cy="${hy - 57}" r="5" fill="#ffd23f" stroke="${ol}" stroke-width="1.5"/><circle cx="18" cy="${hy - 57}" r="5" fill="#ffd23f" stroke="${ol}" stroke-width="1.5"/>`;
+      h += `<ellipse cx="0" cy="${hy}" rx="36" ry="34" fill="${skin}" stroke="${ol}" stroke-width="3"/><ellipse cx="0" cy="${hy - 6}" rx="17" ry="19" fill="#fff" stroke="${ol}" stroke-width="2.5"/><circle cx="2" cy="${hy - 4}" r="9" fill="#1d1d1d"/><circle cx="5" cy="${hy - 8}" r="3" fill="#fff"/>`;
+      h += `<path d="M-15,${hy - 30} q15,-8 30,0" stroke="#1d1d1d" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M-11,${hy + 18} Q0,${hy + 28} 11,${hy + 18}" stroke="#1d1d1d" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+      h += `<circle cx="0" cy="${hy - 8}" r="54" fill="#bfefff" fill-opacity=".28" stroke="${ol}" stroke-width="3"/><path d="M-36,${hy - 40} q14,-20 40,-22" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".8"/>`;
+      // adesivo sul petto (al posto del distintivo 67), bandiera sul jetpack
+      const txt = (o.txt || '').trim(), s = txt || o.stk;
+      if (s) {
+        const n = [...s].length, gold = !txt && s === '67', fs = n > 3 ? 13 : n > 2 ? 17 : 24, ty = -87 + fs * .36;
+        if (gold) {
+          defs += `<linearGradient id="g67-${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a5d00"/><stop offset=".35" stop-color="#ffe28a"/><stop offset=".55" stop-color="#c9971f"/><stop offset=".75" stop-color="#fff2c2"/><stop offset="1" stop-color="#8a5d00"/></linearGradient>`;
+          h += `<rect x="-24" y="-106" width="48" height="38" rx="8" fill="#17140c" stroke="#c9971f" stroke-width="2.5"/><text x="0" y="${ty}" text-anchor="middle" font-size="${fs}" font-weight="900" fill="url(#g67-${id})" stroke="#5a3d00" stroke-width=".8">67</text>`;
+        } else h += `<rect x="-24" y="-106" width="48" height="38" rx="8" fill="#fff" fill-opacity=".93" stroke="#222" stroke-width="2.5"/><text x="0" y="${ty}" text-anchor="middle" font-size="${fs}" font-weight="900" fill="#111">${esc(s)}</text>`;
+      } else h += `<circle cx="10" cy="-92" r="15" fill="#ffd23f" stroke="${ol}" stroke-width="2.5"/><text x="10" y="-86" text-anchor="middle" font-size="15" font-weight="800" fill="#1d1d1d">67</text>`;
+      if (o.flag) h += flagSVG(o.flag, -70, -112, 34, 22);
+      return `<defs>${defs}</defs>` + (neon ? `<g filter="url(#gl-${id})">${h}</g>` : h);
+    }
+  });
+  const obj = e => objects[e && e.obj] || objects.vex;
+  /* AV.svg(eq, {id, g, p}) → interno dell'svg; AV.vb(eq) → viewBox. g e p sono i due colori della skin (esadecimali). */
+  const svg = (eq, o) => obj(eq).draw({ ...eq, ...o });
+  const vb = eq => obj(eq).vb;
+  /* AV.wallpaper(eq, {g, p, name, sub, w, h}) → Promise<Blob PNG>: sfondo verticale per telefono (default 1170×2532).
+     In alto resta libero lo spazio dell'orologio; Blitz sta nella metà bassa; nome e classe in fondo. Tutto offline, nel browser. */
+  const wallpaper = (eq, o = {}) => new Promise((res, rej) => {
+    const W = o.w || 1170, H = o.h || 2532, g = o.g || '#004D43', p = o.p || '#D6336C', v = vb(eq).split(' ').map(Number);
+    const bw = W * .94, bh = bw * v[3] / v[2], by = H * .80 - bh, bx = (W - bw) / 2;
+    let stars = ''; for (let i = 0; i < 46; i++) { const x = (i * 397 + 61) % W, y = (i * 613 + 29) % (H * .62), r = 1.6 + (i % 4) * .9; stars += `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity="${.25 + (i % 5) * .11}"/>`; }
+    const nm = esc((o.name || '').slice(0, 28)), sb = esc((o.sub || '').slice(0, 40)), F = 'font-family="Arial,Helvetica,sans-serif"';
+    const svgT = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+<defs><linearGradient id="wb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2466"/><stop offset=".55" stop-color="#5b3b9b"/><stop offset="1" stop-color="#d77aa5"/></linearGradient>
+<radialGradient id="wg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${p}" stop-opacity=".55"/><stop offset="1" stop-color="${p}" stop-opacity="0"/></radialGradient></defs>
+<rect width="${W}" height="${H}" fill="url(#wb)"/>${stars}
+<ellipse cx="${W / 2}" cy="${by + bh * .55}" rx="${bw * .62}" ry="${bh * .62}" fill="url(#wg)"/>
+<rect y="${by + bh * .985}" width="${W}" height="${H}" fill="#2b1650" opacity=".55"/>
+<ellipse cx="${W / 2}" cy="${by + bh * .99}" rx="${bw * .36}" ry="${bh * .035}" fill="#000" opacity=".28"/>
+<svg x="${bx}" y="${by}" width="${bw}" height="${bh}" viewBox="${v.join(' ')}">${svg(eq, { id: 'wp', g, p })}</svg>
+<text x="${W / 2}" y="${H * .858}" ${F} font-size="84" font-weight="700" text-anchor="middle" fill="#fff">${nm}</text>
+<text x="${W / 2}" y="${H * .858 + 70}" ${F} font-size="46" text-anchor="middle" fill="#fff" opacity=".8">${sb}</text></svg>`;
+    const img = new Image();
+    img.onload = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(img, 0, 0, W, H); c.toBlob(b => b ? res(b) : rej(new Error('png')), 'image/png'); };
+    img.onerror = () => rej(new Error('svg'));
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgT);
+  });
+  return { esc, STK, FLAGS, TEX, PRICE, priceOf, texN, flagN, stkHTML, flagSVG, objects, register, svg, vb, wallpaper };
+})();
+
+/* ================= CONFIGURATION ================= */
+const CONFIG = {
+  classe: '1A',
+  salt: 'alfa-1A-2026',          // signature of the downloaded profiles: the labs of 1A must use the same one
+  id: 'palestra-2026-12-21',
+  lang: 'en',
+  title: 'The gym · Adding vectors',
+  sub: '1A · Lost in the Dust · one brick at a time',
+  teacher: 'zerdan'
+};
+/* ================= figures ================= */
+const arV = (x1, y1, x2, y2, c, w = 4) => { const a = Math.atan2(y2 - y1, x2 - x1), l = 13, hw = 7, bx = x2 - l * Math.cos(a), by = y2 - l * Math.sin(a), px = -Math.sin(a) * hw, py = Math.cos(a) * hw; return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}"/><polygon points="${x2},${y2} ${bx + px},${by + py} ${bx - px},${by - py}" fill="${c}"/>`; };
+function figWhich() {
+  let s = `<svg viewBox="0 0 420 220" aria-label="three vectors drawn tip-to-tail and three candidate arrows A, B and C">`;
+  s += arV(60, 180, 260, 180, 'var(--ink)') + arV(260, 180, 260, 60, 'var(--ink)') + arV(260, 60, 160, 60, 'var(--ink)');
+  s += `<circle cx="60" cy="180" r="6" fill="var(--ink)"/><text x="40" y="208" font-size="16" fill="var(--ink)">start</text>`;
+  s += arV(60, 180, 157, 64, 'var(--p)', 3.5) + `<text x="122" y="140" font-size="22" font-weight="800" fill="var(--p)">A</text>`;
+  s += arV(262, 182, 165, 66, 'var(--g)', 3.5) + `<text x="222" y="112" font-size="22" font-weight="800" fill="var(--g)">B</text>`;
+  s += `<g stroke-dasharray="7 5">${arV(140, 44, 46, 158, '#d9822b', 3)}</g><text x="62" y="86" font-size="22" font-weight="800" fill="#d9822b">C</text>`;
+  s += `<text x="300" y="30" font-size="15" fill="var(--ink)">N ↑</text></svg>`;
+  return s;
+}
+function figRight() {
+  return `<svg viewBox="0 0 420 200" aria-label="right-angled triangle with sides a, b and the hypotenuse c">` +
+    `<polygon points="60,170 330,170 330,40" fill="none" stroke="var(--ink)" stroke-width="3"/><rect x="312" y="152" width="18" height="18" fill="none" stroke="var(--ink)" stroke-width="2"/>` +
+    `<text x="190" y="194" font-size="20" font-weight="800" fill="var(--ink)">a</text><text x="342" y="112" font-size="20" font-weight="800" fill="var(--ink)">b</text><text x="176" y="92" font-size="20" font-weight="800" fill="var(--p)">c</text></svg>`;
+}
+/* ================= CONTENT: one object per brick ================= */
+const TIP = ' <span class="mut">(write it without commas or spaces)</span>';
+const C_L = 'A drone on Zerdan flies <b>35 m north</b>, then the wind pushes it back <b>12 m south</b>. Find the drone\'s resultant displacement.';
+const C_T = 'A robot walks <b>30 m east</b>, then <b>20 m north</b>, then <b>10 m west</b>. Scale: 1 cm = 10 m. Find the robot\'s resultant displacement.';
+const C_R = 'A moon-rover drives <b>90 m east</b> and then <b>120 m north</b>. Find the size of its resultant displacement.';
+const C_F = 'Two drones pull a floating crate: one with <b>9.0 N east</b>, the other with <b>12 N north</b>. Find the size of the resultant force on the crate.';
+
+const M = [
+ { id: 'line', t: 'Resultant along a line', intro: '<b>It is</b> the single vector that has the same effect as two or more vectors acting together.<br><b>It is measured</b> in the same unit as the vectors and calculated by adding the sizes if they point the same way, or subtracting them if they point opposite ways: the resultant points the way of the bigger one.<br><b>It is drawn</b> as one arrow from the tail of the first vector to the tip of the last.<br><b>An example is</b>: VEX walks 20 m east and then 8 m west; the resultant displacement is 12 m east.', items: [
+  { id: 'l1', t: 'mc', q: 'What is the <b>resultant</b> of two vectors?', o: ['the bigger of the two vectors', 'the single vector that has the same effect as the two vectors together', 'the sum of their sizes, whatever their directions', 'a vector at 90° to both of them'], c: 1, fb: { 0: 'The smaller vector also does something: it cannot be ignored.', 2: 'Directions matter: 20 m east and 8 m west do not give 28 m.', 3: 'The resultant replaces the two vectors: it does not stand at 90° to them.' }, ex: 'The resultant is the single vector that has the same effect as the vectors acting together.' },
+  { id: 'l2', t: 'mc', q: 'A force of 5 N to the right and a force of 3 N to the right act on a box. What is the resultant force?', o: ['8 N to the right', '2 N to the right', '8 N to the left', '15 N to the right'], c: 0, fb: { 1: 'They point the same way: do you add or subtract?', 2: 'Both forces point to the right: why would the resultant point left?', 3: 'Forces on one line are added, not multiplied.' }, ex: 'Same direction: add the sizes. 5 N + 3 N = 8 N to the right.' },
+  { id: 'l3', t: 'mc', ctx: C_L, q: 'Read the text. What does the problem <b>ask</b> for?', o: ['the total distance flown', 'the resultant displacement: size and direction', 'the speed of the wind', 'the time of the flight'], c: 1, fb: { 0: 'The distance is the length of the path: the question uses another word.', 2: 'The wind speed is not given and not asked.', 3: 'Nobody talks about time.' }, ex: 'After «find» comes the question: the resultant displacement, which needs a size <b>and</b> a direction.' },
+  { id: 'l4', t: 'plain', ctx: C_L, q: 'Calculate the size of the resultant displacement.', pre: 'size =', unit: 'm', ans: 23, tol: .02, hint: 'Opposite directions: subtract. 35 m − 12 m.', ex: '35 m − 12 m = 23 m.' },
+  { id: 'l5', t: 'mc', ctx: C_L, q: 'Which way does the resultant displacement point?', o: ['north', 'south', 'east', 'it has no direction'], c: 0, fb: { 1: 'The resultant points the way of the bigger vector: which one is bigger?', 2: 'Both vectors are on the north–south line.', 3: 'A displacement is a vector: it always has a direction.' }, ex: 'The bigger vector (35 m) points north, so the resultant is 23 m north.' },
+  { id: 'l6', t: 'mc', q: 'Two forces of 6 N act on a crate in <b>opposite</b> directions. What is the resultant force?', o: ['12 N', '6 N', '0 N: the crate is in equilibrium', '3 N'], c: 2, fb: { 0: 'Opposite directions: you do not add.', 1: 'Each force is 6 N, but they cancel each other.', 3: 'Equal and opposite: what is 6 N − 6 N?' }, ex: 'Equal and opposite: 6 N − 6 N = 0 N. The resultant force is zero: the crate is in equilibrium, like the spring and the weight on 14 December.' },
+  { id: 'l7', t: 'mc', q: 'VEX walks 15 m east and then 15 m west. What are the distance and the displacement?', o: ['distance 30 m, displacement 0 m', 'distance 0 m, displacement 30 m', 'both 30 m', 'both 0 m'], c: 0, fb: { 1: 'The distance is the length of the path: VEX did walk.', 2: 'VEX is back at the start: where does the displacement arrow go?', 3: 'VEX walked 30 m in total: the distance is not zero.' }, ex: 'Distance: 15 m + 15 m = 30 m (a scalar). Displacement: back at the start, so 0 m.' }
+ ]},
+ { id: 'tip', t: 'Tip-to-tail', intro: '<b>It is</b> a way of adding vectors by drawing: the tail of each arrow goes on the tip of the one before.<br><b>It is calculated</b> with a scale drawing: choose a scale, draw each arrow with a ruler and a protractor, measure the resultant and convert it back with the scale.<br><b>It is drawn</b> as a chain of arrows; the resultant closes the chain, from the first tail to the last tip.<br><b>An example is</b>: 40 m east, 30 m north, 20 m west, drawn at 1 cm = 10 m; the resultant measures 3.6 cm, so it is 36 m at 56° north of east.', items: [
+  { id: 't1', t: 'mc', q: 'In tip-to-tail addition, where does the <b>second</b> arrow start?', o: ['at the tail of the first arrow', 'at the tip of the first arrow', 'anywhere on the page', 'at the end of the resultant'], c: 1, fb: { 0: 'Then the two arrows would start from the same point: that is not tip-to-tail.', 2: 'The position matters: the chain must be connected.', 3: 'You draw the resultant last, after the chain.' }, ex: 'The tail of the second arrow goes on the tip of the first: tail on tip.' },
+  { id: 't2', t: 'mc', q: 'The resultant goes from…', o: ['the first tail to the last tip', 'the first tip to the last tail', 'the tail to the tip of the longest arrow', 'the last tip back to the first tail'], c: 0, fb: { 1: 'Start where the whole trip starts.', 2: 'The resultant uses all the arrows, not only the longest.', 3: 'That arrow points the wrong way: it would bring you back home.' }, ex: 'From the start of the chain (first tail) to its end (last tip).' },
+  { id: 't3', t: 'mc', fig: figWhich, q: 'The black arrows are drawn tip-to-tail. Which coloured arrow is the resultant?', o: ['arrow A', 'arrow B', 'arrow C'], c: 0, fb: { 1: 'B starts at the tip of the first arrow, not at the start of the chain.', 2: 'C has the right line but points the wrong way: it goes back to the start.' }, ex: 'A goes from the first tail (start) to the last tip.' },
+  { id: 't4', t: 'plain', q: 'The scale is 1 cm = 10 m. On the drawing, the resultant measures 4.7 cm. How big is the resultant displacement?', pre: 'R =', unit: 'm', ans: 47, tol: .02, hint: 'Every centimetre is 10 m: 4.7 × 10 m.', ex: '4.7 cm × 10 m/cm = 47 m. «4.7» alone is only the length on the paper!' },
+  { id: 't5', t: 'plain', q: 'The scale is 1 cm = 5 N. How long must you draw a force of 32 N?', pre: 'length =', unit: 'cm', ans: 6.4, tol: .02, hint: 'Every centimetre is 5 N: how many 5 N fit into 32 N? 32 ÷ 5.', ex: '32 N ÷ 5 N/cm = 6.4 cm.' },
+  { id: 't6', t: 'mc', ctx: C_T, q: 'With the scale 1 cm = 10 m, how long are the three arrows on the paper?', o: ['3.0 cm, 2.0 cm, 1.0 cm', '30 cm, 20 cm, 10 cm', '0.3 cm, 0.2 cm, 0.1 cm', '3 m, 2 m, 1 m'], c: 0, fb: { 1: 'That is a drawing 3 metres wide! 1 cm stands for 10 m.', 2: 'Divide by 10, not by 100: 30 m ÷ 10 m per cm.', 3: 'The arrows on the paper are in centimetres.' }, ex: '30 m ÷ 10 = 3.0 cm, 20 m ÷ 10 = 2.0 cm, 10 m ÷ 10 = 1.0 cm.' },
+  { id: 't7', t: 'plain', ctx: C_T, q: 'Draw it on squared paper and measure the resultant. How big is the resultant displacement?', pre: 'R =', unit: 'm', ans: 28.3, tol: .03, hint: 'East and west first: 30 m − 10 m = 20 m east. Then 20 m north. On the drawing the resultant measures about 2.8 cm.', ex: 'The robot ends 20 m east and 20 m north of the start: the resultant measures 2.8 cm, so about 28 m.' },
+  { id: 't8', t: 'mc', ctx: C_T, q: 'In which direction does the resultant point?', o: ['45° north of east', '45° south of east', 'due north', 'due east'], c: 0, fb: { 1: 'The robot went north, not south.', 2: 'The robot also ended up east of the start.', 3: 'The robot also ended up north of the start.' }, ex: '20 m east and 20 m north: the resultant is halfway between east and north, at 45° north of east.' }
+ ]},
+ { id: 'right', t: 'Right angles', intro: '<b>It is</b> the case of two vectors at 90°: tip-to-tail they make a right-angled triangle, and the resultant is the hypotenuse.<br><b>It is calculated</b> with Pythagoras\' theorem, <i>R</i> = √(<i>a</i>² + <i>b</i>²); the direction is measured with a protractor on the scale drawing.<br><b>It is drawn</b> as a right-angled triangle: the two vectors are the short sides, the resultant is the longest side.<br><b>An example is</b>: 60 m east and 25 m north give <i>R</i> = √(60² + 25²) = 65 m.', items: [
+  { id: 'r1', t: 'mc', fig: figRight, q: 'In this right-angled triangle, which side is the <b>hypotenuse</b>?', o: ['side a', 'side b', 'side c'], c: 2, fb: { 0: 'a touches the right angle: it is one of the short sides.', 1: 'b touches the right angle: it is one of the short sides.' }, ex: 'The hypotenuse is opposite the right angle and is the longest side: c.' },
+  { id: 'r2', t: 'mc', q: 'Which one is Pythagoras\' theorem?', o: ['c = a + b', 'c² = a² + b²', 'c = a² + b²', 'c² = a² − b²'], c: 1, fb: { 0: 'The sides themselves do not add up: the squares do.', 2: 'Look at the left side too: c is squared.', 3: 'For the hypotenuse the squares are added.' }, ex: 'c² = a² + b², so c = √(a² + b²).' },
+  { id: 'r3', t: 'mc', q: 'When can you use <i>R</i> = √(<i>a</i>² + <i>b</i>²) for two vectors?', o: ['always', 'only when the two vectors are at 90°', 'only when they point the same way', 'only for forces'], c: 1, fb: { 0: 'At other angles you need a scale drawing.', 2: 'Then you simply add the sizes.', 3: 'It works for any vectors: displacements, forces…' }, ex: 'Pythagoras needs a right angle: only for vectors at 90°.' },
+  { id: 'r4', t: 'mc', ctx: C_R, q: 'Read the text. What does the problem <b>ask</b> for?', o: ['the total distance driven', 'the size of the resultant displacement', 'the time of the trip', 'only the direction'], c: 1, fb: { 0: 'The distance is the length of the path: the question uses another word.', 2: 'Nobody talks about time.', 3: 'It asks for the size.' }, ex: 'The size of the resultant displacement. The two vectors are at 90°: Pythagoras.' },
+  { id: 'r5', t: 'plain', ctx: C_R, q: 'Calculate the size of the resultant displacement.', pre: 'R =', unit: 'm', ans: 150, tol: .02, hint: 'R = √(90² + 120²) = √(8100 + 14 400)', ex: 'R = √(8100 + 14 400) = √22 500 = 150 m.' },
+  { id: 'r6', t: 'plain', ctx: C_R, q: 'And the total <b>distance</b> driven by the rover?', pre: 'distance =', unit: 'm', ans: 210, tol: .02, hint: 'The distance is the length of the path: 90 m + 120 m.', ex: '90 m + 120 m = 210 m: longer than the displacement, because the path turns a corner.' },
+  { id: 'r7', t: 'plain', q: 'A capsule drifts 5.0 km south and then 12 km west. Calculate the size of its resultant displacement.', pre: 'R =', unit: 'km', ans: 13, tol: .02, hint: 'South and west are at 90°: R = √(5.0² + 12²)', ex: 'R = √(25 + 144) = √169 = 13 km.' },
+  { id: 'r8', t: 'mc', q: 'Two vectors at 90° have sizes 3 m and 4 m. Can the resultant be 7 m?', o: ['yes, 3 + 4 = 7', 'no: at 90° it is 5 m; 7 m only if they point the same way', 'no: it is 1 m', 'yes, always'], c: 1, fb: { 0: 'You can add sizes only when the vectors point the same way.', 2: '1 m is the resultant when they point opposite ways.', 3: 'The resultant depends on the angle.' }, ex: 'At 90°: √(9 + 16) = √25 = 5 m. 7 m only on one line, same direction; 1 m on one line, opposite directions.' }
+ ]},
+ { id: 'force', t: 'Resultant force', intro: '<b>It is</b> the single force that has the same effect as all the forces acting on an object; forces that act on the same point are called concurrent forces.<br><b>It is measured</b> in newtons (N) and found with a tip-to-tail scale drawing, or with Pythagoras when the forces are at 90°.<br><b>It is drawn</b> as one arrow from the point where the forces act, after drawing the forces tip-to-tail to a scale (for example 1 cm = 2 N).<br><b>An example is</b>: 8.0 N east and 15 N north on a crate give a resultant force of 17 N; if the resultant force is zero, the object is in equilibrium.', items: [
+  { id: 'f1', t: 'mc', q: 'What are <b>concurrent forces</b>?', o: ['forces that act on the same point at the same time', 'forces that are always equal', 'forces that act one after the other', 'forces that point the same way'], c: 0, fb: { 1: 'They can have different sizes.', 2: 'They act at the same time.', 3: 'They can point in any direction.' }, ex: 'Concurrent forces act on the same point at the same time.' },
+  { id: 'f2', t: 'mc', q: 'In which unit is the resultant force measured?', o: ['newton (N)', 'kilogram (kg)', 'metre (m)', 'N/m'], c: 0, fb: { 1: 'The kilogram measures mass.', 2: 'The metre measures length.', 3: 'A force is measured in newtons, nothing divided.' }, ex: 'Like every force: in newtons (N).' },
+  { id: 'f3', t: 'mc', q: 'The resultant force on a crate is zero. The crate is…', o: ['in equilibrium', 'pushed in the direction of the biggest force', 'getting lighter', 'impossible: forces never cancel'], c: 0, fb: { 1: 'If the forces cancel, no direction wins.', 2: 'Forces do not change the mass.', 3: 'They do: the spring and the weight on 14 December cancelled.' }, ex: 'Resultant force zero: the forces are balanced and the crate is in equilibrium.' },
+  { id: 'f4', t: 'mc', ctx: C_F, q: 'Read the text. Which method do you use?', o: ['Pythagoras, because east and north are at 90°', 'add: 9.0 N + 12 N', 'subtract: 12 N − 9.0 N', 'none: forces cannot be added'], c: 0, fb: { 1: 'You add only forces on the same line, same direction.', 2: 'You subtract only forces on the same line, opposite directions.', 3: 'Forces are vectors: they add tip-to-tail.' }, ex: 'East and north are at 90°: R = √(a² + b²).' },
+  { id: 'f5', t: 'plain', ctx: C_F, q: 'Calculate the size of the resultant force.', pre: 'R =', unit: 'N', ans: 15, tol: .02, hint: 'R = √(9.0² + 12²) = √(81 + 144)', ex: 'R = √(81 + 144) = √225 = 15 N.' },
+  { id: 'f6', t: 'plain', ctx: C_F, q: 'You check with a scale drawing at 1 cm = 2 N. How long is the 12 N arrow?', pre: 'length =', unit: 'cm', ans: 6, tol: .02, hint: '12 N ÷ 2 N per cm', ex: '12 N ÷ 2 N/cm = 6.0 cm.' },
+  { id: 'f7', t: 'mc', q: 'Two forces of 10 N each act on a point at 90° to each other. What is the resultant force?', o: ['20 N', '0 N', 'about 14 N', '10 N'], c: 2, fb: { 0: '20 N only if they pointed the same way.', 1: '0 N only if they pointed opposite ways.', 3: 'The two forces together do more than one alone.' }, ex: 'R = √(10² + 10²) = √200 ≈ 14 N.' },
+  { id: 'f8', t: 'mc', q: 'Two forces keep their sizes, but the angle between them grows from 0° to 180°. The resultant…', o: ['gets bigger', 'gets smaller', 'stays the same', 'is always zero'], c: 1, fb: { 0: 'At 0° they help each other the most.', 2: 'The resultant depends on the angle.', 3: 'Only equal forces at 180° give zero.' }, ex: 'At 0° the sizes add; at 180° they subtract. The wider the angle, the smaller the resultant.' }
+ ]}
+];
+
+/* ================= MOTORE della palestra (non modificare per una singola palestra) ================= */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const num = s => { s = String(s).trim().replace(/\s/g, '').replace(',', '.').replace('−', '-'); return s === '' ? NaN : Number(s); };
+const L = {
+  it: { home: 'Inizio', pag: 'Pagella', welcome: 'Benvenuto in palestra', intro: 'Qui si lavora <b>un mattoncino alla volta</b>. Ogni mattoncino è un pezzo di fisica che, una volta conquistato, resta tuo.',
+    rules: 'Le regole del gioco', r1: '⭐ Risposta giusta al primo tentativo: <b>3 punti</b>. Al secondo: <b>1 punto</b>.', r2: '🔥 Tre risposte giuste di fila al primo colpo: <b>+2 punti</b>.', r3: '🧱 Mattoncino completo: <b>+5 punti</b> e <b>2 monete 🪙</b>, più <b>1 moneta</b> se era tutto giusto al primo colpo. Si apre il mattoncino successivo.', r4: '🎭 Con le monete vesti <b>VEX</b>, il tuo avatar, con texture, adesivi e bandiere, e cambi i colori dell\'app: sono le stesse monete dei laboratori, e ciò che compri resta tuo.', r5: '📖 Quando c\'è un testo verde, <b>leggilo tutto</b> prima di rispondere: le prime domande servono a capire che cosa chiede il problema.', r6: 'Se sbagli, leggi il suggerimento: è lì per aiutarti, non per punirti. Punti e monete servono al gioco, non al voto.',
+    name: 'Nome e cognome', start: 'Comincia', needName: 'Scrivi nome e cognome.', brick: 'Mattoncino', of: 'di', exDone: 'esercizi', inBrick: 'in questo mattoncino', ctx: '📖 Testo del problema', same: '📖 Stesso testo del problema qui sopra.',
+    check: 'Controlla', sciHelp: 'Scrivi il risultato in notazione scientifica: un numero e l\'esponente di 10 (anche negativo, es. −6).', eg: 'es. 3,5', exp: 'esp',
+    right: 'Giusto!', shown: 'Ecco la risposta.', hint: 'Suggerimento:', retry1: 'Riprova: al prossimo tentativo vale ancora 1 punto.', retry2: 'Riprova: al prossimo tentativo vedrai la soluzione.', notYet: 'Non ancora.', expo: 'Le cifre sono giuste ma l\'esponente no: controlla le potenze di 10 (e le unità: cm → m, μC → C, nC → C).', needNum: 'Scrivi un numero', andExp: ' e un esponente',
+    won: '🧱 Mattoncino conquistato!', wonP: b => `Hai messo da parte <b>${b}</b>: questo ormai lo sai fare.`, next: 'Prossimo mattoncino:', toPag: 'Vedi la tua pagella →', streak: '🔥 Tre di fila! +2 ⭐', wonT: c => `🧱 Mattoncino conquistato! +5 ⭐ +${c} 🪙`,
+    teacher: 'Docente:', unlock: 'Sblocca questo mattoncino', badCode: 'codice errato',
+    wall: '📱 Scarica lo sfondo', pagT: n => `La pagella di ${n}`, total: 'Punti', bonus: 'di cui bonus serie', coinsE: 'Monete guadagnate in questa palestra', thB: 'Mattoncino', thF: 'Giusti al primo colpo', thP: 'Punti', review: 'Da ripassare', reviewP: 'Questi li hai sbagliati al primo tentativo: sono i primi da rifare a casa.', allOk: 'Tutto giusto al primo colpo. Complimenti.', show: 'Mostra questa pagina al docente prima di chiudere.', pdf: 'Salva in PDF', reset: 'Ricomincia da capo', resetQ: 'Cancellare i progressi di questa palestra? Monete e skin restano.',
+    shopB: w => `🎭 Skin · 🪙 ${w}`, shTitle: w => `🎭 Skin · ${w} 🪙`, shNote: 'VEX è il tuo avatar e ti segue nelle prossime palestre. Le monete sono le stesse dei laboratori: si guadagnano con i mattoncini e con i livelli dei lab. Ciò che compri resta tuo anche nei prossimi laboratori e nelle prossime palestre.', col: 'Colori dell\'app', stk: 'Adesivo su VEX e accanto al tuo nome', close: 'Chiudi', expP: '⬇ Scarica il profilo', imp: '⬆ Carica un profilo', tryIt: 'Clicca un oggetto per provarlo: lo compri solo se ti piace.', prev: 'Anteprima:', buy: p => `Compra e indossa · ${p} 🪙`, cancel: 'Annulla', poor: w => `ne hai ${w}: conquista altri mattoncini`, need: (p, w) => `Ti servono ${p} 🪙: ne hai ${w}.`, bought: p => `Comprato per ${p} 🪙`, expOk: 'Profilo scaricato: caricalo se usi un altro computer.', impOk: '✓ Profilo caricato.', impBad: '✗ File non valido o modificato a mano.', impErr: '✗ Non riesco a leggere il file.', colors: 'colori', sticker: 'adesivo', texW: 'texture', flagW: 'bandiera', txtW: 'scritta',
+    texL: 'Texture di VEX', flagL: 'Bandiera', txtL: 'Scritta su VEX (5 🪙 la prima volta, poi gratis)',
+    wNeon: n => `completa ${n} mattoncini`, wDia: 'completa tutti i mattoncini', wGold: n => `tutti i mattoncini, con al massimo ${n} errori`, wHolo: 'tutto giusto al primo tentativo',
+    unlT: n => `🎁 Sbloccata la texture ${n}: la trovi in 🎭`, holoT: '🌈 OLOGRAFICO: tutto giusto al primo colpo! È tuo, gratis, anche nei prossimi laboratori' },
+  en: { home: 'Start', pag: 'Report', welcome: 'Welcome to the gym', intro: 'Here you work <b>one brick at a time</b>. Each brick is a piece of physics: once you have earned it, it is yours.',
+    rules: 'Rules of the game', r1: '⭐ Right at the first attempt: <b>3 points</b>. At the second: <b>1 point</b>.', r2: '🔥 Three right in a row at the first attempt: <b>+2 points</b>.', r3: '🧱 Brick completed: <b>+5 points</b> and <b>2 coins 🪙</b>, plus <b>1 coin</b> if everything was right at the first attempt. The next brick opens.', r4: '🎭 Spend coins to dress <b>VEX</b>, your avatar, with textures, stickers and flags, and to change the app colours: they are the same coins as in the labs, and what you buy stays yours.', r5: '📖 When there is a green text, <b>read all of it</b> before answering: the first questions check what the problem is asking.', r6: 'If you get it wrong, read the hint: it is there to help you. Points and coins are for the game, not for your mark.',
+    name: 'Name and surname', start: 'Start', needName: 'Write your name and surname.', brick: 'Brick', of: 'of', exDone: 'questions', inBrick: 'in this brick', ctx: '📖 The problem', same: '📖 Same problem as above.',
+    check: 'Check', sciHelp: 'Write the answer in standard form: a number and the power of 10 (it can be negative, e.g. −6).', eg: 'e.g. 3.5', exp: 'exp',
+    right: 'Correct!', shown: 'Here is the answer.', hint: 'Hint:', retry1: 'Try again: the next attempt is still worth 1 point.', retry2: 'Try again: after the next attempt you will see the solution.', notYet: 'Not yet.', expo: 'The digits are right but the power of 10 is not: check the powers of ten (and the units: cm → m, μC → C, nC → C).', needNum: 'Write a number', andExp: ' and a power',
+    won: '🧱 Brick earned!', wonP: b => `<b>${b}</b> is now yours: you can do this.`, next: 'Next brick:', toPag: 'See your report →', streak: '🔥 Three in a row! +2 ⭐', wonT: c => `🧱 Brick earned! +5 ⭐ +${c} 🪙`,
+    teacher: 'Teacher:', unlock: 'Unlock this brick', badCode: 'wrong code',
+    wall: '📱 Download wallpaper', pagT: n => `Report: ${n}`, total: 'Points', bonus: 'streak bonus', coinsE: 'Coins earned in this gym', thB: 'Brick', thF: 'Right at first attempt', thP: 'Points', review: 'To revise', reviewP: 'You got these wrong at the first attempt: redo them first at home.', allOk: 'All right at the first attempt. Well done.', show: 'Show this page to your teacher before closing.', pdf: 'Save as PDF', reset: 'Start again', resetQ: 'Delete your progress in this gym? Coins and skins stay.',
+    shopB: w => `🎭 Skins · 🪙 ${w}`, shTitle: w => `🎭 Skins · ${w} 🪙`, shNote: 'VEX is your avatar and follows you to the next gyms. These are the same coins as in the labs: you earn them with bricks and lab levels. What you buy stays yours in the next labs and gyms.', col: 'App colours', stk: 'Sticker on VEX and next to your name', close: 'Close', expP: '⬇ Download profile', imp: '⬆ Load a profile', tryIt: 'Click an item to try it: you only buy it if you like it.', prev: 'Preview:', buy: p => `Buy and wear · ${p} 🪙`, cancel: 'Cancel', poor: w => `you have ${w}: earn more bricks`, need: (p, w) => `You need ${p} 🪙: you have ${w}.`, bought: p => `Bought for ${p} 🪙`, expOk: 'Profile downloaded: load it if you use another computer.', impOk: '✓ Profile loaded.', impBad: '✗ Invalid or hand-edited file.', impErr: '✗ Cannot read the file.', colors: 'colours', sticker: 'sticker', texW: 'texture', flagW: 'flag', txtW: 'text',
+    texL: 'VEX\'s texture', flagL: 'Flag', txtL: 'Text on VEX (5 🪙 the first time, then free)',
+    wNeon: n => `finish ${n} bricks`, wDia: 'finish all the bricks', wGold: n => `all bricks, with at most ${n} mistakes`, wHolo: 'everything right at the first attempt',
+    unlT: n => `🎁 Texture unlocked: ${n}. You find it in 🎭`, holoT: '🌈 HOLOGRAPHIC: everything right at the first attempt! It is yours, free, in the next labs too' }
+};
+const T = L[CONFIG.lang] || L.it;
+T.texN = AV.texN[CONFIG.lang] || AV.texN.it; T.flagN = AV.flagN[CONFIG.lang] || AV.flagN.it;
+document.documentElement.lang = CONFIG.lang;
+document.title = CONFIG.title; $('ttl').textContent = CONFIG.title; $('sub').textContent = CONFIG.sub;
+const ALL = M.flatMap(m => m.items.map(it => Object.assign(it, { m: m.id })));
+
+/* ---------- stato della palestra ---------- */
+const KEY = CONFIG.key || ('palestra-' + CONFIG.classe + '-' + CONFIG.id), TKEY = 'palestra-theme';
+const blank = () => ({ name: '', tab: -1, it: {}, unlocked: {}, streak: 0, bonus: 0, badges: {} });
+let S; try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch { S = blank(); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+const st = id => S.it[id] || (S.it[id] = { tries: 0, done: false, coins: 0, first: null, wrong: [] });
+const mDone = i => M[i].items.every(it => st(it.id).done) || S.unlocked[i];
+const mPts = i => M[i].items.reduce((a, it) => a + st(it.id).coins, 0) + (S.badges[M[i].id] ? 5 : 0);
+const mPerfect = i => M[i].items.every(it => st(it.id).first);
+const total = () => M.reduce((a, _, i) => a + mPts(i), 0) + S.bonus;
+
+/* ---------- profilo condiviso con i laboratori: monete e skin (stesso formato del lab di fisica) ---------- */
+const PKEY = 'fisica-' + CONFIG.classe + '-profilo', PSALT = CONFIG.salt;
+const pblank = () => ({ app: PKEY, v: 1, names: [], earned: {}, spent: 0, owned: {}, eq: { obj: 'vex', tex: 'liscio', stk: '', txt: '', flag: '', skin: 'smeraldo' }, unl: {}, opened: false });
+let P; try { P = Object.assign(pblank(), JSON.parse(localStorage.getItem(PKEY) || 'null') || {}); } catch { P = pblank(); }
+P.eq = Object.assign({}, pblank().eq, P.eq || {}); P.unl = P.unl || {};
+const savePro = () => { try { localStorage.setItem(PKEY, JSON.stringify(P)); } catch {} };
+const wallet = () => 3 + Object.values(P.earned).reduce((a, b) => a + (+b || 0), 0) - (P.spent || 0);
+function hashP(o) { let h = 5381; const t = PSALT + JSON.stringify(o); for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) >>> 0; return h.toString(36); }
+const earnedHere = () => M.reduce((a, m, i) => a + (S.badges[m.id] ? 2 + (mPerfect(i) ? 1 : 0) : 0), 0);
+function syncWallet() { try { checkUnlocks(); } catch {} const e = earnedHere(); if (e > (P.earned[CONFIG.id] || 0)) { P.earned[CONFIG.id] = e; savePro(); } $('shopBtn').textContent = T.shopB(wallet()); $('shopBtn').classList.toggle('pulse', !P.opened); }
+const SKINS = { smeraldo: { l: ['#004D43', '#D6336C'], d: ['#7fd6b8', '#ff6fa3'] }, elettrico: { l: ['#1740c9', '#d9540a'], d: ['#7aa2ff', '#ffa24d'] }, magenta: { l: ['#a3127a', '#0a7a68'], d: ['#ff7ad9', '#4de0c4'] }, solare: { l: ['#a64200', '#1a5fd1'], d: ['#ffb454', '#7fb0ff'] }, viola: { l: ['#5b2bd1', '#a87500'], d: ['#b79bff', '#ffd45e'] } };
+const STK = AV.STK, FLAGS = AV.FLAGS, PRICE = AV.PRICE, priceOf = AV.priceOf, flagSVG = AV.flagSVG;
+const owns = (cat, k) => priceOf(cat, k) === 0 || !!P.owned[cat + ':' + k];
+function buy(cat, k) {
+  if (owns(cat, k)) return true;
+  const pr = priceOf(cat, k), w = wallet();
+  if (pr > w) { toast(T.need(pr, w)); $('pMsg').textContent = T.need(pr, w); return false; }
+  P.spent = (P.spent || 0) + pr; P.owned[cat + ':' + k] = 1; savePro(); toast(T.bought(pr)); return true;
+}
+/* ---------- texture sbloccabili (stessi nomi e stesso profilo dei laboratori) ---------- */
+const nB = () => M.filter(m => S.badges[m.id]).length;
+const nErr = () => ALL.filter(it => !st(it.id).first).length;
+const half = () => Math.ceil(M.length / 2);
+const UNLOCK = {
+  neon: { need: () => nB() >= half(), why: () => T.wNeon(half()) },
+  diamante: { need: () => nB() >= M.length, why: () => T.wDia },
+  oro: { need: () => nB() >= M.length && nErr() <= 3, why: () => T.wGold(3) },
+  olografico: { need: () => nB() >= M.length && nErr() === 0, why: () => T.wHolo }
+};
+const TEX = AV.TEX.map(k => ({ k, ...(UNLOCK[k] || {}) }));
+const texOK = t => !t.need || !!P.unl[t.k];
+function checkUnlocks() {
+  const got = [];
+  TEX.forEach(t => { if (t.need && !P.unl[t.k] && t.need()) { P.unl[t.k] = true; got.push(T.texN[t.k]); if (t.k === 'olografico') P.owned['tex:olografico'] = 1; } });
+  if (got.length) { P.opened = false; savePro(); toast(T.unlT(got.join(' · ')), 4200); if (P.unl.olografico && got.some(n => n === T.texN.olografico)) toast(T.holoT, 4200); }
+}
+/* ---------- VEX: l'avatar (stesso stile dell'avatar dei laboratori) ---------- */
+
+/* ---------- colori ---------- */
+function applySkin(tmp) {
+  const dark = document.documentElement.dataset.theme === 'dark', k = SKINS[tmp || P.eq.skin] || SKINS.smeraldo, c = dark ? k.d : k.l, r = document.documentElement.style;
+  r.setProperty('--g', c[0]); r.setProperty('--p', c[1]);
+  r.setProperty('--g2', `color-mix(in srgb, ${c[0]} 14%, var(--bg))`); r.setProperty('--p2', `color-mix(in srgb, ${c[1]} 16%, var(--bg))`);
+  r.setProperty('--head', dark ? `color-mix(in srgb, ${c[0]} 30%, #0b1512)` : c[0]); r.setProperty('--onG', dark ? '#06130f' : '#ffffff');
+  const sk = prev && prev.cat === 'stk' ? prev.k : (P.eq.txt || P.eq.stk || '');
+  $('who').innerHTML = S.name ? '· ' + esc(S.name) + (sk ? ' ' + AV.stkHTML(sk) : '') : '';
+  drawAvatars();
+}
+let prev = null;
+const prevObj = () => !prev ? {} : prev.cat === 'tex' ? { tex: prev.k } : prev.cat === 'stk' ? { stk: prev.k, txt: '' } : prev.cat === 'flag' ? { flag: prev.k } : prev.cat === 'txt' ? { txt: prev.k } : {};
+const eqNow = () => ({ ...P.eq, ...prevObj() });
+function drawAvatars() {
+  const cs = getComputedStyle(document.documentElement), g = cs.getPropertyValue('--g').trim(), p = cs.getPropertyValue('--p').trim();
+  const put = (id, e, tag) => { const s = $(id); if (s) { s.setAttribute('viewBox', AV.vb(e)); s.innerHTML = AV.svg(e, { id: tag, g, p }); } };
+  put('avSvg', P.eq, 'hd'); put('avShop', eqNow(), 'sh'); put('avPag', P.eq, 'pg');
+}
+const pvName = p => p.cat === 'skin' ? T.colors + ' ' + p.k : p.cat === 'tex' ? T.texW + ' ' + T.texN[p.k] : p.cat === 'flag' ? T.flagW + ' ' + T.flagN[p.k] : p.cat === 'txt' ? T.txtW + ' «' + p.k + '»' : T.sticker + ' ' + p.k;
+function paintShop() {
+  syncWallet();
+  $('shTitle').textContent = T.shTitle(wallet()); $('shNote').textContent = T.shNote; $('shColL').textContent = T.col; $('shStkL').textContent = T.stk;
+  $('shTexL').textContent = T.texL; $('shFlagL').textContent = T.flagL; $('shTxtL').textContent = T.txtL;
+  $('shClose').textContent = T.close; $('pExp').textContent = T.expP; $('pWall').textContent = T.wall; $('pImpB').textContent = T.imp;
+  const on = (cat, k, cur) => (prev && prev.cat === cat ? prev.k === k : cur === k) ? ' on' : '';
+  const tag = (cat, k) => owns(cat, k) ? '' : `<span class="pr">${priceOf(cat, k)} 🪙</span>`;
+  $('shTex').innerHTML = TEX.map(t => { const ok = texOK(t); return `<button type="button" class="sec tx${on('tex', t.k, P.eq.tex)}${ok ? '' : ' lk'}" data-tx="${t.k}" ${ok ? '' : 'disabled'}>${ok ? '' : '🔒 '}${T.texN[t.k]}${ok ? tag('tex', t.k) : `<small>${t.why()}</small>`}</button>`; }).join('');
+  $('shSkin').innerHTML = Object.keys(SKINS).map(k => `<button type="button" class="sw${on('skin', k, P.eq.skin)}" data-sk="${k}" aria-label="${T.colors} ${k}" style="background:${SKINS[k].l[0]};color:#fff">${tag('skin', k)}</button>`).join('');
+  $('shStk').innerHTML = STK.map(k => `<button type="button" class="sec st${on('stk', k, P.eq.txt ? null : P.eq.stk)}" data-st="${k}">${AV.stkHTML(k) || '∅'}${tag('stk', k)}</button>`).join('');
+  $('shFlag').innerHTML = FLAGS.map(k => `<button type="button" class="sec fl${on('flag', k, P.eq.flag)}" data-fl="${k}" aria-label="${k ? T.flagN[k] : '∅'}" title="${k ? T.flagN[k] : ''}">${k ? `<svg viewBox="0 0 30 20" width="42" height="28">${flagSVG(k, 0, 0, 30, 20)}</svg>` : '∅'}${tag('flag', k)}</button>`).join('');
+  if (document.activeElement !== $('shTxt')) $('shTxt').value = eqNow().txt || '';
+  $('shTxt').placeholder = owns('txt', 'x') ? '67' : '5 🪙';
+  if (prev) { const pr = priceOf(prev.cat, prev.cat === 'txt' ? 'x' : prev.k), w = wallet(); $('buyBar').innerHTML = `👀 ${T.prev} <b>${esc(pvName(prev))}</b> · <button id="buyBtn" ${pr > w ? 'disabled' : ''}>${T.buy(pr)}</button> <button id="buyNo" class="sec">${T.cancel}</button>${pr > w ? ` <span class="ko">${T.poor(w)}</span>` : ''}`; }
+  else $('buyBar').innerHTML = `<span class="mut">${T.tryIt}</span>`;
+  applySkin(prev && prev.cat === 'skin' ? prev.k : null);
+}
+function equip(cat, k) {
+  if (cat === 'skin') P.eq.skin = k; else if (cat === 'tex') P.eq.tex = k; else if (cat === 'stk') { P.eq.stk = k; P.eq.txt = ''; } else if (cat === 'flag') P.eq.flag = k; else if (cat === 'txt') P.eq.txt = k;
+  savePro(); applySkin();
+}
+$('shopBtn').onclick = () => { checkUnlocks(); P.opened = true; savePro(); prev = null; paintShop(); $('shop').showModal(); };
+$('avatar').onclick = () => $('shopBtn').click();
+function wallpaper() {
+  const cs = getComputedStyle(document.documentElement), nm = (S.name || (P.names && P.names[0]) || '').trim();
+  AV.wallpaper(P.eq, { g: cs.getPropertyValue('--g').trim(), p: cs.getPropertyValue('--p').trim(), name: nm, sub: (CONFIG.classe || '') + ' · VEX' })
+    .then(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'vex-wallpaper-' + CONFIG.classe + '.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); })
+    .catch(() => alert('Error'));
+}
+$('pWall').onclick = wallpaper;
+$('shClose').onclick = () => $('shop').close();
+$('shop').addEventListener('close', () => { prev = null; applySkin(); syncWallet(); });
+$('shop').onclick = e => {
+  const t = e.target.closest('button'); if (!t || t.disabled) return;
+  if (t.id === 'buyBtn') { const c = prev.cat, k = prev.k; if (buy(c, c === 'txt' ? 'x' : k)) { equip(c, k); prev = null; } paintShop(); return; }
+  if (t.id === 'buyNo') { prev = null; paintShop(); return; }
+  const c = t.dataset.sk ? 'skin' : t.dataset.tx ? 'tex' : t.dataset.st != null ? 'stk' : t.dataset.fl != null ? 'flag' : null; if (!c) return;
+  const k = t.dataset.sk || t.dataset.tx || t.dataset.st || t.dataset.fl || '';
+  if (owns(c, k)) { prev = null; equip(c, k); } else prev = { cat: c, k };
+  paintShop();
+};
+$('shTxt').oninput = () => { const v = $('shTxt').value; if (owns('txt', 'x') || !v) { prev = null; equip('txt', v); } else prev = { cat: 'txt', k: v }; paintShop(); };
+$('pExp').onclick = () => {
+  const d = { ...P, sig: undefined }; d.sig = hashP({ ...P, sig: undefined });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 1)], { type: 'application/json' }));
+  a.download = 'profilo-fisica-' + CONFIG.classe + '-' + ((P.names[0] || S.name || 'studente').replace(/[^A-Za-zÀ-ÿ0-9]+/g, '-')) + '.json'; a.click();
+  $('pMsg').textContent = T.expOk;
+};
+$('pImpB').onclick = () => $('pImp').click();
+$('pImp').onchange = async () => {
+  const fl = $('pImp').files[0]; if (!fl) return;
+  try {
+    const d = JSON.parse(await fl.text()), sig = d.sig; delete d.sig;
+    if (d.app !== PKEY || hashP({ ...d, sig: undefined }) !== sig) { $('pMsg').textContent = T.impBad; return; }
+    P = Object.assign(pblank(), d); P.eq = Object.assign({}, pblank().eq, P.eq || {}); P.unl = P.unl || {}; savePro(); prev = null; paintShop(); $('pMsg').textContent = T.impOk;
+  } catch { $('pMsg').textContent = T.impErr; }
+};
+
+/* ---------- interfaccia ---------- */
+function ptsBump() { const c = $('pts'); c.textContent = '⭐ ' + total(); c.classList.add('bump'); setTimeout(() => c.classList.remove('bump'), 250); syncWallet(); }
+function toast(t, ms) { let c = $('tstack'); if (!c) { c = document.createElement('div'); c.id = 'tstack'; document.body.appendChild(c); } const d = document.createElement('div'); d.className = 'toast'; d.innerHTML = t; c.appendChild(d); setTimeout(() => d.remove(), ms || 2400); }
+function nav() {
+  const n = $('nav'); n.innerHTML = '';
+  const mk = (label, tab, dis) => { const b = document.createElement('button'); b.textContent = label; b.disabled = dis; b.setAttribute('aria-current', S.tab === tab); b.onclick = () => go(tab); n.appendChild(b); };
+  mk(T.home, -1, false);
+  M.forEach((m, i) => mk((mDone(i) ? '🧱 ' : (i === 0 || mDone(i - 1) ? '' : '🔒 ')) + m.t, i, !(S.name.trim() && (i === 0 || mDone(i - 1)))));
+  mk(T.pag, M.length, !mDone(M.length - 1));
+}
+function go(t) { S.tab = t; save(); render(); scrollTo(0, 0); }
+function render() { nav(); $('pts').textContent = '⭐ ' + total(); syncWallet(); applySkin(); if (S.tab === -1) home(); else if (S.tab === M.length) pagella(); else brick(S.tab); }
+function home() {
+  $('main').innerHTML = `<h2>${T.welcome}</h2><p>${T.intro}</p>
+  <div class="card"><h3 style="margin-top:0">${T.rules}</h3><p>${T.r1}</p><p>${T.r2}</p><p>${T.r3}</p><p>${T.r4}</p><p>${T.r5}</p><p class="mut">${T.r6}</p></div>
+  <label>${T.name} <input id="nm" class="w" autocomplete="off" value="${esc(S.name)}"></label>
+  <div class="row" style="margin-top:18px"><button id="start">${T.start}</button></div><p id="nmMsg" class="ko"></p>`;
+  $('start').onclick = () => { const v = $('nm').value.trim(); if (v.split(/\s+/).length < 2) { $('nmMsg').textContent = T.needName; return; } S.name = v; if (!P.names.length) { P.names = [v]; savePro(); } save(); go(firstOpen()); };
+}
+const firstOpen = () => { for (let i = 0; i < M.length; i++) if (!mDone(i)) return i; return M.length; };
+function brick(i) {
+  const m = M[i], done = m.items.filter(it => st(it.id).done).length;
+  let h = `<div class="badge">${T.brick} ${i + 1} ${T.of} ${M.length}</div><h2>${m.t}${m.en ? ` <span class="mut" style="font-size:22px;font-weight:600">· <i>${m.en}</i></span>` : ''}</h2>
+  <div class="bar"><span style="width:${100 * done / m.items.length}%"></span></div><div class="mut">${done} / ${m.items.length} ${T.exDone} · ⭐ ${mPts(i)} ${T.inBrick}</div><div class="card">${m.intro}</div>`;
+  let open = true, lastCtx = null;
+  m.items.forEach((it, j) => {
+    const s = st(it.id), locked = !open && !S.unlocked[i];
+    h += `<div class="item ${s.done ? 'done' : ''} ${locked ? 'locked' : ''}" id="it-${it.id}">`;
+    if (it.ctx && it.ctx !== lastCtx) h += `<div class="ctx"><div class="lab">${T.ctx}</div>${it.ctx}</div>`;
+    else if (it.ctx) h += `<div class="mut" style="margin-bottom:6px">${T.same}</div>`;
+    lastCtx = it.ctx || null;
+    if (it.fig) h += `<div class="fig">${it.fig()}</div>`;
+    h += `<div class="q">${j + 1}. ${it.q}</div><div class="body"></div><div class="fbx"></div></div>`;
+    if (!s.done) open = false;
+  });
+  if (mDone(i)) h += `<div class="done-box"><h3 style="margin-top:0">${T.won}</h3><p>${T.wonP(m.t)}</p>${i + 1 < M.length ? `<button onclick="go(${i + 1})">${T.next} ${M[i + 1].t} →</button>` : `<button onclick="go(${M.length})">${T.toPag}</button>`}</div>`;
+  h += `<div class="teacher noprint">${T.teacher} <input id="tc" type="password" class="n" autocomplete="off"> <button class="sec" id="tgo">${T.unlock}</button> <span id="tmsg" class="mut"></span></div>`;
+  $('main').innerHTML = h;
+  m.items.forEach(drawItem);
+  $('tgo').onclick = () => { if ($('tc').value.trim().toLowerCase() === CONFIG.teacher) { S.unlocked[i] = true; save(); render(); } else $('tmsg').textContent = T.badCode; };
+}
+function drawItem(it) {
+  const box = $('it-' + it.id), s = st(it.id), body = box.querySelector('.body'), fbx = box.querySelector('.fbx');
+  if (it.t === 'mc') {
+    body.innerHTML = `<div class="opts">${it.o.map((o, k) => `<button class="opt ${s.done && k === it.c ? 'right' : ''} ${s.wrong.includes(k) ? 'wrong' : ''}" data-k="${k}" ${s.done ? 'disabled' : ''}>${String.fromCharCode(65 + k)} · ${o}</button>`).join('')}</div>`;
+    body.querySelectorAll('.opt').forEach(b => b.onclick = () => answer(it, +b.dataset.k));
+  } else {
+    const inp = it.t === 'sci' ? `<input class="n" inputmode="decimal" id="a-${it.id}" placeholder="${T.eg}"> × 10 <sup><input class="e" inputmode="numeric" id="x-${it.id}" placeholder="${T.exp}"></sup> ${it.unit}` : `${it.pre || ''} <input class="n" inputmode="decimal" id="a-${it.id}"> ${it.unit}`;
+    body.innerHTML = `<div class="row">${inp} <button id="b-${it.id}" ${s.done ? 'disabled' : ''}>${T.check}</button></div>` + (it.t === 'sci' ? `<div class="mut" style="margin-top:6px">${T.sciHelp}</div>` : '');
+    if (s.val) { $('a-' + it.id).value = s.val[0]; if (it.t === 'sci') $('x-' + it.id).value = s.val[1]; }
+    $('b-' + it.id).onclick = () => answer(it);
+    body.querySelectorAll('input').forEach(x => x.onkeydown = e => { if (e.key === 'Enter') answer(it); });
+  }
+  if (s.done) fbx.innerHTML = `<div class="fb"><span class="ok">✓ ${s.coins ? T.right : T.shown}</span>${s.coins ? ` <span class="pop">+${s.coins} ⭐</span>` : ''}<br>${it.ex}</div>`;
+  else if (s.lastFb) fbx.innerHTML = s.lastFb;
+}
+function answer(it, k) {
+  const s = st(it.id); if (s.done) return;
+  let right, fb = '';
+  if (it.t === 'mc') { right = k === it.c; if (!right) { if (!s.wrong.includes(k)) s.wrong.push(k); fb = (it.fb || {})[k] || ''; } }
+  else {
+    const a = num($('a-' + it.id).value), x = it.t === 'sci' ? num($('x-' + it.id).value) : 0;
+    if (!isFinite(a) || !isFinite(x)) { $('it-' + it.id).querySelector('.fbx').innerHTML = `<div class="fb ko">${T.needNum}${it.t === 'sci' ? T.andExp : ''}.</div>`; return; }
+    const v = a * Math.pow(10, x); right = Math.abs(v - it.ans) <= it.tol * Math.abs(it.ans);
+    s.val = [$('a-' + it.id).value, it.t === 'sci' ? $('x-' + it.id).value : ''];
+    if (!right) { const r = v / it.ans; fb = (r > 0 && Math.abs(Math.log10(r) - Math.round(Math.log10(r))) < .02 && Math.round(Math.log10(r)) !== 0) ? T.expo : T.notYet; }
+  }
+  s.tries++;
+  if (right) {
+    s.done = true; s.coins = s.tries === 1 ? 3 : s.tries === 2 ? 1 : 0; s.first = s.tries === 1; s.lastFb = '';
+    if (s.first) { S.streak++; if (S.streak % 3 === 0) { S.bonus += 2; toast(T.streak); } } else S.streak = 0;
+  } else {
+    S.streak = 0;
+    const help = it.hint ? `<br><b>${T.hint}</b> ${it.hint}` : '';
+    if (s.tries >= 3 || (it.t === 'mc' && s.tries >= 2 && it.o.length <= 3)) { s.done = true; s.coins = 0; s.first = false; s.lastFb = ''; }
+    else s.lastFb = `<div class="fb"><span class="ko">✗ ${fb}</span>${help}<br><span class="mut">${s.tries === 1 ? T.retry1 : T.retry2}</span></div>`;
+  }
+  const i = M.findIndex(m => m.id === it.m);
+  if (M[i].items.every(x => st(x.id).done) && !S.badges[M[i].id]) { S.badges[M[i].id] = true; save(); toast(T.wonT(2 + (mPerfect(i) ? 1 : 0))); }
+  save(); ptsBump(); brick(i); nav();
+  const nxt = document.querySelector('.item:not(.done):not(.locked)'); if (right && nxt) nxt.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function pagella() {
+  let rows = '', review = [];
+  M.forEach((m, i) => {
+    rows += `<tr><td>🧱 ${m.t}</td><td>${m.items.filter(it => st(it.id).first).length} / ${m.items.length}</td><td>⭐ ${mPts(i)}</td></tr>`;
+    m.items.forEach((it, j) => { if (!st(it.id).first) review.push(`<li><b>${m.t} · ${j + 1}</b> — ${it.q.replace(/<[^>]+>/g, '').slice(0, 110)}</li>`); });
+  });
+  $('main').innerHTML = `<div class="row" style="gap:18px;flex-wrap:nowrap"><svg id="avPag" viewBox="-146 -284 336 296" style="width:150px;flex:none"></svg><h2 style="margin:0">${T.pagT(esc(S.name))}</h2></div>
+  <p>${T.total}: <b>⭐ ${total()}</b> (${T.bonus}: ${S.bonus}) · ${T.coinsE}: <b>🪙 ${earnedHere()}</b></p>
+  <div class="card"><table><tr><th>${T.thB}</th><th>${T.thF}</th><th>${T.thP}</th></tr>${rows}</table></div>
+  ${review.length ? `<h3>${T.review}</h3><p>${T.reviewP}</p><ul>${review.join('')}</ul>` : `<h3>${T.allOk}</h3>`}
+  <p class="mut">${T.show}</p>
+  <div class="row noprint"><button onclick="print()">${T.pdf}</button><button class="sec" id="wallR">${T.wall}</button><button class="sec" id="reset">${T.reset}</button></div>`;
+  drawAvatars();
+  $('wallR').onclick = wallpaper;
+  $('reset').onclick = () => { if (confirm(T.resetQ)) { S = blank(); save(); go(-1); } };
+}
+function setTheme(t) { document.documentElement.dataset.theme = t; $('theme').textContent = t === 'dark' ? '☀' : '☾'; try { localStorage.setItem(TKEY, t); } catch {} applySkin(); if (S.tab >= 0 && S.tab < M.length) brick(S.tab); }
+let th0 = null; try { th0 = localStorage.getItem(TKEY); } catch {}
+$('theme').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+setTheme(th0 || 'light');
+render();
+</script>
+</body>
+</html>
