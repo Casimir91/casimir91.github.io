@@ -1,0 +1,432 @@
+\documentclass[11pt,a4paper]{scrartcl}
+\usepackage[a4paper,margin=2.1cm,top=1.8cm,bottom=1.9cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\hyphenpenalty=10000 \exhyphenpenalty=10000 \emergencystretch=3em
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,decorations.markings}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{array}
+
+\newtcolorbox{esercizio}[1][]{enhanced,colback=white,colframe=black,boxrule=0.8pt,sharp corners,
+  left=2.5mm,right=2.5mm,top=2mm,bottom=2mm,before skip=3mm, after skip=2mm,#1}
+\newcommand{\un}[1]{\,\mathrm{#1}}
+\newcommand{\ris}[1]{\par\smallskip\noindent\textit{Risultato:} #1\par}
+\newcommand{\ex}[3][11]{\needspace{#1\baselineskip}\medskip\subsection*{Esercizio #2 --- #3}\vspace{1mm}}
+\newcommand{\so}[2]{\needspace{3\baselineskip}\vspace{1.2mm}\noindent\textbf{Esercizio #1 --- #2}\par\smallskip\noindent\ignorespaces}
+\newcommand{\linea}{\par\vspace{4.2mm}\noindent\dotfill}
+\newcommand{\parte}[2]{\needspace{#2}\section*{#1}}
+\newcommand{\tremosse}{\par\medskip\noindent\begin{tabular}{@{}|p{2.1cm}|p{\dimexpr\linewidth-2.1cm-4\tabcolsep-3\arrayrulewidth\relax}|@{}}\hline
+\textbf{Mi chiede}&\rule{0pt}{5.4mm}\\\hline \textbf{Mi dà}&\rule{0pt}{5.4mm}\\\hline \textbf{Formula}&\rule{0pt}{5.4mm}\\\hline\end{tabular}\par}
+\newcommand{\Ch}{\textbf{Chiede:}\ } \newcommand{\Da}{\textbf{Dà:}\ } \newcommand{\Fo}{\textbf{Formula:}\ }
+\newcommand{\buco}{\makebox[2.6cm]{\dotfill}}
+\setlist[enumerate,1]{label=\textbf{(\alph*)},leftmargin=*,itemsep=1.1mm,topsep=1.1mm}
+\relpenalty=10000 \binoppenalty=10000
+\tikzset{>={Stealth[length=2.6mm]},v/.style={->,line width=0.8pt},r/.style={->,line width=1.5pt}}
+% calamita: x, y, lettera a sinistra, lettera a destra
+\newcommand{\cala}[4]{\begin{scope}[shift={(#1,#2)}]
+ \draw[fill=\ifx#3N gray!45\else white\fi,line width=0.8pt] (-0.9,-0.28) rectangle (0,0.28); \draw[fill=\ifx#4N gray!45\else white\fi,line width=0.8pt] (0,-0.28) rectangle (0.9,0.28);
+ \node[font=\bfseries] at (-0.45,0) {#3}; \node[font=\bfseries] at (0.45,0) {#4};\end{scope}}
+% scatola chiusa centrata in (x,0)
+\newcommand{\scatola}[1]{\begin{scope}[shift={(#1,0)}]\draw[line width=0.8pt] (-0.7,-0.7) rectangle (0.7,0.7) (-0.7,0.7)--(-0.35,1.05)--(1.05,1.05)--(0.7,0.7) (1.05,1.05)--(1.05,-0.35)--(0.7,-0.7);\end{scope}}
+
+\title{\vspace{-16mm}\bfseries\LARGE Esercizi di allenamento --- Calamite, campo, flusso, Gauss}
+\author{Fisica 4A --- recupero, 22 dicembre 2026 --- \emph{Il dottor Monopolo}}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-14mm}
+
+\begin{esercizio}
+\textbf{Sono facoltativi, e sono facili.} Servono ad allenarsi: fanne qualcuno ogni giorno. Prima di cominciare una parte, ripeti ad alta voce le quattro frasi del mattoncino.
+
+\smallskip\textbf{Prima di ogni calcolo} riempi le tre righe: \textbf{mi chiede} (quale grandezza, in quale unità), \textbf{mi dà} (i dati), \textbf{formula}. Il risultato è scritto sotto il testo, le soluzioni sono in fondo.
+\end{esercizio}
+
+\begin{center}\small\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|l|l|}\hline
+\textbf{Le formule che servono} & \textbf{I simboli}\\\hline
+$\Phi=E\,S\cos\theta$ & $E$ in N/C, $S$ area in $\mathrm{m^2}$, $\Phi$ in $\mathrm{N\cdot m^2/C}$\\\hline
+$\Phi=B\,S\cos\theta$ & $B$ in T, $S$ area in $\mathrm{m^2}$, $\Phi$ in $\mathrm{T\cdot m^2}$\\\hline
+$\Phi_E=\dfrac{Q}{\varepsilon_0}$ \rule[-4mm]{0pt}{10mm} & superficie chiusa; $Q$ carica totale dentro; $\varepsilon_0=8{,}85\cdot10^{-12}\un{C^2/(N\cdot m^2)}$\\\hline
+$\Phi_B=0$ & superficie chiusa, sempre\\\hline
+\end{tabular}
+
+\medskip
+$\theta$ è l'angolo fra il campo e la \textbf{normale}: \quad $\cos 0^\circ=1$ \qquad $\cos 60^\circ=0{,}50$ \qquad $\cos 90^\circ=0$
+\end{center}
+
+\section*{Un esempio svolto}
+\begin{esercizio}
+Un campo elettrico di $250\un{N/C}$ attraversa una superficie di $0{,}40\un{m^2}$. Calcola il flusso:
+\begin{enumerate}
+\item quando il campo è perpendicolare alla superficie;
+\item quando la normale alla superficie forma un angolo di $60^\circ$ con il campo.
+\end{enumerate}
+\end{esercizio}
+\noindent\Ch il flusso $\Phi$, in $\mathrm{N\cdot m^2/C}$. \;\Da $E=250\un{N/C}$, $S=0{,}40\un{m^2}$, l'angolo $\theta$. \;\Fo $\Phi=E\,S\cos\theta$.\\[1mm]
+\textbf{(a)} Il campo è perpendicolare alla superficie, quindi è parallelo alla normale: $\theta=0^\circ$.\\ $\Phi=250\cdot0{,}40\cdot1=100\un{N\cdot m^2/C}$.\\[1mm]
+\textbf{(b)} $\theta=60^\circ$: \; $\Phi=250\cdot0{,}40\cdot0{,}50=50\un{N\cdot m^2/C}$. È la metà di prima.
+
+\parte{Parte A --- Le calamite e i poli}{16\baselineskip}
+
+\ex{1}{Si attraggono o si respingono?}
+\begin{esercizio}
+Sotto ogni coppia scrivi \emph{attrae} oppure \emph{respinge}.
+\begin{center}\begin{tikzpicture}
+\cala{0}{0}{S}{N} \cala{2.2}{0}{N}{S} \node at (1.1,-0.8) {(a) \buco};
+\cala{7.4}{0}{S}{N} \cala{9.6}{0}{S}{N} \node at (8.5,-0.8) {(b) \buco};
+\cala{0}{-2.0}{N}{S} \cala{2.2}{-2.0}{S}{N} \node at (1.1,-2.8) {(c) \buco};
+\cala{7.4}{-2.0}{N}{S} \cala{9.6}{-2.0}{N}{S} \node at (8.5,-2.8) {(d) \buco};
+\end{tikzpicture}\end{center}
+\end{esercizio}
+\ris{due coppie si attraggono e due si respingono.}
+
+\ex[13]{2}{Taglia la calamita}
+\begin{esercizio}
+Taglio una calamita in tre pezzi, lungo le righe tratteggiate.
+\begin{center}\begin{tikzpicture}
+\draw[line width=0.8pt] (-3,-0.35) rectangle (3,0.35); \draw[line width=0.8pt] (0,-0.35)--(0,0.35); \node[font=\bfseries] at (-2.6,0) {S}; \node[font=\bfseries] at (2.6,0) {N};
+\foreach \x in {-1,1}{\draw[dashed] (\x,-0.6)--(\x,0.6);}
+\foreach \x in {-4,0,4}{\draw[line width=0.8pt] (\x-1,-1.75) rectangle (\x+1,-1.05); \draw[line width=0.8pt] (\x,-1.75)--(\x,-1.05);}
+\end{tikzpicture}\end{center}
+\begin{enumerate}
+\item Scrivi N e S nei tre pezzi qui sopra.
+\item Quanti poli nord ci sono in tutto? E quanti poli sud? \buco
+\end{enumerate}
+\end{esercizio}
+\ris{(b) 3 poli nord e 3 poli sud}
+
+\ex{3}{La calamita senza lettere}
+\begin{esercizio}
+Una calamita ha perso le lettere. Avvicino il \textbf{nord} dell'ago di una bussola al suo estremo sinistro, e l'ago viene \textbf{respinto}.
+\begin{enumerate}
+\item Che polo c'è all'estremo sinistro? Perché? \linea
+\item Che polo c'è all'estremo destro? \linea
+\end{enumerate}
+\end{esercizio}
+\ris{(a) nord \; (b) sud}
+
+\ex[12]{4}{Vero o falso}
+\begin{esercizio}
+Scrivi V o F. Se è falso, correggi la frase.
+\begin{enumerate}
+\item Una calamita molto piccola può avere un polo solo. \linea
+\item Due poli sud si respingono. \linea
+\item L'ago della bussola è una calamita. \linea
+\item Una carica elettrica positiva può stare da sola. \linea
+\end{enumerate}
+\end{esercizio}
+\ris{una sola frase è falsa.}
+
+\parte{Parte B --- Il campo magnetico}{18\baselineskip}
+
+\ex[15]{5}{Disegna gli aghi}
+\begin{esercizio}
+In ogni cerchio disegna una freccia: è il nord dell'ago. Ricorda: fuori dalla calamita le linee vanno da N a S.
+\begin{center}\begin{tikzpicture}
+\cala{0}{0}{S}{N}
+\foreach \x/\y/\l in {2.4/0/B,-2.4/0/D,0/1.25/A,0/-1.25/C}{\draw[line width=0.8pt] (\x,\y) circle (0.45); \node at (\x+0.72,\y+0.3) {\l};}
+\end{tikzpicture}\end{center}
+\end{esercizio}
+\ris{in A e C la freccia punta a sinistra; in B e D punta a destra.}
+
+\ex{6}{Completa}
+\begin{esercizio}
+\setlength{\baselineskip}{7.2mm}%
+Il campo magnetico si misura in \buco. In ogni punto è un \buco. Il suo verso è quello del polo \buco\ dell'ago. Fuori dalla calamita le linee vanno da \buco\ a \buco, dentro da \buco\ a \buco. Per questo le linee del campo magnetico sono \buco. Dove sono più fitte, il campo è più \buco.
+\end{esercizio}
+
+\ex[12]{7}{Fitte e rade}
+\begin{esercizio}
+\begin{minipage}[c]{0.52\linewidth}
+\begin{enumerate}
+\item In quale punto il campo è più intenso, P o Q? Perché? \linea\linea
+\item In quale verso punta il nord di un ago messo in Q? \linea
+\end{enumerate}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.43\linewidth}\centering
+\begin{tikzpicture}
+\foreach \k in {-2,-1,0,1,2}{\draw[v] (-3,\k*0.16) .. controls (-1,\k*0.16) and (0,\k*0.6) .. (3,\k*0.62);}
+\fill (-2.3,0) circle (2.2pt) node[above=3.5mm] {P}; \fill (2.0,0) circle (2.2pt) node[above=0.5mm] {Q};
+\end{tikzpicture}
+\end{minipage}
+\end{esercizio}
+\ris{(a) in P \; (b) verso destra}
+
+\ex[12]{8}{Tutti in tesla}
+\begin{esercizio}
+Un millitesla (mT) è $10^{-3}\un{T}$. Un microtesla ($\mu$T) è $10^{-6}\un{T}$. Scrivi in tesla:
+\begin{enumerate}
+\item $5\un{mT}=$ \buco \qquad (calamita da frigo)
+\item $50\un{\mu T}=$ \buco \qquad (campo della Terra)
+\item $200\un{mT}=$ \buco \qquad (calamita forte)
+\end{enumerate}
+\end{esercizio}
+\ris{(a) $5\cdot10^{-3}\un{T}$ \; (b) $5\cdot10^{-5}\un{T}$ \; (c) $0{,}2\un{T}$}
+
+\ex[15]{9}{La risonanza magnetica}
+\begin{esercizio}
+Una macchina per la risonanza magnetica crea un campo di $1{,}5\un{T}$. Il campo della Terra è $5{,}0\cdot10^{-5}\un{T}$. Quante volte è più intenso il campo della macchina?
+\tremosse
+\end{esercizio}
+\ris{$3{,}0\cdot10^{4}$ volte, cioè trentamila}
+
+\parte{Parte C --- Il flusso}{18\baselineskip}
+
+\ex[14]{10}{Trova l'angolo}
+\begin{esercizio}
+Le frecce sono il campo, la riga spessa è la superficie vista di lato, $\vec n$ è la normale.
+\begin{center}\begin{tikzpicture}
+\foreach \X/\a/\l in {0/0/a,5.2/90/b,10.4/60/c}{\begin{scope}[shift={(\X,0)}]
+\foreach \y in {-0.9,-0.45,0,0.45,0.9}{\draw[v,line width=0.6pt] (-1.7,\y)--(1.9,\y);}
+\draw[line width=2.6pt] (\a+90:0.85)--(\a-90:0.85); \draw[r] (0,0)--(\a:1.35);
+\node at (0.1,-1.45) {(\l) $\theta=$ \makebox[1.4cm]{\dotfill}};\end{scope}}
+\node[fill=white,inner sep=0.8pt] at (1.15,0.27) {$\vec n$}; \node at (5.5,1.35) {$\vec n$}; \node at (11.4,1.35) {$\vec n$};
+\draw (10.95,0) arc (0:60:0.55); \node[fill=white,inner sep=0.5pt] at (11.17,0.4) {\footnotesize$60^\circ$};
+\end{tikzpicture}\end{center}
+\begin{enumerate}
+\item[] Scrivi l'angolo $\theta$ sotto ogni figura. In quale figura il flusso è massimo? In quale è zero? \linea
+\end{enumerate}
+\end{esercizio}
+\ris{$0^\circ$, $90^\circ$, $60^\circ$; massimo in (a), zero in (b)}
+
+\ex[14]{11}{Campo perpendicolare}
+\begin{esercizio}
+Un campo elettrico di $300\un{N/C}$ è perpendicolare a una superficie di $0{,}50\un{m^2}$. Trova il flusso.
+\tremosse
+\end{esercizio}
+\ris{$150\un{N\cdot m^2/C}$}
+
+\ex[17]{12}{Perpendicolare, inclinato, di taglio}
+\begin{esercizio}
+Un campo elettrico di $400\un{N/C}$ incontra una lastra di $0{,}10\un{m^2}$. Calcola il flusso:
+\begin{enumerate}
+\item se l'angolo fra il campo e la normale è $0^\circ$;
+\item se l'angolo fra il campo e la normale è $60^\circ$;
+\item se l'angolo fra il campo e la normale è $90^\circ$.
+\end{enumerate}
+\tremosse
+\end{esercizio}
+\ris{(a) $40\un{N\cdot m^2/C}$ \; (b) $20\un{N\cdot m^2/C}$ \; (c) $0$}
+
+\ex[14]{13}{Adesso il campo magnetico}
+\begin{esercizio}
+Un campo magnetico di $0{,}30\un{T}$ è perpendicolare a un telaio di $0{,}020\un{m^2}$. Calcola il flusso.
+\tremosse
+\end{esercizio}
+\ris{$6{,}0\cdot10^{-3}\un{T\cdot m^2}$}
+
+\ex[13]{14}{Prima l'area}
+\begin{esercizio}
+Un campo magnetico di $0{,}50\un{T}$ è perpendicolare a un telaio quadrato di lato $10\un{cm}$.
+\begin{enumerate}
+\item Calcola l'area del telaio in metri quadri.
+\item Calcola il flusso.
+\end{enumerate}
+\tremosse
+\end{esercizio}
+\ris{(a) $0{,}010\un{m^2}$ \; (b) $5{,}0\cdot10^{-3}\un{T\cdot m^2}$}
+
+\ex[14]{15}{Al contrario}
+\begin{esercizio}
+Un campo elettrico è perpendicolare a una superficie di $0{,}45\un{m^2}$. Il flusso è $90\un{N\cdot m^2/C}$. Quanto vale il campo?
+\tremosse
+\end{esercizio}
+\ris{$200\un{N/C}$}
+
+\ex[13]{16}{Che cosa succede al flusso?}
+\begin{esercizio}
+Il campo è perpendicolare a una superficie. Completa con \emph{raddoppia}, \emph{si dimezza}, \emph{resta uguale}, \emph{diventa zero}.
+\begin{enumerate}
+\item Raddoppio il campo: il flusso \buco
+\item Uso una superficie grande la metà: il flusso \buco
+\item Giro la superficie finché è di taglio: il flusso \buco
+\item Raddoppio il campo e uso una superficie grande la metà: il flusso \buco
+\end{enumerate}
+\end{esercizio}
+
+\ex[17]{17}{Attento all'angolo}
+\begin{esercizio}
+Un campo elettrico di $100\un{N/C}$ incontra una superficie di $0{,}40\un{m^2}$. L'angolo fra il campo e la \textbf{superficie} è $30^\circ$.
+\begin{enumerate}
+\item Quanto vale l'angolo $\theta$ fra il campo e la \textbf{normale}?
+\item Calcola il flusso.
+\end{enumerate}
+\tremosse
+\end{esercizio}
+\ris{(a) $60^\circ$ \; (b) $20\un{N\cdot m^2/C}$}
+
+\parte{Parte D --- Il teorema di Gauss}{20\baselineskip}
+
+\ex[16]{18}{Conta le linee}
+\begin{esercizio}
+Sono linee del campo \textbf{elettrico}. Per ogni scatola chiusa scrivi se il flusso è positivo, negativo o zero, e il segno della carica totale dentro.
+\begin{center}\begin{tikzpicture}
+\scatola{0} \scatola{5.2} \scatola{10.4}
+\foreach \a in {22.5,67.5,...,337.5}{\draw[v] ([shift={(0.17,0.17)}]\a:1.2)--([shift={(0.17,0.17)}]\a:1.75); \draw[v] ([shift={(5.37,0.17)}]\a:1.75)--([shift={(5.37,0.17)}]\a:1.2);}
+\foreach \y in {-0.35,0.1,0.5}{\draw[v] (8.8,\y)--(9.6,\y); \draw[dashed] (9.7,\y)--(11.1,\y); \draw[v] (11.55,\y)--(12.4,\y);}
+\foreach \x/\l in {0.17/a,5.37/b,10.57/c}{\node at (\x,-2.0) {(\l) flusso \makebox[2cm]{\dotfill}}; \node at (\x,-2.7) {\phantom{(a)} carica \makebox[2cm]{\dotfill}};}
+\end{tikzpicture}\end{center}
+\end{esercizio}
+\ris{un flusso positivo, uno negativo, uno zero.}
+
+\ex[14]{19}{La carica nella scatola}
+\begin{esercizio}
+In una scatola chiusa c'è una carica di $1{,}77\cdot10^{-9}\un{C}$. Calcola il flusso del campo elettrico che esce dalla scatola.
+\tremosse
+\end{esercizio}
+\ris{$2{,}0\cdot10^{2}\un{N\cdot m^2/C}$}
+
+\ex[17]{20}{Due cariche}
+\begin{esercizio}
+In una scatola chiusa ci sono due cariche: $+5{,}0\cdot10^{-9}\un{C}$ e $-2{,}0\cdot10^{-9}\un{C}$.
+\begin{enumerate}
+\item Calcola la carica totale dentro la scatola.
+\item Il flusso totale è positivo, negativo o zero?
+\item Calcola il flusso.
+\end{enumerate}
+\tremosse
+\end{esercizio}
+\ris{(a) $+3{,}0\cdot10^{-9}\un{C}$ \; (b) positivo \; (c) $3{,}4\cdot10^{2}\un{N\cdot m^2/C}$}
+
+\ex[14]{21}{Dal flusso alla carica}
+\begin{esercizio}
+Da una scatola chiusa esce un flusso elettrico di $1{,}0\cdot10^{3}\un{N\cdot m^2/C}$. Quanta carica c'è dentro?
+\tremosse
+\end{esercizio}
+\ris{$8{,}9\cdot10^{-9}\un{C}$, positiva}
+
+\ex[13]{22}{Dentro o fuori?}
+\begin{esercizio}
+Una carica positiva è \textbf{fuori} da una scatola chiusa e vuota. Alcune linee del suo campo attraversano la scatola.
+\begin{enumerate}
+\item Se tre linee entrano nella scatola, quante ne escono? \buco
+\item Quanto vale il flusso elettrico totale? \buco
+\item Metto la carica \textbf{dentro} la scatola: il flusso è ancora zero? Perché? \linea
+\end{enumerate}
+\end{esercizio}
+\ris{(a) tre \; (b) zero \; (c) no}
+
+\ex[13]{23}{Scatole con calamite}
+\begin{esercizio}
+Scrivi quanto vale il flusso \textbf{magnetico} totale attraverso la scatola chiusa.
+\begin{enumerate}
+\item Dentro c'è una calamita. \buco
+\item Dentro c'è una calamita dieci volte più forte. \buco
+\item Dentro c'è metà della calamita, appena tagliata. \buco
+\item La scatola è vuota. \buco
+\end{enumerate}
+Scrivi una frase che spiega le quattro risposte. \linea\linea
+\end{esercizio}
+
+\ex[15]{24}{La faccia che manca}
+\begin{esercizio}
+Un cubo chiuso è in un campo magnetico. Ecco il flusso attraverso cinque facce, in $10^{-3}\un{T\cdot m^2}$:
+\[ +4 \qquad -2 \qquad +1 \qquad -3 \qquad +2 \]
+\begin{enumerate}
+\item Quanto deve fare la somma di tutte e sei le facce? \buco
+\item Quanto vale il flusso attraverso la sesta faccia? \buco
+\item Dalla sesta faccia il campo entra o esce? \buco
+\end{enumerate}
+\end{esercizio}
+\ris{(b) $-2\cdot10^{-3}\un{T\cdot m^2}$}
+
+\parte{Parte E --- Mettiamo insieme}{16\baselineskip}
+
+\ex[16]{25}{Elettrico, magnetico o tutti e due?}
+\begin{esercizio}
+Scrivi E, B oppure \emph{tutti e due}.
+\begin{enumerate}
+\item Le sue linee sono sempre chiuse. \buco
+\item Si misura in N/C. \buco
+\item Lo può creare una carica ferma, da sola. \buco
+\item È un campo vettoriale. \buco
+\item Il suo flusso da una scatola chiusa è sempre zero. \buco
+\item Il flusso si calcola con campo $\cdot$ area $\cdot\cos\theta$. \buco
+\end{enumerate}
+\end{esercizio}
+
+\ex[13]{26}{Scrivi al dottor Monopolo}
+\begin{esercizio}
+Il dottore vende una scatola con «un polo nord da solo». Scrivigli tre frasi per dire perché non gli credi. Usa le parole \textbf{linee}, \textbf{chiuse}, \textbf{flusso}. \linea\linea\linea
+\end{esercizio}
+
+\newpage
+\section*{Soluzioni}
+
+\so{1}{Si attraggono o si respingono?} (a) N davanti a N: respinge. (b) N davanti a S: attrae. (c) S davanti a S: respinge. (d) S davanti a N: attrae.
+
+\so{2}{Taglia la calamita} (a) Ogni pezzo ha S a sinistra e N a destra, come la calamita intera. (b) Tre pezzi, tre calamite intere: 3 poli nord e 3 poli sud.
+
+\so{3}{La calamita senza lettere} (a) Nord: il nord dell'ago è respinto, e poli uguali si respingono. (b) Sud: una calamita ha sempre un nord e un sud.
+
+\so{4}{Vero o falso} (a) Falso: anche una calamita piccolissima ha due poli, un nord e un sud. (b) Vero: poli uguali si respingono. (c) Vero. (d) Vero: le cariche possono stare da sole, i poli no.
+
+\so{5}{Disegna gli aghi} B è accanto al nord: la linea esce dalla calamita, la freccia va a destra. D è accanto al sud: la linea arriva alla calamita, la freccia va a destra. Sopra e sotto (A e C) le linee tornano da N a S: la freccia va a sinistra.
+
+\so{6}{Completa} tesla; vettore; nord; N a S; S a N; chiuse; intenso.
+
+\so{7}{Fitte e rade} (a) In P: lì le linee sono più fitte. (b) Verso destra, come la freccia della linea che passa per Q.
+
+\so{8}{Tutti in tesla} (a) $5\un{mT}=5\cdot10^{-3}\un{T}$. (b) $50\cdot10^{-6}=5\cdot10^{-5}\un{T}$. (c) $200\cdot10^{-3}=0{,}2\un{T}$.
+
+\so{9}{La risonanza magnetica} \Ch quante volte, un numero senza unità. \Da $1{,}5\un{T}$ e $5{,}0\cdot10^{-5}\un{T}$. \Fo divido il campo grande per il campo piccolo.\\
+$\dfrac{1{,}5}{5{,}0\cdot10^{-5}}=0{,}30\cdot10^{5}=3{,}0\cdot10^{4}$.
+
+\so{10}{Trova l'angolo} (a) $\theta=0^\circ$: la normale e il campo hanno la stessa direzione e lo stesso verso, il flusso è massimo. (b) $\theta=90^\circ$: le linee passano accanto alla superficie, il flusso è zero. (c) $\theta=60^\circ$: il flusso è la metà del massimo.
+
+\so{11}{Campo perpendicolare} \Ch il flusso $\Phi$. \Da $E=300\un{N/C}$, $S=0{,}50\un{m^2}$, $\theta=0^\circ$. \Fo $\Phi=E\,S\cos\theta$.\\
+$\Phi=300\cdot0{,}50\cdot1=150\un{N\cdot m^2/C}$.
+
+\so{12}{Perpendicolare, inclinato, di taglio} \Ch il flusso, tre volte. \Da $E=400\un{N/C}$, $S=0{,}10\un{m^2}$. \Fo $\Phi=E\,S\cos\theta$.\\
+(a) $\Phi=400\cdot0{,}10\cdot1=40\un{N\cdot m^2/C}$.\\
+(b) $\Phi=400\cdot0{,}10\cdot0{,}50=20\un{N\cdot m^2/C}$.\\
+(c) $\Phi=400\cdot0{,}10\cdot0=0$.
+
+\so{13}{Adesso il campo magnetico} \Ch il flusso $\Phi$. \Da $B=0{,}30\un{T}$, $S=0{,}020\un{m^2}$, $\theta=0^\circ$. \Fo $\Phi=B\,S\cos\theta$.\\
+$\Phi=0{,}30\cdot0{,}020\cdot1=0{,}0060\un{T\cdot m^2}=6{,}0\cdot10^{-3}\un{T\cdot m^2}$.
+
+\so{14}{Prima l'area} \Ch l'area e il flusso. \Da lato $10\un{cm}=0{,}10\un{m}$, $B=0{,}50\un{T}$, $\theta=0^\circ$. \Fo $S=\text{lato}\cdot\text{lato}$, poi $\Phi=B\,S\cos\theta$.\\
+(a) $S=0{,}10\cdot0{,}10=0{,}010\un{m^2}$.\\
+(b) $\Phi=0{,}50\cdot0{,}010\cdot1=0{,}0050\un{T\cdot m^2}=5{,}0\cdot10^{-3}\un{T\cdot m^2}$.
+
+\so{15}{Al contrario} \Ch il campo $E$. \Da $\Phi=90\un{N\cdot m^2/C}$, $S=0{,}45\un{m^2}$, $\theta=0^\circ$. \Fo $\Phi=E\,S$, quindi $E=\Phi/S$.\\
+$E=\dfrac{90}{0{,}45}=200\un{N/C}$.
+
+\so{16}{Che cosa succede al flusso?} (a) Raddoppia. (b) Si dimezza. (c) Diventa zero. (d) Resta uguale: una volta per due, una volta diviso due.
+
+\so{17}{Attento all'angolo} \Ch $\theta$ e il flusso. \Da $E=100\un{N/C}$, $S=0{,}40\un{m^2}$, angolo con la superficie $30^\circ$. \Fo $\Phi=E\,S\cos\theta$, con $\theta$ misurato dalla normale.\\
+(a) La normale è perpendicolare alla superficie: $\theta=90^\circ-30^\circ=60^\circ$.\\
+(b) $\Phi=100\cdot0{,}40\cdot0{,}50=20\un{N\cdot m^2/C}$.
+
+\so{18}{Conta le linee} (a) Escono tutte: flusso positivo, carica positiva. (b) Entrano tutte: flusso negativo, carica negativa. (c) Tre entrano e tre escono: flusso zero, carica totale zero.
+
+\so{19}{La carica nella scatola} \Ch il flusso $\Phi_E$. \Da $Q=1{,}77\cdot10^{-9}\un{C}$. \Fo $\Phi_E=Q/\varepsilon_0$.\\
+$\Phi_E=\dfrac{1{,}77\cdot10^{-9}}{8{,}85\cdot10^{-12}}=0{,}20\cdot10^{3}=2{,}0\cdot10^{2}\un{N\cdot m^2/C}$.
+
+\so{20}{Due cariche} \Ch la carica totale, il segno del flusso, il flusso. \Da le due cariche. \Fo sommo le cariche con il segno, poi $\Phi_E=Q/\varepsilon_0$.\\
+(a) $Q=+5{,}0\cdot10^{-9}-2{,}0\cdot10^{-9}=+3{,}0\cdot10^{-9}\un{C}$.\\
+(b) Positivo, perché la carica totale è positiva.\\
+(c) $\Phi_E=\dfrac{3{,}0\cdot10^{-9}}{8{,}85\cdot10^{-12}}=0{,}34\cdot10^{3}=3{,}4\cdot10^{2}\un{N\cdot m^2/C}$.
+
+\so{21}{Dal flusso alla carica} \Ch la carica $Q$. \Da $\Phi_E=1{,}0\cdot10^{3}\un{N\cdot m^2/C}$. \Fo $\Phi_E=Q/\varepsilon_0$, quindi $Q=\varepsilon_0\,\Phi_E$.\\
+$Q=8{,}85\cdot10^{-12}\cdot1{,}0\cdot10^{3}=8{,}85\cdot10^{-9}\un{C}\approx8{,}9\cdot10^{-9}\un{C}$.
+Il flusso esce, quindi la carica è positiva.
+
+\so{22}{Dentro o fuori?} (a) Tre: dentro non ci sono cariche, quindi nessuna linea può iniziare o finire nella scatola. (b) Zero: $-3+3=0$. (c) No: adesso le linee partono da dentro ed escono tutte, il flusso è positivo.
+
+\so{23}{Scatole con calamite} Zero in tutti e quattro i casi. Le linee del campo magnetico sono chiuse: ogni linea che esce dalla scatola prima o poi rientra. Anche la mezza calamita ha un nord e un sud.
+
+\so{24}{La faccia che manca} (a) Zero, perché il cubo è una superficie chiusa. (b) Le cinque facce fanno $+4-2+1-3+2=+2$, quindi la sesta fa $-2$, cioè $-2\cdot10^{-3}\un{T\cdot m^2}$. (c) Entra: il segno è negativo.
+
+\so{25}{Elettrico, magnetico o tutti e due?} (a) B. (b) E. (c) E. (d) Tutti e due. (e) B. (f) Tutti e due.
+
+\so{26}{Scrivi al dottor Monopolo} Una risposta possibile: «Le linee del campo magnetico sono chiuse, quindi tutte quelle che escono dalla tua scatola devono rientrare. Il flusso magnetico totale attraverso la scatola è zero. Con un nord da solo le linee uscirebbero e basta: insieme al tuo nord c'è per forza un sud.»
+
+\end{document}
