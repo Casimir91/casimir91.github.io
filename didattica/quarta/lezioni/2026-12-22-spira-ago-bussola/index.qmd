@@ -1,0 +1,38 @@
+---
+title: "La spira e l'ago: momento magnetico e momento torcente"
+subtitle: "L'ago di una bussola punta a nord. Ma perché? E che cosa lo rende una calamita?"
+date: 2026-12-22
+tipo: "Lecture"
+categories: [Fisica]
+---
+
+::: {.callout-note appearance="simple" icon=false}
+Una notte di tempesta, una nave che affonda e Ned, l'ago della bussola, che finisce in mare e comincia a chiedersi chi è. Sul fondo lo aspettano quattro guardiani e, al centro della Terra, il boss finale. Per passare bisogna rispondere: ogni domanda apre la scena successiva. Prima di ogni calcolo, sempre le tre mosse: **che cosa mi chiede, che cosa mi dà, quale formula**.
+
+**Percorso:** il momento magnetico · la spira e l'ago · il momento torcente · l'energia e l'equilibrio · il nucleo della Terra · palestra · spiegare un mattoncino alla lavagna
+:::
+
+## La storia animata
+
+Si va avanti con un clic, con la freccia destra o con lo spazio; la freccia sinistra torna indietro. Alle domande si risponde con un clic o con i tasti A, B, C, D. Il tasto F mette a schermo intero, il tasto M spegne i suoni.
+
+**Da telefono:** apri la storia a schermo intero con il pulsante qui sotto e tieni il telefono in orizzontale. Ci sono i pulsanti ◀ ▶ per andare avanti e indietro e il pulsante ⛶ per lo schermo intero. Su iPhone con l'interruttore laterale sul silenzioso i suoni possono non uscire.
+
+::: {style="position: relative; padding-top: 56.25%;"}
+<iframe src="cartone.html" title="Chi è Ned?" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" allowfullscreen></iframe>
+:::
+
+[Apri la storia a schermo intero ↗](cartone.html){target="_blank" .btn .btn-primary}
+
+## La palestra
+
+Ognuno per sé, sul proprio computer. Quattro mattoncini a lucchetto: uno si apre solo quando il precedente è completo, e ogni risposta ha subito un commento. Alla fine la pagella ti dice che cosa ripassare. Con le monete vesti Ned, il tuo avatar. Punti e monete non entrano in nessuna media.
+
+[Apri la palestra ↗](palestra.html){target="_blank" .btn .btn-primary}
+
+## Materiali e indicazioni per le vacanze
+
+Studia la scheda e ripeti ad alta voce ogni mattoncino con le quattro frasi: *È… · si calcola… · si disegna… · un esempio è…* Poi fai gli esercizi, che ripassano anche il filo, la spira, il solenoide e la forza su un filo. Sono divisi in cinque pomeriggi da mezz'ora. Nei problemi di calcolo il risultato è sotto il testo; le soluzioni complete sono in fondo. Rifai la palestra sui punti «da ripassare».
+
+[La scheda dei mattoncini (PDF) ↗](scheda-mattoncini.pdf){target="_blank" .btn .btn-outline-primary}
+[Esercizi per le vacanze con soluzioni (PDF) ↗](esercizi.pdf){target="_blank" .btn .btn-outline-primary}

@@ -1,0 +1,449 @@
+\documentclass[11pt,a4paper]{scrartcl}
+\usepackage[a4paper,margin=2.1cm,top=1.8cm,bottom=1.9cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\hyphenpenalty=10000 \exhyphenpenalty=10000 \emergencystretch=3em
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,decorations.markings}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{array}
+
+\newtcolorbox{esercizio}[1][]{enhanced,colback=white,colframe=black,boxrule=0.8pt,sharp corners,
+  left=2.5mm,right=2.5mm,top=2mm,bottom=2mm,before skip=3mm, after skip=2mm,#1}
+\newcommand{\un}[1]{\,\mathrm{#1}}
+\newcommand{\mk}[1]{\hfill\textbf{[#1]}}
+\newcommand{\ris}[1]{\par\smallskip\noindent\textit{Risultato:} #1\par}
+\newcommand{\ex}[3][11]{\needspace{#1\baselineskip}\bigskip\subsection*{Esercizio #2 --- #3}\vspace{1mm}}
+\newcommand{\so}[2]{\needspace{4\baselineskip}\medskip\noindent\textbf{Esercizio #1 --- #2}\par\smallskip\noindent\ignorespaces}
+\newcommand{\linea}{\par\vspace{4.6mm}\noindent\dotfill}
+\newcommand{\lineamk}[1]{\par\vspace{4.6mm}\noindent\dotfill\ \textbf{[#1]}}
+\newcommand{\parte}[2]{\needspace{#2}\section*{#1}}
+\newcommand{\tremosse}{\par\medskip\noindent\begin{tabular}{@{}|p{2.1cm}|p{\dimexpr\linewidth-2.1cm-4\tabcolsep-3\arrayrulewidth\relax}|@{}}\hline
+\textbf{Mi chiede}&\rule{0pt}{5.6mm}\\\hline \textbf{Mi dà}&\rule{0pt}{5.6mm}\\\hline \textbf{Formula}&\rule{0pt}{5.6mm}\\\hline\end{tabular}\par}
+\newcommand{\Ch}{\textbf{Chiede:}\ } \newcommand{\Da}{\textbf{Dà:}\ } \newcommand{\Fo}{\textbf{Formula:}\ }
+\setlist[enumerate,1]{label=\textbf{(\alph*)},leftmargin=*,itemsep=1.3mm,topsep=1.3mm}
+\relpenalty=10000 \binoppenalty=10000
+\tikzset{>={Stealth[length=2.6mm]},r/.style={->,line width=1.4pt},
+ ant/.style={line width=1.1pt,decoration={markings,mark=between positions 0.12 and 0.95 step 0.333 with {\arrow{Stealth[length=2.8mm]}}},postaction={decorate}}}
+
+\title{\vspace{-16mm}\bfseries Esercizi per le vacanze --- Correnti, spire e campi}
+\author{Fisica 4A --- 22 dicembre 2026 --- \emph{Chi è Ned?}}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-14mm}
+
+\begin{esercizio}
+\textbf{La regola, per ogni problema.} Prima di calcolare riempi le tre righe: \textbf{mi chiede} (quale grandezza, in quale unità), \textbf{mi dà} (i dati, già convertiti in metri, ampere e tesla), \textbf{formula}. Poi fai il conto sul quaderno, con due cifre significative.
+
+\smallskip\textbf{Un pezzo alla volta.} Cinque pomeriggi da mezz'ora: esercizi 1--3, 4--5, 6--7, 8--11, 12--15. Ogni volta comincia ripetendo ad alta voce un mattoncino della scheda. Il 19 gennaio c'è la verifica di metà trimestre.
+\end{esercizio}
+
+\section*{La mappa del ripasso}
+\noindent Una corrente fa due mestieri: \textbf{crea} un campo magnetico e \textbf{sente} il campo creato da altri.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.7}
+\begin{tabular}{|>{\raggedright\arraybackslash}m{4.7cm}|m{5.2cm}|>{\raggedright\arraybackslash}m{5.6cm}|}\hline
+\textbf{Situazione} & \textbf{Formula} & \textbf{Verso, con la mano destra}\\\hline
+\multicolumn{3}{|l|}{\textbf{La corrente crea il campo}}\\\hline
+filo dritto e lungo, a distanza $d$ & \rule[-4.2mm]{0pt}{10.5mm}$B=\dfrac{\mu_0\,i}{2\pi d}=2\cdot10^{-7}\,\dfrac{i}{d}$ & pollice = corrente, le dita avvolte girano come $\vec B$\\\hline
+centro di $N$ spire di raggio $R$ & \rule[-4.2mm]{0pt}{10.5mm}$B=N\,\dfrac{\mu_0\,i}{2R}$ & dita = corrente, pollice = $\vec B$\\\hline
+interno di un solenoide lungo & \rule[-4.2mm]{0pt}{10.5mm}$B=\mu_0\,n\,i$, con $n=\dfrac{N}{l}$ & dita = corrente, pollice = $\vec B$\\\hline
+\multicolumn{3}{|l|}{\textbf{La corrente sente il campo}}\\\hline
+filo lungo $L$ in un campo & $F=i\,L\,B\sin\theta$ & pollice = corrente, dita tese = $\vec B$, la forza esce dal palmo\\\hline
+spira o ago: momento magnetico & $\mu=N\,i\,A$ & dita = corrente, pollice = $\vec\mu$\\\hline
+spira o ago: momento torcente & $M=\mu B\sin\alpha$ & ruota $\vec\mu$ verso $\vec B$\\\hline
+spira o ago: energia & $U=-\mu B\cos\alpha$ & minima a $0^\circ$, massima a $180^\circ$\\\hline
+\end{tabular}
+\end{center}
+
+\noindent\textbf{Attenti ai due $\mu$.} $\mu_0=4\pi\cdot10^{-7}\un{T\cdot m/A}$ è una \textbf{costante}, uguale per tutti. $\mu$ è il \textbf{momento magnetico}, diverso per ogni spira.\\
+\textbf{A ottobre} avevamo scritto $m$, $\tau$ e $\varphi$: sono gli stessi $\mu$, $M$ e $\alpha$ di oggi.
+
+\newpage
+\section*{Un esempio svolto, punto per punto}
+\begin{esercizio}
+Una bobina rettangolare ha 40 spire, ognuna di $5{,}0\un{cm}$ per $8{,}0\un{cm}$, percorse da $0{,}25\un{A}$. Si trova in un campo di $0{,}10\un{T}$, e il suo momento magnetico è perpendicolare al campo.
+\begin{enumerate}
+\item Definisci il momento magnetico di una spira. \mk{1}
+\item Calcola il momento magnetico della bobina. \mk{2}
+\item Calcola il momento torcente. \mk{1}
+\end{enumerate}
+\end{esercizio}
+\noindent\textbf{(a)} È il vettore che dice quanto una spira percorsa da corrente fa da calamita, e da che parte\\ punta. \mk{1}\\[1mm]
+\textbf{(b)} \Ch il momento magnetico $\mu$, in $\mathrm{A\cdot m^2}$. \;\Da $N=40$, $i=0{,}25\un{A}$, lati $0{,}050\un{m}$ e $0{,}080\un{m}$.\\
+\Fo $\mu=N\,i\,A$, con $A=0{,}050\cdot0{,}080=4{,}0\cdot10^{-3}\un{m^2}$ \mk{1}\\
+$\mu=40\cdot0{,}25\cdot4{,}0\cdot10^{-3}=0{,}040\un{A\cdot m^2}$ \mk{1}\\[1mm]
+\textbf{(c)} \Fo $M=\mu B\sin\alpha=0{,}040\cdot0{,}10\cdot\sin90^\circ=4{,}0\cdot10^{-3}\un{N\cdot m}$ \mk{1}
+
+\parte{Parte A --- La corrente crea il campo}{16\baselineskip}
+
+\ex{1}{Quale formula?}
+\begin{esercizio}
+Non calcolare niente. Per ogni situazione scrivi quale formula della mappa useresti.
+\begin{enumerate}
+\item Quanto vale il campo a $3\un{cm}$ da un lungo filo dritto? \lineamk{1}
+\item Quanto vale il campo dentro una lunga molla di filo percorsa da corrente? \lineamk{1}
+\item Con quale forza un magnete spinge un pezzo di filo percorso da corrente? \lineamk{1}
+\item Quanto vale il campo al centro di un anello di filo? \lineamk{1}
+\item Quanto lavoro serve per ribaltare l'ago di una bussola? \lineamk{1}
+\end{enumerate}
+\end{esercizio}
+
+\ex[16]{2}{Sotto il filo del tram}
+\begin{esercizio}
+Il filo sopra i binari di un tram porta una corrente continua di $500\un{A}$. Tu sei alla fermata, a $5{,}0\un{m}$ dal filo. Considera solo questo filo.
+\begin{enumerate}
+\item Calcola il campo magnetico creato dal filo nel punto in cui sei. \mk{2}
+\item Il campo della Terra vale circa $5{,}0\cdot10^{-5}\un{T}$. Quale dei due è più forte? \mk{1}
+\item Quanto varrebbe il campo del filo a $10\un{m}$? Rispondi senza rifare tutto il conto. \mk{1}
+\end{enumerate}
+\tremosse
+\end{esercizio}
+\ris{(a) $2{,}0\cdot10^{-5}\un{T}$ \; (b) quello della Terra \; (c) $1{,}0\cdot10^{-5}\un{T}$}
+
+\ex[17]{3}{Dal filo alla spira}
+\begin{esercizio}
+Pieghi un filo ad anello, con raggio $4{,}0\un{cm}$. L'anello è appoggiato sul tavolo e la corrente è di $3{,}0\un{A}$. Visto dall'alto, la corrente gira in senso antiorario.
+\begin{enumerate}
+\item Calcola il campo al centro dell'anello. \mk{2}
+\item Il campo al centro punta verso l'alto o verso il tavolo? Quale faccia è rivolta verso l'alto, nord o sud? \mk{2}
+\item Stessa corrente, anello di raggio $2{,}0\un{cm}$. Il campo al centro come cambia? \mk{1}
+\end{enumerate}
+\tremosse
+\end{esercizio}
+\ris{(a) $4{,}7\cdot10^{-5}\un{T}$ \; (b) verso l'alto; faccia nord \; (c) raddoppia: $9{,}4\cdot10^{-5}\un{T}$}
+
+\ex[17]{4}{Il solenoide}
+\begin{esercizio}
+Un solenoide lungo $15\un{cm}$ ha 600 spire ed è percorso da $0{,}50\un{A}$. Dentro c'è solo aria.
+\begin{enumerate}
+\item Calcola quante spire ci sono per ogni metro. \mk{1}
+\item Calcola il campo al suo interno. \mk{2}
+\item Quale corrente serve per avere $1{,}0\cdot10^{-2}\un{T}$? \mk{2}
+\end{enumerate}
+\tremosse
+\end{esercizio}
+\ris{(a) $4{,}0\cdot10^{3}$ spire al metro \; (b) $2{,}5\cdot10^{-3}\un{T}$ \; (c) $2{,}0\un{A}$}
+
+\ex[18]{5}{Vero o falso, e perché}
+\begin{esercizio}
+Scrivi V o F, poi spiega con una frase intera. \mk{8}
+\begin{enumerate}
+\item Le linee del campo di un filo dritto sono cerchi attorno al filo. \linea
+\item Se raddoppio la distanza da un filo dritto, il campo diventa un quarto. \linea
+\item Dentro un solenoide lungo il campo è quasi uguale in tutti i punti. \linea
+\item Allungo un solenoide fino al doppio, con le stesse spire e la stessa corrente: il campo dentro raddoppia. \linea
+\end{enumerate}
+\end{esercizio}
+
+\parte{Parte B --- Il campo spinge la corrente}{20\baselineskip}
+
+\ex[17]{6}{Un filo fra i poli}
+\begin{esercizio}
+Un filo passa fra i poli di un magnete. Il tratto immerso nel campo è lungo $12\un{cm}$, la corrente è $2{,}5\un{A}$ e il campo vale $0{,}20\un{T}$. Calcola la forza sul filo:
+\begin{enumerate}
+\item quando il filo è perpendicolare al campo; \mk{2}
+\item quando il filo forma un angolo di $30^\circ$ con il campo; \mk{1}
+\item quando il filo è parallelo al campo. \mk{1}
+\end{enumerate}
+\tremosse
+\end{esercizio}
+\ris{(a) $0{,}060\un{N}$ \; (b) $0{,}030\un{N}$ \; (c) $0\un{N}$}
+
+\ex[20]{7}{Il filo che galleggia}
+\begin{esercizio}
+\begin{minipage}[c]{0.60\linewidth}
+Un filo rigido orizzontale, lungo $20\un{cm}$, ha massa $6{,}0\un{g}$. È immerso in un campo di $0{,}30\un{T}$ che entra nel foglio ($\otimes$). Vuoi che il filo resti sospeso in aria, senza sostegni. Usa $g=9{,}8\un{N/kg}$.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.36\linewidth}\centering
+\begin{tikzpicture}[scale=0.8]
+\foreach \x in {0,1,2,3,4}{\foreach \y in {0,2}{\draw[gray] (\x,\y) circle (0.14); \draw[gray] (\x-0.1,\y-0.1)--(\x+0.1,\y+0.1) (\x-0.1,\y+0.1)--(\x+0.1,\y-0.1);}}
+\draw[line width=2.4pt] (0.4,1)--(3.6,1); \draw[r] (2.5,1)--(2.5,-0.5) node[right]{$\vec P$};
+\node[gray] at (4.55,2) {$\vec B$};
+\end{tikzpicture}
+\end{minipage}
+\begin{enumerate}
+\item Disegna la forza magnetica che serve. Da che parte deve andare la corrente, verso destra o verso sinistra? \mk{2}
+\item Calcola il peso del filo. \mk{1}
+\item Calcola la corrente necessaria. \mk{2}
+\end{enumerate}
+\tremosse
+\end{esercizio}
+\ris{(a) forza verso l'alto, corrente verso destra \; (b) $0{,}059\un{N}$ \; (c) $0{,}98\un{A}$}
+
+\parte{Parte C --- La spira e l'ago}{22\baselineskip}
+
+\ex[18]{8}{Nord o sud?}
+\begin{esercizio}
+\begin{minipage}[c]{0.60\linewidth}
+Guardi due spire di fronte. Le frecce indicano la corrente.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.38\linewidth}\centering
+\begin{tikzpicture}[scale=0.95]
+\draw[ant] (0.7,0) arc (0:360:0.7); \node at (0,-1.05) {spira 1};
+\draw[ant] (3.1,0) arc (0:-360:0.7); \node at (2.4,-1.05) {spira 2};
+\end{tikzpicture}
+\end{minipage}
+\begin{enumerate}
+\item Quale faccia vedi della spira 1? E della spira 2? \lineamk{2}
+\item Disegna $\vec\mu$ al centro di ogni spira: $\odot$ se viene verso di te, $\otimes$ se va via da te. \mk{2}
+\item Avvicini alla spira 1, dalla tua parte, il polo nord di una calamita. Si attraggono o si respingono? Perché? \linea\lineamk{2}
+\end{enumerate}
+\end{esercizio}
+\ris{(a) spira 1: nord; spira 2: sud \; (b) $\odot$ e $\otimes$ \; (c) si respingono}
+
+\ex[17]{9}{La bobina rotonda}
+\begin{esercizio}
+Una bobina ha 20 spire rotonde di raggio $5{,}0\un{cm}$, percorse da $1{,}5\un{A}$.
+\begin{enumerate}
+\item Calcola l'area di una spira in metri quadri. \mk{1}
+\item Calcola il momento magnetico della bobina. \mk{2}
+\item Se il raggio raddoppia, il momento magnetico raddoppia? Spiega. \mk{2}
+\end{enumerate}
+\tremosse
+\end{esercizio}
+\ris{(a) $7{,}9\cdot10^{-3}\un{m^2}$ \; (b) $0{,}24\un{A\cdot m^2}$ \; (c) no: diventa 4 volte più grande}
+
+\ex[18]{10}{Un'altra bussola}
+\begin{esercizio}
+L'ago di una bussola ha momento magnetico $0{,}015\un{A\cdot m^2}$. Il campo della Terra vale $5{,}0\cdot10^{-5}\un{T}$. Come nell'episodio, facciamo finta che sia tutto orizzontale, verso nord. Un dito tiene fermo l'ago. Calcola il momento torcente:
+\begin{enumerate}
+\item quando l'ago è a $90^\circ$ dal campo; \mk{2}
+\item quando l'ago è a $30^\circ$ dal campo; \mk{1}
+\item quando l'ago punta esattamente a sud. \mk{1}
+\item Quanto vale la \emph{forza totale} sull'ago nei tre casi? Il campo è uniforme. \mk{1}
+\end{enumerate}
+\tremosse
+\end{esercizio}
+\ris{(a) $7{,}5\cdot10^{-7}\un{N\cdot m}$ \; (b) $3{,}8\cdot10^{-7}\un{N\cdot m}$ \; (c) zero \; (d) sempre zero}
+
+\ex[28]{11}{La valle e la cima}
+\begin{esercizio}
+Una bobina ha momento magnetico $0{,}40\un{A\cdot m^2}$ ed è in un campo di $0{,}25\un{T}$.
+\begin{enumerate}
+\item Completa la tabella con $U=-\mu B\cos\alpha$. \mk{3}
+\begin{center}\renewcommand{\arraystretch}{1.5}\begin{tabular}{|c|p{1.8cm}|p{1.8cm}|p{1.8cm}|p{1.8cm}|p{1.8cm}|}\hline
+$\alpha$ & \centering$0^\circ$ & \centering$60^\circ$ & \centering$90^\circ$ & \centering$120^\circ$ & \centering\arraybackslash$180^\circ$\\\hline
+$U$ (J) & & & & & \\\hline\end{tabular}\end{center}
+\item Disegna il grafico: segna i cinque punti e uniscili con una curva. \mk{2}
+\begin{center}
+\begin{tikzpicture}[x=0.055cm,y=17cm]
+\draw[gray!55,xstep=10,ystep=0.02,line width=0.25pt] (0,-0.12) grid (190,0.12);
+\draw[->] (0,0)--(198,0) node[right]{$\alpha$}; \draw[->] (0,-0.125)--(0,0.137) node[left]{$U$ (J)};
+\foreach \x in {30,60,90,120,150,180}{\draw (\x,0.003)--(\x,-0.003); \node[below,font=\footnotesize,fill=white,inner sep=1pt] at (\x,-0.006) {$\x^\circ$};}
+\foreach \y/\l in {-0.10/{-0,10},-0.05/{-0,05},0/{0},0.05/{0,05},0.10/{0,10}}{\draw (-1.5,\y)--(1.5,\y); \node[left,font=\footnotesize] at (-2,\y) {$\l$};}
+\end{tikzpicture}
+\end{center}
+\item Segna sul grafico l'equilibrio stabile e quello instabile. \mk{2}
+\item Calcola il lavoro per ribaltare la bobina da $0^\circ$ a $180^\circ$. \mk{1}
+\end{enumerate}
+\end{esercizio}
+\ris{(a) $-0{,}10$; $-0{,}050$; $0$; $+0{,}050$; $+0{,}10$ \; (c) stabile a $0^\circ$, instabile a $180^\circ$ \; (d) $0{,}20\un{J}$}
+
+\parte{Parte D --- Tutto insieme}{24\baselineskip}
+
+\ex[20]{12}{Trova i due errori}
+\begin{esercizio}
+\textbf{Il problema.} Una spira quadrata di lato $10\un{cm}$, percorsa da $2{,}0\un{A}$, è in un campo di $0{,}50\un{T}$. Il suo momento magnetico forma un angolo di $30^\circ$ con il campo. Quanto vale il momento torcente?
+
+\smallskip\textbf{La soluzione di uno studente.}
+\[A=10\cdot10=100\un{m^2}\qquad \mu=1\cdot2{,}0\cdot100=200\un{A\cdot m^2}\]
+\[M=\mu B\cos\alpha=200\cdot0{,}50\cdot\cos30^\circ=87\un{N\cdot m}\]
+\begin{enumerate}
+\item Spiega con parole tue i due errori. \linea\lineamk{2}
+\item Rifai il conto giusto. \mk{3}
+\end{enumerate}
+\end{esercizio}
+\ris{(b) $5{,}0\cdot10^{-3}\un{N\cdot m}$}
+
+\ex[20]{13}{La bobinetta dentro il solenoide}
+\begin{esercizio}
+Un solenoide lungo $25\un{cm}$ ha 500 spire ed è percorso da $4{,}0\un{A}$. Dentro c'è una bobinetta libera di ruotare: 10 spire, ognuna di area $4{,}0\cdot10^{-4}\un{m^2}$, percorse da $0{,}50\un{A}$.
+\begin{enumerate}
+\item Calcola il campo dentro il solenoide. \mk{2}
+\item Calcola il momento magnetico della bobinetta. \mk{2}
+\item Calcola il momento torcente quando $\vec\mu$ è perpendicolare al campo. \mk{1}
+\item Lasci libera la bobinetta. Come si dispone alla fine, e perché? \mk{2}
+\end{enumerate}
+\tremosse
+\end{esercizio}
+\ris{(a) $1{,}0\cdot10^{-2}\un{T}$ \; (b) $2{,}0\cdot10^{-3}\un{A\cdot m^2}$ \; (c) $2{,}0\cdot10^{-5}\un{N\cdot m}$ \; (d) $\vec\mu$ allineato con $\vec B$}
+
+\ex[22]{14}{La bussola sotto il filo (sfida)}
+\begin{esercizio}
+\begin{minipage}[c]{0.66\linewidth}
+È l'esperimento di Oersted, e questa volta siamo più precisi. Una bussola è appoggiata sul tavolo e punta a nord. Un filo dritto passa $2{,}0\un{cm}$ sopra la bussola, nella direzione sud--nord, e porta $5{,}0\un{A}$ verso nord. Sul piano della bussola il campo della Terra punta a nord e vale circa $2{,}5\cdot10^{-5}\un{T}$ (è solo la parte orizzontale: il resto punta verso il basso e non fa girare l'ago).
+\end{minipage}\hfill
+\begin{minipage}[c]{0.30\linewidth}\centering
+\begin{tikzpicture}[scale=0.9]
+\draw (0,0) circle (1.05); \draw[line width=2pt] (0,-1.55)--(0,1.5); \draw[->,line width=1.4pt] (0,1.3)--(0,1.75) node[right]{$i$};
+\draw[fill=white] (0,0) circle (0.07);
+\node[font=\footnotesize] at (1.3,0) {E}; \node[font=\footnotesize] at (-1.3,0) {O}; \node[font=\footnotesize] at (0.28,1.22) {N}; \node[font=\footnotesize] at (0.28,-1.25) {S};
+\end{tikzpicture}\\{\footnotesize visto dall'alto}
+\end{minipage}
+\begin{enumerate}
+\item Calcola il campo del filo nel punto in cui si trova la bussola. \mk{2}
+\item Sulla bussola il campo del filo punta a ovest o a est? \mk{1}
+\item I due campi sono perpendicolari. Disegnali e trova di quanti gradi ruota l'ago. \mk{3}
+\item Quale corrente farebbe ruotare l'ago di $45^\circ$? \mk{2}
+\end{enumerate}
+\tremosse
+\end{esercizio}
+\ris{(a) $5{,}0\cdot10^{-5}\un{T}$ \; (b) ovest \; (c) circa $63^\circ$ \; (d) $2{,}5\un{A}$}
+
+\ex[26]{15}{Spiega a parole}
+\begin{esercizio}
+Rispondi con frasi intere. È l'allenamento per l'interrogazione.
+\begin{enumerate}
+\item Un amico dice: «Il Polo Nord attira l'ago della bussola». Che cosa non va in questa frase? \linea\linea\lineamk{2}
+\item Una spira di rame e l'ago di Ned si comportano allo stesso modo. Che differenza c'è fra le loro correnti? \linea\linea\lineamk{2}
+\item A $180^\circ$ il momento torcente su Ned è zero. Perché allora Ned non resta lì? \linea\linea\lineamk{2}
+\end{enumerate}
+\end{esercizio}
+
+\newpage
+\section*{Soluzioni complete}
+
+\so{1}{Quale formula?}
+\begin{enumerate}
+\item Filo dritto: $B=\dfrac{\mu_0 i}{2\pi d}$. \item Solenoide: $B=\mu_0 n i$. \item Forza su un filo: $F=iLB\sin\theta$. \item Spira: $B=\dfrac{\mu_0 i}{2R}$, con $N=1$.
+\item Energia: $U=-\mu B\cos\alpha$. Il lavoro è la differenza fra la cima e la valle: $L=2\mu B$.
+\end{enumerate}
+
+\so{2}{Sotto il filo del tram}
+\begin{enumerate}
+\item \Ch il campo $B$, in tesla. \Da $i=500\un{A}$, $d=5{,}0\un{m}$. \Fo filo dritto.\\
+$B=2\cdot10^{-7}\cdot\dfrac{500}{5{,}0}=2{,}0\cdot10^{-5}\un{T}$
+\item Quello della Terra: $5{,}0\cdot10^{-5}\un{T}$ è più grande di $2{,}0\cdot10^{-5}\un{T}$. Il filo dà il $40\%$ del campo terrestre.
+\item $d$ è al denominatore: se la distanza raddoppia, il campo si dimezza. $B=1{,}0\cdot10^{-5}\un{T}$.
+\end{enumerate}
+
+\so{3}{Dal filo alla spira}
+\begin{enumerate}
+\item \Ch il campo $B$ al centro. \Da $i=3{,}0\un{A}$, $R=0{,}040\un{m}$, $N=1$. \Fo spira.\\
+$B=\dfrac{4\pi\cdot10^{-7}\cdot3{,}0}{2\cdot0{,}040}=4{,}7\cdot10^{-5}\un{T}$
+\item Mano destra: le dita girano in senso antiorario, il pollice punta \textbf{verso l'alto}. Dall'alto vedo la corrente girare in senso antiorario, quindi vedo la faccia \textbf{nord}.
+\item $R$ è al denominatore: con metà raggio il campo \textbf{raddoppia}, $9{,}4\cdot10^{-5}\un{T}$.
+\end{enumerate}
+
+\so{4}{Il solenoide}
+\begin{enumerate}
+\item \Da $N=600$, $l=0{,}15\un{m}$. \; $n=\dfrac{N}{l}=\dfrac{600}{0{,}15}=4{,}0\cdot10^{3}$ spire al metro.
+\item $B=\mu_0 n i=4\pi\cdot10^{-7}\cdot4{,}0\cdot10^{3}\cdot0{,}50=2{,}5\cdot10^{-3}\un{T}$
+\item \Ch la corrente. \Fo la stessa, girata: $i=\dfrac{B}{\mu_0 n}=\dfrac{1{,}0\cdot10^{-2}}{4\pi\cdot10^{-7}\cdot4{,}0\cdot10^{3}}=2{,}0\un{A}$.\\
+Controllo: serve un campo 4 volte più grande, quindi una corrente 4 volte più grande.
+\end{enumerate}
+
+\so{5}{Vero o falso, e perché}
+\begin{enumerate}
+\item \textbf{Vero.} Sono cerchi con il centro sul filo, nei piani perpendicolari al filo. Il verso lo danno le dita della mano destra, con il pollice lungo la corrente.
+\item \textbf{Falso.} Diventa la \emph{metà}, perché $B$ è inversamente proporzionale a $d$. «Un quarto» vale per la forza di Coulomb, dove la distanza è al quadrato.
+\item \textbf{Vero.} Lontano dai bordi il campo è quasi uniforme: le linee sono parallele ed equidistanti.
+\item \textbf{Falso.} Il campo si \emph{dimezza}: con lunghezza doppia le spire per metro $n=N/l$ diventano la metà.
+\end{enumerate}
+
+\so{6}{Un filo fra i poli}
+\begin{enumerate}
+\item \Ch la forza $F$, in newton. \Da $L=0{,}12\un{m}$, $i=2{,}5\un{A}$, $B=0{,}20\un{T}$, $\theta=90^\circ$. \Fo $F=iLB\sin\theta$.\\
+$F=2{,}5\cdot0{,}12\cdot0{,}20\cdot1=0{,}060\un{N}$
+\item $\sin30^\circ=0{,}50$: \; $F=0{,}060\cdot0{,}50=0{,}030\un{N}$
+\item $\sin0^\circ=0$: \; $F=0\un{N}$. Un filo parallelo al campo non sente nessuna forza.
+\end{enumerate}
+
+\so{7}{Il filo che galleggia}
+\begin{enumerate}
+\item La forza magnetica deve bilanciare il peso, quindi punta \textbf{verso l'alto}. Mano destra: dita tese dentro il foglio (campo), palmo verso l'alto (forza); il pollice indica la corrente, \textbf{verso destra}.
+\item $m=6{,}0\cdot10^{-3}\un{kg}$, \; $P=mg=6{,}0\cdot10^{-3}\cdot9{,}8=0{,}0588\un{N}\approx0{,}059\un{N}$
+\item \Ch la corrente. \Da $F=P=0{,}0588\un{N}$, $L=0{,}20\un{m}$, $B=0{,}30\un{T}$, $\theta=90^\circ$. \Fo $F=iLB$, quindi $i=\dfrac{F}{LB}$.\\
+$i=\dfrac{0{,}0588}{0{,}20\cdot0{,}30}=0{,}98\un{A}$
+\end{enumerate}
+
+\so{8}{Nord o sud?}
+\begin{enumerate}
+\item Spira 1: corrente antioraria, faccia \textbf{nord}. Spira 2: corrente oraria, faccia \textbf{sud}.
+\item $\vec\mu$ esce dalla faccia nord: spira 1 $\odot$, spira 2 $\otimes$ (la sua faccia nord è dietro).
+\item Si \textbf{respingono}: la spira si comporta come una calamita, e nord contro nord si respingono.
+\end{enumerate}
+
+\so{9}{La bobina rotonda}
+\begin{enumerate}
+\item $A=\pi R^2=\pi\cdot(0{,}050)^2=7{,}9\cdot10^{-3}\un{m^2}$
+\item \Ch il momento magnetico $\mu$. \Da $N=20$, $i=1{,}5\un{A}$, $A=7{,}85\cdot10^{-3}\un{m^2}$. \Fo $\mu=NiA$.\\
+$\mu=20\cdot1{,}5\cdot7{,}85\cdot10^{-3}=0{,}24\un{A\cdot m^2}$
+\item No. $\mu$ è proporzionale all'area e l'area al quadrato del raggio: raggio doppio, area quadrupla, $\mu$ quadruplo ($0{,}94\un{A\cdot m^2}$).
+\end{enumerate}
+
+\so{10}{Un'altra bussola}
+\begin{enumerate}
+\item \Ch il momento torcente $M$. \Da $\mu=0{,}015\un{A\cdot m^2}$, $B=5{,}0\cdot10^{-5}\un{T}$, $\alpha=90^\circ$. \Fo $M=\mu B\sin\alpha$.\\
+$M=0{,}015\cdot5{,}0\cdot10^{-5}\cdot1=7{,}5\cdot10^{-7}\un{N\cdot m}$
+\item $M=7{,}5\cdot10^{-7}\cdot0{,}50=3{,}8\cdot10^{-7}\un{N\cdot m}$ (il valore esatto è $3{,}75\cdot10^{-7}$)
+\item A sud $\alpha=180^\circ$ e $\sin180^\circ=0$: \; $M=0$. È l'equilibrio instabile.
+\item Sempre zero: in un campo uniforme le due forze sull'ago sono uguali e opposte. Lo fanno girare, non lo spostano.
+\end{enumerate}
+
+\so{11}{La valle e la cima}
+\begin{enumerate}
+\item $\mu B=0{,}40\cdot0{,}25=0{,}10\un{J}$. \; $0^\circ$: $-0{,}10\cdot1=-0{,}10\un{J}$. \; $60^\circ$: $-0{,}10\cdot0{,}50=-0{,}050\un{J}$. \; $90^\circ$: $0$. \; $120^\circ$: $-0{,}10\cdot(-0{,}50)=+0{,}050\un{J}$. \; $180^\circ$: $-0{,}10\cdot(-1)=+0{,}10\un{J}$.
+\item La curva parte dal fondo ($-0{,}10\un{J}$), attraversa lo zero a $90^\circ$ e arriva in cima ($+0{,}10\un{J}$): è un coseno capovolto.
+\begin{center}\begin{tikzpicture}[x=0.035cm,y=11cm]
+\draw[gray!50,xstep=30,ystep=0.05,line width=0.25pt] (0,-0.10) grid (180,0.10);
+\draw[->] (0,0)--(196,0) node[right]{$\alpha$}; \draw[->] (0,-0.12)--(0,0.135) node[left]{$U$ (J)};
+\draw[line width=1.2pt] plot[domain=0:180,samples=60] (\x,{-0.1*cos(\x)});
+\foreach \x/\y in {0/-0.1,60/-0.05,90/0,120/0.05,180/0.1}{\fill (\x,\y) circle (1.8pt);}
+\node[left,font=\footnotesize] at (0,-0.1) {$-0{,}10$}; \node[left,font=\footnotesize] at (0,0.1) {$0{,}10$}; \node[below right,font=\footnotesize] at (90,0) {$90^\circ$}; \node[below right,font=\footnotesize] at (180,0) {$180^\circ$};
+\node[right,font=\footnotesize] at (4,-0.112) {stabile}; \node[above,font=\footnotesize] at (180,0.1) {instabile};
+\end{tikzpicture}\end{center}
+\item Stabile a $0^\circ$, in fondo alla valle. Instabile a $180^\circ$, in cima.
+\item $L=U_{180^\circ}-U_{0^\circ}=0{,}10-(-0{,}10)=2\mu B=0{,}20\un{J}$
+\end{enumerate}
+
+\so{12}{Trova i due errori}
+\begin{enumerate}
+\item \textbf{Primo errore:} ha lasciato il lato in centimetri; $10\un{cm}=0{,}10\un{m}$. \textbf{Secondo errore:} ha usato il coseno; il momento torcente è un prodotto vettoriale e vuole il \textbf{seno}.
+\item $A=0{,}10\cdot0{,}10=0{,}010\un{m^2}$; \quad $\mu=1\cdot2{,}0\cdot0{,}010=0{,}020\un{A\cdot m^2}$;\\
+$M=\mu B\sin\alpha=0{,}020\cdot0{,}50\cdot0{,}50=5{,}0\cdot10^{-3}\un{N\cdot m}$
+\end{enumerate}
+
+\so{13}{La bobinetta dentro il solenoide}
+\begin{enumerate}
+\item \Ch il campo. \Da $N=500$, $l=0{,}25\un{m}$, $i=4{,}0\un{A}$. \Fo solenoide, con $n=500/0{,}25=2{,}0\cdot10^{3}$ spire al metro.\\
+$B=4\pi\cdot10^{-7}\cdot2{,}0\cdot10^{3}\cdot4{,}0=1{,}0\cdot10^{-2}\un{T}$
+\item Attenti: qui contano i dati della \emph{bobinetta}. \; $\mu=10\cdot0{,}50\cdot4{,}0\cdot10^{-4}=2{,}0\cdot10^{-3}\un{A\cdot m^2}$
+\item $M=\mu B\sin90^\circ=2{,}0\cdot10^{-3}\cdot1{,}0\cdot10^{-2}=2{,}0\cdot10^{-5}\un{N\cdot m}$
+\item Dopo qualche oscillazione si ferma con $\vec\mu$ \textbf{allineato} con il campo del solenoide ($\alpha=0^\circ$): lì il momento torcente è zero e l'energia è minima. È una bussola dentro un campo fatto da noi.
+\end{enumerate}
+
+\so{14}{La bussola sotto il filo}
+\begin{enumerate}
+\item $B_{\text{filo}}=2\cdot10^{-7}\cdot\dfrac{5{,}0}{0{,}020}=5{,}0\cdot10^{-5}\un{T}$
+\item Pollice verso nord (corrente): sotto il filo le dita vanno verso \textbf{ovest}.
+
+\begin{minipage}[t]{0.70\linewidth}
+\item L'ago si allinea con il campo totale. I due campi sono i lati di un triangolo rettangolo:\\
+$\tan\beta=\dfrac{B_{\text{filo}}}{B_{\text{Terra}}}=\dfrac{5{,}0\cdot10^{-5}}{2{,}5\cdot10^{-5}}=2{,}0$, \; quindi $\beta\approx63^\circ$, verso ovest.
+\item Per $45^\circ$ i due campi devono essere uguali: $B_{\text{filo}}=2{,}5\cdot10^{-5}\un{T}$, la metà di prima. Basta metà corrente: $i=2{,}5\un{A}$.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.26\linewidth}\centering\vspace{0pt}
+\begin{tikzpicture}[scale=0.95]
+\draw[->,line width=1pt] (0,0)--(0,1.1) node[right]{$\vec B_{\text{Terra}}$};
+\draw[->,line width=1pt] (0,0)--(-2.2,0) node[below right]{$\vec B_{\text{filo}}$};
+\draw[dashed,gray] (0,1.1)--(-2.2,1.1)--(-2.2,0); \draw[r] (0,0)--(-2.2,1.1);
+\draw (0,0.45) arc (90:153.4:0.45); \node at (-0.36,0.62) {$\beta$};
+\end{tikzpicture}
+\end{minipage}
+\end{enumerate}
+
+\so{15}{Spiega a parole} (per esempio)
+\begin{enumerate}
+\item Il Polo Nord non tira l'ago: il campo della Terra lo fa \textbf{ruotare}. Le due forze sull'ago sono uguali e opposte, quindi la forza totale è zero, ma il momento torcente no. L'ago gira finché $\vec\mu$ è allineato con $\vec B$.
+\item Nella spira di rame la corrente ha bisogno di un generatore: se lo stacco, $\mu$ diventa zero. Nell'ago le correnti sono quelle minuscole degli elettroni, che non si spengono; sono tutte allineate e i loro momenti si sommano.
+\item A $180^\circ$ l'energia è massima: è un equilibrio \textbf{instabile}, come una pallina in cima a una collina. Basta la più piccola spinta e il momento torcente non è più zero: l'ago scende fino a $0^\circ$, dove l'energia è minima.
+\end{enumerate}
+\end{document}
