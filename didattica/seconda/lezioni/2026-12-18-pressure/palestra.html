@@ -103,7 +103,8 @@ header nav{clear:both}
  <p class="mut" id="shNote" style="margin:0 0 10px"></p>
  <b id="shTexL"></b><div id="shTex" class="row" style="margin:8px 0 16px"></div>
  <b id="shColL"></b><div id="shSkin" class="row" style="margin:8px 0 16px"></div>
- <b id="shStkL"></b><div id="shStk" class="row" style="margin:8px 0 16px"></div>
+ <b id="shAccL"></b><div id="shAcc" class="row" style="margin:8px 0 16px"></div>
+<b id="shStkL"></b><div id="shStk" class="row" style="margin:8px 0 16px"></div>
  <b id="shFlagL"></b><div id="shFlag" class="row" style="margin:8px 0 16px"></div>
  <b id="shTxtL"></b><div class="row" style="margin:8px 0 16px"><input id="shTxt" class="n" maxlength="6" autocomplete="off" style="width:150px"></div>
  <div class="row"><button id="shClose"></button><button id="pWall" class="sec"></button><button id="pExp" class="sec"></button><button id="pImpB" class="sec"></button><input type="file" id="pImp" accept=".json,application/json" hidden></div>
@@ -121,22 +122,29 @@ header nav{clear:both}
 const AV = (() => {
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const STK = ['', '67', '⚡', '💎', '🔥', '💀', '👑', '🐐', '🧲', '🚀', '🎯', '😎'];
-  const FLAGS = ['', 'it', 'us', 'fr', 'de', 'es', 'jp', 'kr', 'br', 'ar', 'ua', 'ro', 'gr'];
-  const TEX = ['liscio', 'pixel', 'mimetica', 'rosa', 'neon', 'diamante', 'oro', 'olografico'];
-  const PRICE = { tex: { liscio: 0, pixel: 3, mimetica: 3, rosa: 3, neon: 10, diamante: 10, oro: 12, olografico: 15 }, stk: { '67': 10, '⚡': 10, '💎': 10 }, stkD: 2, flag: { it: 3, br: 3, ar: 3, gr: 2, fr: 2, es: 2, jp: 2, kr: 2, de: 2, us: 1, ua: 4, ro: 4 }, txt: 5, skin: 1 };
-  const priceOf = (cat, k) => (k === '' || (cat === 'skin' && k === 'smeraldo')) ? 0 : cat === 'tex' ? PRICE.tex[k] : cat === 'stk' ? (PRICE.stk[k] || PRICE.stkD) : cat === 'flag' ? PRICE.flag[k] : PRICE[cat];
+  const FLAGS = ['', 'it', 'us', 'fr', 'de', 'es', 'jp', 'kr', 'br', 'ar', 'ua', 'ro', 'gr', 'cl', 'be', 'ma', 'ly', 'eg'];
+  const ACC = ['corona', 'collana', 'diamanti'];
+  const TEX = ['liscio', 'pixel', 'mimetica', 'rosa', 'tuta', 'neon', 'diamante', 'oro', 'olografico'];
+  const PRICE = { tex: { liscio: 0, pixel: 3, mimetica: 3, rosa: 3, tuta: 40, neon: 10, diamante: 10, oro: 12, olografico: 15 }, stk: { '67': 10, '⚡': 10, '💎': 10 }, stkD: 2, flag: { it: 3, br: 3, ar: 3, gr: 2, fr: 2, es: 2, jp: 2, kr: 2, de: 2, us: 1, ua: 4, ro: 4, cl: 10, be: 10, ma: 10, ly: 10, eg: 10 }, acc: { collana: 50, corona: 70, diamanti: 100 }, txt: 5, skin: 1 };
+  const priceOf = (cat, k) => (k === '' || (cat === 'skin' && k === 'smeraldo')) ? 0 : cat === 'tex' ? PRICE.tex[k] : cat === 'stk' ? (PRICE.stk[k] || PRICE.stkD) : cat === 'flag' ? PRICE.flag[k] : cat === 'acc' ? PRICE.acc[k] : PRICE[cat];
   const texN = {
-    it: { liscio: 'Liscio', pixel: 'Blocchi pixel', mimetica: 'Leopardo', rosa: 'Rosa', neon: 'Neon', diamante: 'Diamante', oro: 'Oro · LEGGENDARIO', olografico: 'Olografico · MITICO' },
-    en: { liscio: 'Plain', pixel: 'Pixel blocks', mimetica: 'Leopard', rosa: 'Pink', neon: 'Neon', diamante: 'Diamond', oro: 'Gold · LEGENDARY', olografico: 'Holographic · MYTHIC' }
+    it: { liscio: 'Liscio', pixel: 'Blocchi pixel', mimetica: 'Leopardo', rosa: 'Rosa', tuta: 'Tuta tamarra nera e oro', neon: 'Neon', diamante: 'Diamante', oro: 'Oro · LEGGENDARIO', olografico: 'Olografico · MITICO' },
+    en: { liscio: 'Plain', pixel: 'Pixel blocks', mimetica: 'Leopard', rosa: 'Pink', tuta: 'Black & gold tracksuit', neon: 'Neon', diamante: 'Diamond', oro: 'Gold · LEGENDARY', olografico: 'Holographic · MYTHIC' }
   };
   const flagN = {
-    it: { it: 'Italia', us: 'Stati Uniti', fr: 'Francia', de: 'Germania', es: 'Spagna', jp: 'Giappone', kr: 'Corea del Sud', br: 'Brasile', ar: 'Argentina', ua: 'Ucraina', ro: 'Romania', gr: 'Grecia' },
-    en: { it: 'Italy', us: 'United States', fr: 'France', de: 'Germany', es: 'Spain', jp: 'Japan', kr: 'South Korea', br: 'Brazil', ar: 'Argentina', ua: 'Ukraine', ro: 'Romania', gr: 'Greece' }
+    it: { it: 'Italia', us: 'Stati Uniti', fr: 'Francia', de: 'Germania', es: 'Spagna', jp: 'Giappone', kr: 'Corea del Sud', br: 'Brasile', ar: 'Argentina', ua: 'Ucraina', ro: 'Romania', gr: 'Grecia', cl: 'Cile', be: 'Belgio', ma: 'Marocco', ly: 'Libia', eg: 'Egitto' },
+    en: { it: 'Italy', us: 'United States', fr: 'France', de: 'Germany', es: 'Spain', jp: 'Japan', kr: 'South Korea', br: 'Brazil', ar: 'Argentina', ua: 'Ukraine', ro: 'Romania', gr: 'Greece', cl: 'Chile', be: 'Belgium', ma: 'Morocco', ly: 'Libya', eg: 'Egypt' }
+  };
+  const accN = {
+    it: { corona: '👑 Corona da re', collana: '🔗 Collana da rapper', diamanti: '💎 Diamanti' },
+    en: { corona: '👑 King\'s crown', collana: '🔗 Rapper chain', diamanti: '💎 Diamonds' }
   };
   /* il 67 è un adesivo d'oro: cifre dorate (stile definito qui, vale in palestra, in negozio e nell'intestazione) */
   if (typeof document !== 'undefined') { const st = document.createElement('style'); st.textContent = '.g67{background:linear-gradient(135deg,#6b4500,#d9a21b 35%,#f2c94c 50%,#b07a0a 70%,#6b4500);-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;font-weight:900;filter:drop-shadow(0 1px 0 rgba(60,40,0,.55))}'; document.head.appendChild(st); }
   const stkHTML = k => k === '67' ? '<span class="g67">67</span>' : esc(k || '');
 
+  /* stella a cinque punte; intrecciata = pentagramma (Marocco) */
+  const star = (cx, cy, r, intrecciata) => { const P = i => { const a = (-90 + i * 72) * Math.PI / 180; return `${(cx + r * Math.cos(a)).toFixed(2)},${(cy + r * Math.sin(a)).toFixed(2)}`; }; const Q = i => { const a = (-54 + i * 72) * Math.PI / 180; return `${(cx + r * .382 * Math.cos(a)).toFixed(2)},${(cy + r * .382 * Math.sin(a)).toFixed(2)}`; }; return intrecciata ? 'M' + [0, 2, 4, 1, 3].map(P).join('L') + 'Z' : 'M' + [0, 1, 2, 3, 4].map(i => P(i) + 'L' + Q(i)).join('L') + 'Z'; };
   function flagSVG(code, x, y, w, h) {
     const R = (a, b, c, d, col) => `<rect x="${x + a}" y="${y + b}" width="${c}" height="${d}" fill="${col}"/>`;
     const v3 = cs => cs.map((c, i) => R(i * w / 3, 0, w / 3 + .3, h, c)).join(''), h3 = cs => cs.map((c, i) => R(0, i * h / 3, w, h / 3 + .3, c)).join('');
@@ -144,6 +152,11 @@ const AV = (() => {
     if (code === 'it') o = v3(['#009246', '#fff', '#ce2b37']);
     else if (code === 'fr') o = v3(['#0055a4', '#fff', '#ef4135']);
     else if (code === 'ro') o = v3(['#002b7f', '#fcd116', '#ce1126']);
+    else if (code === 'be') o = v3(['#000', '#fdda24', '#ef3340']);
+    else if (code === 'cl') o = R(0, 0, w, h / 2, '#fff') + R(0, h / 2, w, h / 2, '#d52b1e') + R(0, 0, w / 3, h / 2 + .2, '#0039a6') + `<path d="${star(x + w / 6, y + h / 4, h * .16)}" fill="#fff"/>`;
+    else if (code === 'ma') o = R(0, 0, w, h, '#c1272d') + `<path d="${star(x + w / 2, y + h * .52, h * .3, 1)}" fill="none" stroke="#006233" stroke-width="${h * .07}" stroke-linejoin="miter"/>`;
+    else if (code === 'ly') o = R(0, 0, w, h, '#000') + R(0, 0, w, h / 4, '#e70013') + R(0, h * 3 / 4, w, h / 4, '#239e46') + `<circle cx="${x + w * .48}" cy="${y + h / 2}" r="${h * .15}" fill="#fff"/><circle cx="${x + w * .48 + h * .055}" cy="${y + h / 2}" r="${h * .12}" fill="#000"/><path d="${star(x + w * .48 + h * .15, y + h / 2, h * .085)}" fill="#fff"/>`;
+    else if (code === 'eg') { const E = (a, b) => `${(x + w / 2 + a * h / 100).toFixed(2)},${(y + h / 2 + b * h / 100).toFixed(2)}`; o = h3(['#ce1126', '#fff', '#000']) + `<path d="M${E(0, -14)} L${E(3, -10)} L${E(3, -7)} L${E(15, -11)} L${E(13, 7)} L${E(8, 5)} L${E(5, 9)} L${E(9, 14)} L${E(-9, 14)} L${E(-5, 9)} L${E(-8, 5)} L${E(-13, 7)} L${E(-15, -11)} L${E(-3, -7)} L${E(-5, -10)} Z" fill="#c09300"/><rect x="${x + w / 2 - h * .025}" y="${y + h * .48}" width="${h * .05}" height="${h * .09}" fill="#fff" opacity=".85"/>`; }
     else if (code === 'de') o = h3(['#000', '#dd0000', '#ffce00']);
     else if (code === 'ua') o = R(0, 0, w, h / 2, '#0057b7') + R(0, h / 2, w, h / 2, '#ffd700');
     else if (code === 'es') o = R(0, 0, w, h, '#aa151b') + R(0, h / 4, w, h / 2, '#f1bf00');
@@ -176,15 +189,16 @@ const AV = (() => {
       if (t === 'diamante') { c = m = grad('di', ['#b9f2ff', '#ffffff', '#7fd3ff', '#e8fbff', '#5fb8e8']); d = '#5fb8e8'; ol = '#073a52'; }
       if (t === 'neon') { c = m = d = hoof = '#0b0b14'; ol = p; neon = true; defs += `<filter id="gl-${id}" x="-15%" y="-15%" width="130%" height="130%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`; }
       const BODY = 'M-98,-112 Q-100,-156 -50,-156 Q0,-146 44,-158 L84,-228 Q112,-232 124,-198 L98,-104 Q92,-66 40,-66 L-54,-66 Q-96,-70 -98,-112 Z';
+      const tuta = t === 'tuta', cb = tuta ? '#17171c' : c, db = tuta ? '#0e0e12' : d; if (tuta) { hoof = '#f4f4f4'; }
       const EARS = 'M84,-242 l-2,-32 l20,18 Z M108,-246 l8,-30 l12,26 Z';
       const HEAD = 'M78,-222 Q82,-252 112,-250 Q140,-246 152,-224 Q184,-218 184,-198 Q182,-176 154,-176 Q128,-176 116,-186 Q80,-188 78,-222 Z';
       const MANE = 'M82,-246 Q60,-222 60,-196 Q48,-190 52,-168 Q40,-160 42,-146 Q66,-160 74,-186 Q88,-206 96,-236 Z';
       const TAIL = 'M-94,-128 Q-140,-120 -132,-48 Q-112,-60 -108,-92 Q-100,-108 -86,-112 Z';
       const MUZ = 'M152,-222 Q184,-218 184,-198 Q182,-176 156,-176 Q144,-196 152,-222 Z';
-      const leg = (x, far) => `<rect x="${x}" y="-78" width="20" height="78" rx="7" fill="${far ? d : c}" stroke="${ol}" stroke-width="3"/><rect x="${x - 1}" y="-13" width="22" height="13" rx="3" fill="${hoof}" stroke="${ol}" stroke-width="2"/>`;
+      const leg = (x, far) => `<rect x="${x}" y="-78" width="20" height="78" rx="7" fill="${far ? db : cb}" stroke="${ol}" stroke-width="3"/>${tuta && !far ? `<path d="M${x + 11},-74 V-14 M${x + 16},-74 V-14" stroke="#e0ab22" stroke-width="2.6"/>` : ''}<rect x="${x - 1}" y="-13" width="22" height="13" rx="3" fill="${hoof}" stroke="${ol}" stroke-width="2"/>`;
       const sh = (dd, f) => `<path d="${dd}" fill="${f}" stroke="${ol}" stroke-width="3.2" stroke-linejoin="round"/>`;
       let h = `<ellipse cx="0" cy="6" rx="150" ry="9" fill="#000" opacity=".15"/>`;
-      h += sh(TAIL, m) + leg(-64, 1) + leg(44, 1) + leg(-88, 0) + leg(68, 0) + sh(BODY, c) + sh(MANE, m) + sh(EARS, c) + sh(HEAD, c) + sh(MUZ, neon ? c : muz);
+      h += sh(TAIL, m) + leg(-64, 1) + leg(44, 1) + leg(-88, 0) + leg(68, 0) + sh(BODY, cb) + (tuta ? `<g fill="none" stroke="#e0ab22" stroke-width="3.6" stroke-linecap="round"><path d="M-91,-118 Q-90,-147 -50,-147 Q0,-137 48,-149 L80,-200"/><path d="M-84,-114 Q-82,-139 -50,-139 Q0,-129 54,-142 L86,-192"/><path d="M116,-188 L91,-100" stroke-width="3" stroke-dasharray="4 3" stroke-linecap="butt"/><path d="M-90,-80 Q-80,-72 -54,-72 H40 Q74,-72 86,-86" stroke-width="5"/></g>` : '') + sh(MANE, m) + sh(EARS, c) + sh(HEAD, c) + sh(MUZ, neon ? c : muz);
       let det = `<ellipse cx="172" cy="-206" rx="4" ry="5" fill="${ol}"/><ellipse cx="122" cy="-222" rx="11" ry="13" fill="#fff" stroke="${ol}" stroke-width="2.5"/><circle cx="125" cy="-221" r="5.5" fill="${ol}"/>`;
       det += `<path d="M110,-242 q12,-8 24,0" stroke="${ol}" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M150,-190 Q164,-180 178,-190" stroke="${ol}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
       det += `<path d="M62,-152 Q104,-140 108,-112" stroke="${ol}" stroke-width="13" fill="none"/><path d="M62,-152 Q104,-140 108,-112" stroke="${g}" stroke-width="7" fill="none"/>`;
@@ -209,7 +223,26 @@ const AV = (() => {
   });
   const obj = e => objects[e && e.obj] || objects.blitz;
   /* AV.svg(eq, {id, g, p}) → interno dell'svg; AV.vb(eq) → viewBox. g e p sono i due colori della skin (esadecimali). */
-  const svg = (eq, o) => obj(eq).draw({ ...eq, ...o });
+  /* accessori: si disegnano sopra la mascotte, si possono mettere insieme (eq.acc = { corona: 1, … }).
+     Per ogni mascotte: corona [x, y della base, larghezza, inclinazione]; collana [tracciato, x e y del ciondolo, raggio]; diamanti [x, y, grandezza]. */
+  const POSTI = {
+    ned: { corona: [0, -36, 50, 0], collana: ['M-39,14 C-34,72 34,72 39,14', 0, 63, 14], diamanti: [[-128, -3, 7], [-104, -24, 6], [-104, 24, 6], [-44, -40, 8], [-44, 40, 8], [44, -40, 8], [44, 40, 8], [104, -24, 6], [104, 24, 6], [136, -2, 7], [-78, -34, 5], [78, 34, 5]] },
+    vex: { corona: [0, -223, 44, 0], collana: ['M-27,-121 C-37,-52 37,-52 27,-121', 0, -62, 12], diamanti: [[-55, -78, 7], [55, -78, 7], [-15, -34, 6], [15, -34, 6], [-29, -110, 6], [29, -110, 6], [-29, -72, 6], [29, -72, 6], [-46, -206, 7], [46, -206, 7], [-52, -166, 6], [52, -166, 6]] },
+    blitz: { corona: [104, -247, 46, -6], collana: ['M50,-166 C62,-104 112,-100 116,-164', 88, -114, 14], diamanti: [[-78, -88, 9], [-20, -84, 8], [47, -104, 9], [30, -88, 8], [-14, -146, 7], [-84, -152, 7], [140, -238, 7], [-78, -44, 7], [78, -44, 7], [146, -204, 7], [54, -138, 7]] },
+    gua: { corona: [0, -107, 48, 0], collana: ['M-61,-58 C-52,6 52,6 61,-58', 0, -9, 12], diamanti: [[-66, -20, 8], [66, -20, 8], [-54, -70, 7], [54, -70, 7], [-34, -118, 6], [34, -118, 6], [-50, -40, 6], [50, -40, 6], [-20, -88, 6], [22, -86, 6]] }
+  };
+  const ORO = id => `<linearGradient id="oro-${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9a6b06"/><stop offset=".3" stop-color="#ffe28a"/><stop offset=".55" stop-color="#d9a21b"/><stop offset=".75" stop-color="#fff2c2"/><stop offset="1" stop-color="#a87408"/></linearGradient>`;
+  const gemma = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s / 10})"><path d="M-10,-3 L-5,-9 H5 L10,-3 L0,10 Z" fill="#c9f3ff" stroke="#0d4a66" stroke-width="2" stroke-linejoin="round"/><path d="M-5,-9 L-3.5,-3 L0,10 L3.5,-3 L5,-9 Z" fill="#fff"/><path d="M-10,-3 H10 M-5,-9 L-3.5,-3 L0,10 M5,-9 L3.5,-3 L0,10" stroke="#5cc3ea" stroke-width="1.2" fill="none"/></g>`;
+  const luce = (x, y, s) => `<path d="M${x},${y - s} Q${x},${y} ${x + s},${y} Q${x},${y} ${x},${y + s} Q${x},${y} ${x - s},${y} Q${x},${y} ${x},${y - s} Z" fill="#fff" stroke="#8fdcff" stroke-width=".8"/>`;
+  function accessori(eq, id) {
+    const a = eq.acc || {}, nome = objects[eq.obj] ? eq.obj : Object.keys(objects)[0], q = obj(eq).acc || POSTI[nome]; if (!q || !ACC.some(k => a[k])) return '';
+    let h = `<defs>${ORO(id)}</defs>`;
+    if (a.diamanti) h += q.diamanti.map(([x, y, s], i) => gemma(x, y, s) + (i % 3 === 0 ? luce(x + s * .9, y - s * 1.1, s * .75) : '')).join('');
+    if (a.collana) { const [d, x, y, r] = q.collana; h += `<path d="${d}" fill="none" stroke="#3a2600" stroke-width="${r * .72}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#e0ab22" stroke-width="${r * .48}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff2c2" stroke-width="${r * .26}" stroke-dasharray="${r * .3} ${r * .3}"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#oro-${id})" stroke="#3a2600" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="${r * .76}" fill="none" stroke="#7a5203" stroke-width="1.2"/><text x="${x}" y="${y + r * .42}" text-anchor="middle" font-size="${r * 1.35}" font-weight="900" font-family="Georgia,'Times New Roman',serif" fill="#3a2600">π</text>`; }
+    if (a.corona) { const [x, y, w, rot] = q.corona, u = w / 50; h += `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${u})"><path d="M-25,0 L-29,-27 L-14,-14 L0,-34 L14,-14 L29,-27 L25,0 Q0,7 -25,0 Z" fill="url(#oro-${id})" stroke="#3a2600" stroke-width="3" stroke-linejoin="round"/><path d="M-25,-3 Q0,4 25,-3" fill="none" stroke="#7a5203" stroke-width="2"/><circle cx="-29" cy="-28" r="4" fill="#d62839" stroke="#3a2600" stroke-width="2"/><circle cx="0" cy="-35" r="4.5" fill="#d62839" stroke="#3a2600" stroke-width="2"/><circle cx="29" cy="-28" r="4" fill="#d62839" stroke="#3a2600" stroke-width="2"/><ellipse cx="0" cy="-9" rx="4.5" ry="5.5" fill="#1b6fd1" stroke="#3a2600" stroke-width="1.6"/><circle cx="-14" cy="-7.5" r="3" fill="#17a673" stroke="#3a2600" stroke-width="1.4"/><circle cx="14" cy="-7.5" r="3" fill="#17a673" stroke="#3a2600" stroke-width="1.4"/></g>`; }
+    return h;
+  }
+  const svg = (eq, o) => obj(eq).draw({ ...eq, ...o }) + accessori(eq, o.id);
   const vb = eq => obj(eq).vb;
   /* AV.wallpaper(eq, {g, p, name, sub, w, h}) → Promise<Blob PNG>: sfondo verticale per telefono (default 1170×2532).
      In alto resta libero lo spazio dell'orologio; Blitz sta nella metà bassa; nome e classe in fondo. Tutto offline, nel browser. */
@@ -233,7 +266,7 @@ const AV = (() => {
     img.onerror = () => rej(new Error('svg'));
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgT);
   });
-  return { esc, STK, FLAGS, TEX, PRICE, priceOf, texN, flagN, stkHTML, flagSVG, objects, register, svg, vb, wallpaper };
+  return { esc, STK, FLAGS, ACC, accN, TEX, PRICE, priceOf, texN, flagN, stkHTML, flagSVG, objects, register, svg, vb, wallpaper };
 })();
 
 /* ================= CONFIGURATION ================= */
@@ -341,7 +374,8 @@ const L = {
     unlT: n => `🎁 Texture unlocked: ${n}. You find it in 🎭`, holoT: '🌈 HOLOGRAPHIC: everything right at the first attempt! It is yours, free, in the next labs too' }
 };
 const T = L[CONFIG.lang] || L.it;
-T.texN = AV.texN[CONFIG.lang] || AV.texN.it; T.flagN = AV.flagN[CONFIG.lang] || AV.flagN.it;
+T.texN = AV.texN[CONFIG.lang] || AV.texN.it; T.flagN = AV.flagN[CONFIG.lang] || AV.flagN.it; T.accN = AV.accN[CONFIG.lang] || AV.accN.it;
+T.accL = CONFIG.lang === 'en' ? 'Accessories (wear them all together, tap again to take one off)' : 'Accessori (si possono mettere tutti insieme, si ritocca per toglierli)';
 document.documentElement.lang = CONFIG.lang;
 document.title = CONFIG.title; $('ttl').textContent = CONFIG.title; $('sub').textContent = CONFIG.sub;
 const ALL = M.flatMap(m => m.items.map(it => Object.assign(it, { m: m.id })));
@@ -406,14 +440,14 @@ function applySkin(tmp) {
   drawAvatars();
 }
 let prev = null;
-const prevObj = () => !prev ? {} : prev.cat === 'tex' ? { tex: prev.k } : prev.cat === 'stk' ? { stk: prev.k, txt: '' } : prev.cat === 'flag' ? { flag: prev.k } : prev.cat === 'txt' ? { txt: prev.k } : {};
+const prevObj = () => !prev ? {} : prev.cat === 'tex' ? { tex: prev.k } : prev.cat === 'stk' ? { stk: prev.k, txt: '' } : prev.cat === 'flag' ? { flag: prev.k } : prev.cat === 'acc' ? { acc: { ...(P.eq.acc || {}), [prev.k]: 1 } } : prev.cat === 'txt' ? { txt: prev.k } : {};
 const eqNow = () => ({ ...P.eq, ...prevObj() });
 function drawAvatars() {
   const cs = getComputedStyle(document.documentElement), g = cs.getPropertyValue('--g').trim(), p = cs.getPropertyValue('--p').trim();
   const put = (id, e, tag) => { const s = $(id); if (s) { s.setAttribute('viewBox', AV.vb(e)); s.innerHTML = AV.svg(e, { id: tag, g, p }); } };
   put('avSvg', P.eq, 'hd'); put('avShop', eqNow(), 'sh'); put('avPag', P.eq, 'pg');
 }
-const pvName = p => p.cat === 'skin' ? T.colors + ' ' + p.k : p.cat === 'tex' ? T.texW + ' ' + T.texN[p.k] : p.cat === 'flag' ? T.flagW + ' ' + T.flagN[p.k] : p.cat === 'txt' ? T.txtW + ' «' + p.k + '»' : T.sticker + ' ' + p.k;
+const pvName = p => p.cat === 'skin' ? T.colors + ' ' + p.k : p.cat === 'tex' ? T.texW + ' ' + T.texN[p.k] : p.cat === 'flag' ? T.flagW + ' ' + T.flagN[p.k] : p.cat === 'acc' ? T.accN[p.k] : p.cat === 'txt' ? T.txtW + ' «' + p.k + '»' : T.sticker + ' ' + p.k;
 function paintShop() {
   syncWallet();
   $('shTitle').textContent = T.shTitle(wallet()); $('shNote').textContent = T.shNote; $('shColL').textContent = T.col; $('shStkL').textContent = T.stk;
@@ -422,6 +456,8 @@ function paintShop() {
   const on = (cat, k, cur) => (prev && prev.cat === cat ? prev.k === k : cur === k) ? ' on' : '';
   const tag = (cat, k) => owns(cat, k) ? '' : `<span class="pr">${priceOf(cat, k)} 🪙</span>`;
   $('shTex').innerHTML = TEX.map(t => { const ok = texOK(t); return `<button type="button" class="sec tx${on('tex', t.k, P.eq.tex)}${ok ? '' : ' lk'}" data-tx="${t.k}" ${ok ? '' : 'disabled'}>${ok ? '' : '🔒 '}${T.texN[t.k]}${ok ? tag('tex', t.k) : `<small>${t.why()}</small>`}</button>`; }).join('');
+  $('shAccL').textContent = T.accL;
+  $('shAcc').innerHTML = AV.ACC.map(k => `<button type="button" class="sec tx${(eqNow().acc || {})[k] ? ' on' : ''}" aria-pressed="${!!(eqNow().acc || {})[k]}" data-ac="${k}">${T.accN[k]}${tag('acc', k)}</button>`).join('');
   $('shSkin').innerHTML = Object.keys(SKINS).map(k => `<button type="button" class="sw${on('skin', k, P.eq.skin)}" data-sk="${k}" aria-label="${T.colors} ${k}" style="background:${SKINS[k].l[0]};color:#fff">${tag('skin', k)}</button>`).join('');
   $('shStk').innerHTML = STK.map(k => `<button type="button" class="sec st${on('stk', k, P.eq.txt ? null : P.eq.stk)}" data-st="${k}">${AV.stkHTML(k) || '∅'}${tag('stk', k)}</button>`).join('');
   $('shFlag').innerHTML = FLAGS.map(k => `<button type="button" class="sec fl${on('flag', k, P.eq.flag)}" data-fl="${k}" aria-label="${k ? T.flagN[k] : '∅'}" title="${k ? T.flagN[k] : ''}">${k ? `<svg viewBox="0 0 30 20" width="42" height="28">${flagSVG(k, 0, 0, 30, 20)}</svg>` : '∅'}${tag('flag', k)}</button>`).join('');
@@ -432,7 +468,7 @@ function paintShop() {
   applySkin(prev && prev.cat === 'skin' ? prev.k : null);
 }
 function equip(cat, k) {
-  if (cat === 'skin') P.eq.skin = k; else if (cat === 'tex') P.eq.tex = k; else if (cat === 'stk') { P.eq.stk = k; P.eq.txt = ''; } else if (cat === 'flag') P.eq.flag = k; else if (cat === 'txt') P.eq.txt = k;
+  if (cat === 'skin') P.eq.skin = k; else if (cat === 'tex') P.eq.tex = k; else if (cat === 'stk') { P.eq.stk = k; P.eq.txt = ''; } else if (cat === 'flag') P.eq.flag = k; else if (cat === 'acc') { const a = { ...(P.eq.acc || {}) }; if (a[k]) delete a[k]; else a[k] = 1; P.eq.acc = a; } else if (cat === 'txt') P.eq.txt = k;
   savePro(); applySkin();
 }
 $('shopBtn').onclick = () => { checkUnlocks(); P.opened = true; savePro(); prev = null; paintShop(); $('shop').showModal(); };
@@ -450,8 +486,8 @@ $('shop').onclick = e => {
   const t = e.target.closest('button'); if (!t || t.disabled) return;
   if (t.id === 'buyBtn') { const c = prev.cat, k = prev.k; if (buy(c, c === 'txt' ? 'x' : k)) { equip(c, k); prev = null; } paintShop(); return; }
   if (t.id === 'buyNo') { prev = null; paintShop(); return; }
-  const c = t.dataset.sk ? 'skin' : t.dataset.tx ? 'tex' : t.dataset.st != null ? 'stk' : t.dataset.fl != null ? 'flag' : null; if (!c) return;
-  const k = t.dataset.sk || t.dataset.tx || t.dataset.st || t.dataset.fl || '';
+  const c = t.dataset.sk ? 'skin' : t.dataset.tx ? 'tex' : t.dataset.st != null ? 'stk' : t.dataset.fl != null ? 'flag' : t.dataset.ac ? 'acc' : null; if (!c) return;
+  const k = t.dataset.sk || t.dataset.tx || t.dataset.st || t.dataset.fl || t.dataset.ac || '';
   if (owns(c, k)) { prev = null; equip(c, k); } else prev = { cat: c, k };
   paintShop();
 };
