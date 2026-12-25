@@ -326,3 +326,20 @@
   @keyframes tbRpT { 0%, 12% { transform: scaleX(.25); } 40%, 100% { transform: scaleX(1); } }
   @keyframes tbRpC { 0%, 50% { background: #e3eae7; } 65%, 90% { background: var(--pv-accent); } 100% { background: #e3eae7; } }
 }
+
+/* ---------- Jeopardy preview (25/12/2026): a cheetah peeks over the quiz board, its tail is a question mark (7 s loop) ---------- */
+.tb-jp { height: 100%; width: auto; max-width: 100%; display: block; }
+.tb-jp .jp-bg { fill: var(--pv-bg); }
+.tb-jp .jp-tiles rect { fill: #3D6670; }
+.tb-jp .jp-nums text { fill: #fff; font-size: 14px; font-weight: 600; text-anchor: middle; }
+.tb-jp .jp-dot { fill: #6FA51B; }
+.quarto-dark .tb-jp .jp-dot { fill: #C6F432; }
+.tb-jp .jp-head { animation: jpHead 7s cubic-bezier(.3,1.3,.5,1) infinite; }
+.tb-jp .jp-paws { animation: jpPaws 7s ease-out infinite; }
+.tb-jp .jp-tail { transform-box: view-box; transform-origin: 262px 344px; animation: jpTail 1.75s ease-in-out infinite alternate; }
+.tb-jp .jp-eye { transform-box: fill-box; transform-origin: center; animation: jpEye 7s linear infinite; }
+@keyframes jpHead { 0%, 6% { transform: translateY(98px); } 16%, 90% { transform: translateY(0); } 98%, 100% { transform: translateY(98px); } }
+@keyframes jpPaws { 0%, 2% { transform: translateY(12px); opacity: 0; } 7%, 93% { transform: translateY(0); opacity: 1; } 98%, 100% { transform: translateY(12px); opacity: 0; } }
+@keyframes jpTail { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@keyframes jpEye { 0%, 34%, 37%, 64%, 67%, 70%, 100% { transform: scaleY(1); } 35.5%, 65.5%, 68.5% { transform: scaleY(.08); } }
+@media (prefers-reduced-motion: reduce) { .tb-jp .jp-head, .tb-jp .jp-paws, .tb-jp .jp-tail, .tb-jp .jp-eye { animation: none; } }
