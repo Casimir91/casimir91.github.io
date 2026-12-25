@@ -1,0 +1,17 @@
+{
+  "id": "jeopardy",
+  "name": "Jeopardy",
+  "short_name": "Jeopardy",
+  "description": "Quiz a squadre su un solo schermo: tabellone, Daily Double e domanda finale. Funziona offline.",
+  "lang": "it",
+  "start_url": "jeopardy.html?source=pwa",
+  "scope": "jeopardy.html",
+  "display": "standalone",
+  "background_color": "#DDF3E3",
+  "theme_color": "#071d19",
+  "icons": [
+    { "src": "../img/jeopardy-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "../img/jeopardy-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "../img/jeopardy-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

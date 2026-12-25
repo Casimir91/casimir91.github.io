@@ -71,7 +71,7 @@ TOOLS = {
                "Tessere verdi, gialle e grigie del Wordle", False),
     "jeopardy": ("jeopardy", "Jeopardy · Toolbox",
                  "A team quiz board for one screen and a host: six categories, Daily Doubles, a final wager, rules on screen and answer sheets to download.",
-                 "Tabellone con un punto interrogativo", False),
+                 "Muso di ghepardo, il simbolo di Jeopardy", False),
 }
 
 # Tag che lo script sostituisce (una riga ciascuno, come sono scritti nei file).

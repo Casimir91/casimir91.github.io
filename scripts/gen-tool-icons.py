@@ -14,7 +14,7 @@ Per ogni tool (clock, calculator, weighted, classkit, stats, snake, graph, wordl
 Per Colours (usa i nomi gia' presenti nel sito):
   colors-192.png, colors-512.png, colors-maskable-512.png, colors-apple-180.png, colors-og.png (256)
 
-Thumb, Groovebox, Ardesia: set PWA (192, 512, maskable, apple, og); Ardesia anche svg e 32 px. Mosaicus: og + mosaicus-app-192/512.png (da copiare in mosaicus/app/icons/icon-192/512.png; icon.svg si ricolora a mano).
+Thumb, Groovebox, Ardesia, Jeopardy: set PWA (192, 512, maskable, apple, og); Ardesia e Jeopardy anche svg e 32 px (Jeopardy: disegno semplificato). Mosaicus: og + mosaicus-app-192/512.png (da copiare in mosaicus/app/icons/icon-192/512.png; icon.svg si ricolora a mano).
 Il Timer e' una scheda di Clock: usa le immagini di Clock.
 
 Ruoli di colore: bg sfondo, acc accento, sec secondario, dim tessere spente, mid linee e tessere medie.
@@ -36,8 +36,8 @@ AMB = "#F2B84B"
 OG_PX = 256        # anteprima social: sotto i 300 px WhatsApp mostra la scheda compatta (miniatura a sinistra)
 OWN_BG = {"alba": "#003945"}   # Alba: petrolio di Electro dreams, come la pagina (oro sul petrolio)
 IDS = ["clock", "calculator", "weighted", "classkit", "stats", "graph", "wordle", "arkana", "alba", "colors", "thumb", "groovebox", "mosaicus", "report", "ardesia", "jeopardy"]
-PWA = ("colors", "thumb", "groovebox", "ardesia")   # icone con set PWA: 192, 512, maskable, apple, og
-FAVICON_TOO = ("ardesia",)   # di questi PWA si scrivono anche <id>.svg e <id>-32.png (le pagine non hanno icone proprie)
+PWA = ("colors", "thumb", "groovebox", "ardesia", "jeopardy")   # icone con set PWA: 192, 512, maskable, apple, og
+FAVICON_TOO = ("ardesia", "jeopardy")   # di questi PWA si scrivono anche <id>.svg e <id>-32.png (le pagine non hanno icone proprie)
 
 PAL = json.load(open(args.palette)) if args.palette else {}
 if PAL.get("globale") and not PAL.get("icone"):
@@ -141,11 +141,30 @@ def glyph(i, c):
         return (f'<polygon points="64,392 64,176 240,392" fill="{acc}" stroke="{acc}" stroke-width="16" stroke-linejoin="round"/>'
                 f'<g fill="none" stroke="{sec}" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">'
                 f'<path d="M276 196 H436"/><path d="M311.2 196 L305.2 384"/><path d="M394.4 196 V332 Q394.4 388 428.4 378"/></g>')
-    if i == "jeopardy":   # tabellone: tre caselle in alto e una casella girata con il punto interrogativo
-        q = f'fill="none" stroke="{acc}" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"'
-        return (f'{R(92,84,98,58,mid,14)}{R(207,84,98,58,mid,14)}{R(322,84,98,58,mid,14)}{R(92,160,328,272,dim,26)}'
-                f'<path d="M204 246 C204 208 230 192 256 192 C286 192 310 212 310 242 C310 282 256 280 256 326" {q}/>'
-                f'<circle cx="256" cy="386" r="24" fill="{acc}"/>')
+    if i in ("jeopardy", "jeopardy-small"):   # muso di ghepardo: jeoPARDy, ghePARDo. Le righe sotto gli occhi sono due J specchiate
+        gold, cream, small = c["amb"], "#FFF0CF", i.endswith("small")   # small: meno macchie e tratti piu' spessi, per la scheda del browser
+        two = lambda s: f'{s}<g transform="translate(512 0) scale(-1 1)">{s}</g>'
+        spot = lambda x, y, rx, ry, a=0: f'<ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" transform="rotate({a} {x} {y})" fill="{bg}"/>'
+        ears = two(f'<circle cx="138" cy="150" r="56" fill="{gold}"/><circle cx="140" cy="154" r="30" fill="{bg}"/>')
+        head = (f'<path d="M256 92C356 92 428 156 428 246C428 306 402 350 362 386C332 414 296 428 256 428C216 428 180 414 150 386'
+                f'C110 350 84 306 84 246C84 156 156 92 256 92Z" fill="{gold}"/>')
+        muzzle = two(f'<ellipse cx="216" cy="356" rx="58" ry="50" fill="{cream}"/>') + f'<ellipse cx="256" cy="394" rx="46" ry="34" fill="{cream}"/>'
+        tear = 'M214 250C228 280 228 312 216 338C208 356 194 366 180 368'
+        nose = f'<path d="M226 306C226 294 286 294 286 306C286 322 268 338 256 338C244 338 226 322 226 306Z" fill="{bg}"/>'
+        if small:
+            spots = spot(256, 146, 19, 25) + two(spot(186, 164, 17, 22, -20))
+            eyes = two(f'<path d="M124 252C144 200 204 194 228 254C200 292 146 294 124 252Z" fill="{bg}"/><circle cx="178" cy="247" r="27" fill="{acc}"/>')
+            tears = two(f'<path d="{tear}" fill="none" stroke="{bg}" stroke-width="30" stroke-linecap="round"/>')
+        else:
+            spots = spot(256, 126, 13, 17) + spot(256, 182, 11, 14) + two(spot(212, 146, 12, 15, -14) + spot(172, 178, 11, 13, -24)
+                    + spot(222, 198, 9, 11) + spot(116, 290, 10, 13) + spot(128, 332, 10, 12, 20))
+            eyes = two(f'<path d="M132 250C148 212 200 206 222 252C200 280 152 282 132 250Z" fill="{bg}"/><circle cx="180" cy="245" r="24" fill="{acc}"/>'
+                       f'<ellipse cx="180" cy="245" rx="9" ry="15" fill="{bg}"/>')
+            tears = two(f'<path d="{tear}" fill="none" stroke="{bg}" stroke-width="20" stroke-linecap="round"/>')
+            nose += (f'<path d="M256 336V362M256 362C246 380 228 382 220 376M256 362C266 380 284 382 292 376" fill="none" stroke="{bg}" '
+                     f'stroke-width="10" stroke-linecap="round"/>')
+        z = 1.2 if small else 1.12
+        return f'<g transform="translate(256 258) scale({z}) translate(-256 -258)">{ears}{head}{spots}{muzzle}{eyes}{tears}{nose}</g>'
     raise KeyError(i)
 
 
@@ -169,15 +188,16 @@ for i in IDS:
     body = glyph(i, c)
     P = lambda name: os.path.join(OUT, name)
     if i in PWA:
-        sc = .72 if i == "colors" else .75
+        sc = {"colors": .72, "jeopardy": .84}.get(i, .75)
         render(svg(c["bg"], body, True), P(f"{i}-192.png"), 192)
         render(svg(c["bg"], body, True), P(f"{i}-512.png"), 512)
         render(svg(c["bg"], body, False, sc), P(f"{i}-maskable-512.png"), 512)
         render(svg(c["bg"], body, False), P(f"{i}-apple-180.png"), 180)
         render(svg(c["bg"], body, False), P(f"{i}-og.png"), OG_PX)
         if i in FAVICON_TOO:
-            open(P(f"{i}.svg"), "w").write(svg(c["bg"], body, True))
-            render(svg(c["bg"], body, True), P(f"{i}-32.png"), 32)
+            fav = glyph(i + "-small", c) if i == "jeopardy" else body
+            open(P(f"{i}.svg"), "w").write(svg(c["bg"], fav, True))
+            render(svg(c["bg"], fav, True), P(f"{i}-32.png"), 32)
     elif i == "mosaicus":
         render(svg(c["bg"], body, False), P("mosaicus-og.png"), OG_PX)
         render(svg(c["bg"], body, True), P("mosaicus-app-192.png"), 192)

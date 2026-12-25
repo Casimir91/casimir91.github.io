@@ -17,12 +17,18 @@
 <meta property="og:image" content="https://ermesfrosi.it/img/jeopardy-og.png">
 <meta property="og:image:width" content="256">
 <meta property="og:image:height" content="256">
-<meta property="og:image:alt" content="Tabellone con un punto interrogativo">
+<meta property="og:image:alt" content="Muso di ghepardo, il simbolo di Jeopardy">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Jeopardy · Toolbox">
 <meta name="twitter:description" content="A team quiz board for one screen and a host: six categories, Daily Doubles, a final wager, rules on screen and answer sheets to download.">
 <meta name="twitter:image" content="https://ermesfrosi.it/img/jeopardy-og.png">
 <!-- tool-meta:end -->
+<meta name="theme-color" content="#DDF3E3">
+<link rel="manifest" href="jeopardy.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jeopardy">
+<script src="refresh.js" data-manual defer></script>
 <style>
 @font-face{font-family:Roboto;font-weight:400;font-display:swap;src:url("../fonts/roboto-latin-400-normal.woff2") format("woff2")}
 @font-face{font-family:Roboto;font-weight:500;font-display:swap;src:url("../fonts/roboto-latin-500-normal.woff2") format("woff2")}
@@ -83,6 +89,7 @@ input{background:var(--card);border:1.5px solid var(--line);border-radius:.3rem;
 .mini span,.chip{background:var(--card);border:1.5px solid var(--line);border-radius:var(--leaf);padding:.45rem .3rem;font-weight:500}
 .mini span.pick{background:var(--acc);color:var(--on);border-color:var(--acc)}
 .chip{display:inline-block;padding:.5rem 1rem;margin:.3rem;font-size:clamp(1.05rem,2.2vw,1.5rem)}
+.row.app{margin-top:1rem}.row.app button{font-size:.85rem;padding:.35rem .7rem}[hidden]{display:none!important}
 .credit{font-size:.75rem;color:var(--fg2);text-align:center;margin:1rem 0 0}
 @media (max-width:700px){.jungle svg,.corner img{opacity:.35}body.modal .tl,body.modal .tr{transform:translate(0,-60%)}#mascot{height:84px}.over{padding-bottom:100px}}
 @media (prefers-reduced-motion:reduce){.dd,.cell img,#mascot{animation:none}.corner{transition:none}}
@@ -127,7 +134,7 @@ Le foglie dello sfondo sono disegnate per questa pagina.
 <div class="corner br"><svg viewBox="0 0 340 277" style="width:100%;right:-14%;bottom:6%;transform:scaleX(-1)"><use href="#palm" width="340" height="277"/></svg><svg viewBox="0 0 120 340" style="width:26%;right:46%;bottom:-26%;transform:rotate(-48deg)"><use href="#banana-leaf" width="120" height="340"/></svg><svg viewBox="0 0 200 250" style="width:58%;right:-14%;bottom:-12%;transform:rotate(-28deg)"><use href="#monstera" width="200" height="250"/></svg><img data-art="flamingo" alt="" style="width:44%;right:12%;bottom:4%"><img data-art="lotus" alt="" style="width:20%;right:56%;bottom:1%"></div>
 </div>
 <header>
-  <a href="index.html" style="color:var(--acc)">← Toolbox</a>
+  <a id="home" href="index.html" style="color:var(--acc)">← Toolbox</a>
   <h1>Jeopardy<span id="which"></span></h1>
   <button id="answers">Scarica risposte</button>
   <button id="undo" title="Annulla l'ultima azione (Z)">↶ Annulla</button>
@@ -399,6 +406,22 @@ function pickDoubles(){
   const cats=D.categories.map((_,i)=>i).sort(()=>Math.random()-.5).slice(0,rowsOf()<5?1:2), lo=Math.floor(rowsOf()/2);
   return cats.map(c=>c+'-'+(lo+Math.floor(Math.random()*(rowsOf()-lo))));
 }
+/* ===== App: installazione, uso offline e aggiornamento. Solo online: aperto come file, il gioco resta com'è ===== */
+const web=/^https?:$/.test(location.protocol), installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let ask=null;
+if(installed)$('home').hidden=true;
+if(web&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('jeopardy-sw.js',{scope:'jeopardy.html'}).catch(()=>{}));
+const showInstall=()=>{const b=$('install');if(b)b.hidden=installed||!(ask||ios)};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;showInstall()});
+addEventListener('appinstalled',()=>{ask=null;showInstall()});
+function appRow(){
+  const inst=btn('Installa l\'app',async()=>{
+    if(ask){ask.prompt();try{await ask.userChoice}catch(e){}ask=null;showInstall()}
+    else window.TbRefresh?.toast('Condividi → Aggiungi alla schermata Home')});
+  inst.id='install';inst.hidden=installed||!(ask||ios);
+  const row=el('div',{className:'row app'},btn('↻ Aggiorna',()=>window.TbRefresh?.run()),inst);row.hidden=!web;return row;
+}
 function setup(){
   close();app.replaceChildren();document.body.classList.add('lush');mascot('monkey');$('which').textContent='';
   const names=list('jeopardy-teams'), played=list('jeopardy-played');
@@ -412,6 +435,7 @@ function setup(){
   app.append(el('div',{className:'panel'},el('h2',{textContent:'Quale partita?'}),pick,el('h2',{textContent:'Chi gioca?'}),box,
     el('div',{className:'row'},btn('+ squadra',add),btn('− squadra',()=>{if(box.children.length>2)box.lastChild.remove()})),
     el('div',{className:'row'},btn('Prima le regole',()=>rules(0)),btn('Inizia',()=>{D=GAMES[game];S={game,teams:[...box.querySelectorAll('input')].map((i,n)=>({name:i.value.trim()||'Squadra '+(n+1),score:0})),used:[],turn:0,dd:pickDoubles()};hist=[];save();store.set('jeopardy-teams',JSON.stringify(S.teams.map(t=>t.name)));store.set('jeopardy-played',JSON.stringify([...new Set([...played,D.name])]));board()},'main')),
+    appRow(),
     el('p',{className:'credit',textContent:'Animali e piante: Fluent Emoji © Microsoft, licenza MIT'})));
 }
 function scoreboard(){
@@ -627,7 +651,7 @@ $('answers').onclick=()=>{
 };
 $('new').onclick=()=>{if(!S||confirm('Azzerare punteggi e tabellone?')){S=null;hist=[];store.del(KEY);setup()}};
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
-function setMode(m){document.documentElement.dataset.mode=m;$('mode').textContent=m==='dark'?'☀':'☾'}
+function setMode(m){document.documentElement.dataset.mode=m;document.querySelector('meta[name=theme-color]').content=m==='dark'?'#003945':'#DDF3E3';$('mode').textContent=m==='dark'?'☀':'☾'}
 setMode(store.get('toolbox-mode-v2')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
 $('mode').onclick=()=>{const m=document.documentElement.dataset.mode==='dark'?'light':'dark';setMode(m);store.set('toolbox-mode-v2',m)};
 addEventListener('keydown',e=>{
