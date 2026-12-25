@@ -70,7 +70,7 @@ TOOLS = {
                "Guess the physics word of the day in six tries: particles, units, scientists, optics.",
                "Tessere verdi, gialle e grigie del Wordle", False),
     "jeopardy": ("jeopardy", "Jeopardy · Toolbox",
-                 "A team quiz board for one screen and a host: six categories, Daily Doubles, a final wager, rules on screen and answer sheets to download.",
+                 "A team quiz board for one screen and a host: six or seven categories, Daily Doubles, a final wager, rules on screen and answer sheets to download.",
                  "Muso di ghepardo, il simbolo di Jeopardy", False),
 }
 
