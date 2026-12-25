@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jeopardy · Toolbox</title>
 <!-- tool-meta:start (generato da scripts/apply-tool-meta.py: non modificare a mano) -->
-<meta name="description" content="A team quiz board for one screen and a host: six or seven categories, Daily Doubles, a final wager, rules on screen and answer sheets to download.">
+<meta name="description" content="A team quiz board for one screen and a host: ready-made games or your own mix of categories, Daily Doubles, a final wager, rules on screen and answer sheets to download.">
 <link rel="icon" type="image/svg+xml" href="../img/jeopardy.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="../img/jeopardy-32.png">
 <link rel="apple-touch-icon" href="../img/jeopardy-apple-180.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ermesfrosi.it">
 <meta property="og:title" content="Jeopardy · Toolbox">
-<meta property="og:description" content="A team quiz board for one screen and a host: six or seven categories, Daily Doubles, a final wager, rules on screen and answer sheets to download.">
+<meta property="og:description" content="A team quiz board for one screen and a host: ready-made games or your own mix of categories, Daily Doubles, a final wager, rules on screen and answer sheets to download.">
 <meta property="og:url" content="https://ermesfrosi.it/toolbox/jeopardy.html">
 <meta property="og:image" content="https://ermesfrosi.it/img/jeopardy-og.png">
 <meta property="og:image:width" content="256">
@@ -20,7 +20,7 @@
 <meta property="og:image:alt" content="Muso di ghepardo, il simbolo di Jeopardy">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Jeopardy · Toolbox">
-<meta name="twitter:description" content="A team quiz board for one screen and a host: six or seven categories, Daily Doubles, a final wager, rules on screen and answer sheets to download.">
+<meta name="twitter:description" content="A team quiz board for one screen and a host: ready-made games or your own mix of categories, Daily Doubles, a final wager, rules on screen and answer sheets to download.">
 <meta name="twitter:image" content="https://ermesfrosi.it/img/jeopardy-og.png">
 <!-- tool-meta:end -->
 <meta name="theme-color" content="#DDF3E3">
@@ -89,6 +89,7 @@ input{background:var(--card);border:1.5px solid var(--line);border-radius:.3rem;
 .mini span,.chip{background:var(--card);border:1.5px solid var(--line);border-radius:var(--leaf);padding:.45rem .3rem;font-weight:500}
 .mini span.pick{background:var(--acc);color:var(--on);border-color:var(--acc)}
 .chip{display:inline-block;padding:.5rem 1rem;margin:.3rem;font-size:clamp(1.05rem,2.2vw,1.5rem)}
+.snd{padding:.5rem .7rem}#upd.new{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:500}.bar.out{border-color:var(--no)}.bar.out i{background:var(--no);width:100%!important}
 .row.app{margin-top:1rem}.row.app button{font-size:.85rem;padding:.35rem .7rem}[hidden]{display:none!important}
 .credit{font-size:.75rem;color:var(--fg2);text-align:center;margin:1rem 0 0}
 @media (max-width:700px){.jungle svg,.corner img{opacity:.35}body.modal .tl,body.modal .tr{transform:translate(0,-60%)}#mascot{height:84px}.over{padding-bottom:100px}}
@@ -111,8 +112,10 @@ input{background:var(--card);border:1.5px solid var(--line);border-radius:.3rem;
 .cases td:nth-child(2){font-weight:500}
 .tut .cases{max-width:46rem;margin:.8rem auto;background:var(--card);border:1.5px solid var(--line);border-radius:var(--leaf);border-collapse:separate;border-spacing:0;font-size:clamp(.95rem,1.7vw,1.25rem)}
 .tut .cases th,.tut .cases td{padding:.45rem .8rem}.tut .cases tr:last-child td{border-bottom:0}
-.dl{display:grid;grid-template-columns:auto auto auto;gap:.6rem 1rem;justify-content:center;align-items:center;margin:1.2rem 0;text-align:left}
-.dl strong{font-size:1.2rem}
+.dl{display:grid;grid-template-columns:auto auto auto;gap:.4rem 1rem;justify-content:center;align-items:center;margin:.8rem 0;text-align:left}
+.dl strong{font-size:1.1rem}.dl button{padding:.3rem .9rem}
+.chips{display:flex;flex-wrap:wrap;gap:.45rem;justify-content:center;margin:1rem 0}.chips button{padding:.4rem .7rem;font-size:.98rem}.chips button:disabled{opacity:1;color:var(--fg2);background:var(--bg);border-style:dashed}
+.mine{text-align:center;font-size:.95rem;margin:.2rem 0 .8rem}.mine .row{margin:.4rem 0}.mine:empty{display:none}.mine button{font-size:.85rem;padding:.3rem .7rem}
 @media (max-width:1290px){body{padding-right:2.6rem}}
 @media (prefers-reduced-motion:reduce){#panel,#sheet{transition:none}}
 </style>
@@ -136,17 +139,20 @@ Le foglie dello sfondo sono disegnate per questa pagina.
 <header>
   <a id="home" href="index.html" style="color:var(--acc)">← Toolbox</a>
   <h1>Jeopardy<span id="which"></span></h1>
-  <button id="answers">Scarica risposte</button>
+  <button id="answers" title="Scarica le risposte">Risposte</button>
   <button id="undo" title="Annulla l'ultima azione (Z)">↶ Annulla</button>
   <button id="final">Domanda finale</button>
-  <button id="new">Nuova partita</button>
+  <button id="new" title="Tiene i nomi delle squadre">Nuova partita</button>
+  <button id="reset" title="Cancella punteggi, squadre e partite giocate">Reset</button>
+  <span id="snd"></span>
+  <button id="upd" hidden title="Cerca una versione più recente e ricarica">↻</button>
   <button id="full" title="Schermo intero (F)" aria-label="Schermo intero">⛶</button>
   <button id="mode" aria-label="Tema chiaro o scuro">☾</button>
 </header>
 <main id="app"></main>
 <aside id="panel" aria-label="Regole"><button id="tab" type="button" aria-expanded="false" aria-controls="sheet" title="Regole (R)">Regole</button><div id="sheet"></div></aside>
 
-<!-- ===== DOMANDE: una partita = un elemento di "games"; le domande vanno dalla più facile (100) alla più difficile ===== -->
+<!-- ===== DOMANDE: una partita = un elemento di "games"; in "extra" ci sono le categorie che si usano solo con «Su misura»; le domande vanno dalla più facile (100) alla più difficile ===== -->
 <script type="application/json" id="data">
 {"games":[
  {"name":"Prova breve","categories":[
@@ -407,6 +413,20 @@ Le foglie dello sfondo sono disegnate per questa pagina.
      ["Quale motociclista italiano ha vinto quindici titoli mondiali?", "Giacomo Agostini"],
      ["Quale ingegnere progettò la Fiat 500 del 1957?", "Dante Giacosa"]]}],
   "final":{"category": "Viaggi per mare", "q": "Come si chiamava la nave su cui Charles Darwin fece il giro del mondo?", "a": "Beagle"}}
+],
+"extra":[
+   {"name":"Gen Z","animal":"llama","clues":[
+     ["Nello slang, che cosa si guadagna o si perde in punti, a seconda del carisma?", "L'aura"],
+     ["Che cosa vuol dire «lui è il mio malessere»?", "Mi piace, anche se mi fa stare male"],
+     ["Di quale parola inglese è l'accorciamento «rizz»?", "Charisma"],
+     ["Quale suffisso, parola dell'anno 2026 per Dictionary.com, indica portare qualcosa al massimo?", "-maxxing"],
+     ["«Moggare», cioè surclassare qualcuno, viene dalla sigla AMOG. Per che cosa sta?", "Alpha Male Of the Group"]]},
+   {"name":"Meme e TikTok","animal":"gorilla","clues":[
+     ["Quale tiktoker cresciuto a Chivasso è il più seguito al mondo?", "Khaby Lame (dicembre 2026)"],
+     ["Quale numero è stato la parola dell'anno 2025 per Dictionary.com?", "67 (si dice «six seven»)"],
+     ["Che animale è Tralalero Tralala?", "Uno squalo (con le sneakers)"],
+     ["In quale Paese è stato girato il video del ragazzino che balla impassibile sulla prua di una barca da gara?", "Indonesia"],
+     ["Di quale rapper è «Doot Doot», il brano da cui nasce il meme più urlato del 2025?", "Skrilla"]]}
 ]}
 </script>
 
@@ -466,10 +486,22 @@ Le foglie dello sfondo sono disegnate per questa pagina.
 
 <script>
 (()=>{
-const GAMES=JSON.parse(document.getElementById('data').textContent).games;
+const DATA=JSON.parse(document.getElementById('data').textContent), GAMES=DATA.games;
 let D=GAMES[0];
 /* le partite salvate ricordano la posizione in "games": quelle nuove si aggiungono in fondo. Sullo schermo la Riserva resta ultima */
 const RES=GAMES.findIndex(g=>g.name==='Riserva'), ORDER=[...GAMES.keys()].sort((a,b)=>(a===RES)-(b===RES)||a-b);
+/* tutte le categorie da cinque domande, per «Su misura» e «Mescola»; un nome ripetuto prende un numero (Musica, Musica 2…) */
+const POOL=[];
+{const n={}, add=(c,from)=>{if(c.clues.length!==5)return;n[c.name]=(n[c.name]||0)+1;POOL.push({key:from+'/'+c.name,from,base:c.name,cat:{...c,name:c.name+(n[c.name]>1?' '+n[c.name]:'')}})};
+ (DATA.extra||[]).forEach(c=>add(c,'Extra'));ORDER.forEach(i=>GAMES[i].categories.forEach(c=>add(c,GAMES[i].name)))}
+const CUSTOM='Su misura', MIN=3, MAX=7, SPARE=['zebra','giraffe','kangaroo','crocodile','panda','rhinoceros','lizard','sloth'];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[a[i],a[k]]=[a[k],a[i]]}return a};   /* Fisher–Yates */
+function build(c){
+  const used=new Set();
+  return {name:CUSTOM,final:(GAMES.find(g=>g.name===c.final)||GAMES[0]).final,categories:c.cats.map(k=>POOL.find(p=>p.key===k)).filter(Boolean).map(p=>{
+    const animal=used.has(p.cat.animal)?SPARE.find(x=>!used.has(x))||p.cat.animal:p.cat.animal;used.add(animal);return {...p.cat,animal}})};
+}
+const gameOf=s=>s.custom?build(s.custom):GAMES[s.game]||GAMES[0];
 const rowsOf=()=>D.categories[0].clues.length;
 const ART=JSON.parse(document.getElementById('art').textContent);
 for(const k in ART)ART[k]='data:image/svg+xml,'+encodeURIComponent(ART[k]);
@@ -483,7 +515,7 @@ const app=document.getElementById('app');
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let S=null, hist=[], timer=null, over=null;
 try{S=JSON.parse(store.get(KEY))}catch(e){}
-if(S){S.game??=RES;S.turn??=0;D=GAMES[S.game]||GAMES[0]}
+if(S){S.game??=RES;S.turn??=0;D=gameOf(S);if(!D.categories.length){S=null;D=GAMES[0]}}
 const list=k=>{try{return JSON.parse(store.get(k))||[]}catch(e){return []}};
 
 const el=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids.filter(k=>k!=null));return n};
@@ -493,12 +525,12 @@ const btn=(label,fn,cls='')=>el('button',{type:'button',textContent:label,onclic
 const save=()=>store.set(KEY,JSON.stringify(S));
 const snap=()=>hist.push(JSON.stringify(S));
 const lock=v=>{app.inert=v;document.querySelector('header').inert=v;document.body.classList.toggle('modal',v);document.body.classList.toggle('lush',v)};
-const close=()=>{clearInterval(timer);if(over){over.remove();over=null}lock(false);mascot(null)};
+const close=()=>{clearInterval(timer);hush();if(over){over.remove();over=null}lock(false);mascot(null)};
 const open=(who,...kids)=>{close();mascot(who);over=el('div',{className:'over'},el('div',{},...kids));over.setAttribute('role','dialog');document.body.append(over);lock(true)};
 
 /* Daily Double a caso nella metà alta dei valori, in categorie diverse: due per partita, uno nella prova */
 function pickDoubles(){
-  const cats=D.categories.map((_,i)=>i).sort(()=>Math.random()-.5).slice(0,rowsOf()<5?1:2), lo=Math.floor(rowsOf()/2);
+  const cats=shuffle(D.categories.map((_,i)=>i)).slice(0,rowsOf()<5?1:2), lo=Math.floor(rowsOf()/2);
   return cats.map(c=>c+'-'+(lo+Math.floor(Math.random()*(rowsOf()-lo))));
 }
 /* ===== App: installazione, uso offline e aggiornamento. Solo online: aperto come file, il gioco resta com'è ===== */
@@ -510,26 +542,69 @@ if(web&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.servi
 const showInstall=()=>{const b=$('install');if(b)b.hidden=installed||!(ask||ios)};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;showInstall()});
 addEventListener('appinstalled',()=>{ask=null;showInstall()});
+/* La data del file sul sito, confrontata con quella della pagina aperta: se è più recente, il pulsante in alto si accende */
+const refresh=()=>window.TbRefresh?window.TbRefresh.run():location.reload();
+async function lookForUpdate(){
+  try{
+    const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'}), there=Date.parse(r.headers.get('last-modified')||''), here=Date.parse(document.lastModified);
+    if(r.ok&&there-here>1500){const b=$('upd');b.textContent='↻ Aggiorna';b.title='Versione nuova disponibile';b.className='new'}
+  }catch(e){}
+}
+if(web){
+  $('upd').hidden=false;$('upd').onclick=refresh;
+  addEventListener('load',()=>setTimeout(lookForUpdate,1500));setInterval(lookForUpdate,600000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)lookForUpdate()});
+}
 function appRow(){
   const inst=btn('Installa l\'app',async()=>{
     if(ask){ask.prompt();try{await ask.userChoice}catch(e){}ask=null;showInstall()}
     else window.TbRefresh?.toast('Condividi → Aggiungi alla schermata Home')});
   inst.id='install';inst.hidden=installed||!(ask||ios);
-  const row=el('div',{className:'row app'},btn('↻ Aggiorna',()=>window.TbRefresh?.run()),inst);row.hidden=!web;return row;
+  const row=el('div',{className:'row app'},btn('↻ Aggiorna',refresh),inst);row.hidden=!web;return row;
+}
+/* ===== Su misura: si scelgono le categorie a mano o le mescola il gioco, prima quelle non ancora giocate ===== */
+let mine=[], mineFinal='';   /* la finale si sceglie insieme alle categorie, così il foglio delle risposte è completo prima di iniziare */
+const seenKeys=()=>{const played=list('jeopardy-played');return new Set([...list('jeopardy-seen'),...POOL.filter(p=>played.includes(p.from)).map(p=>p.key),...played.map(n=>'final/'+n)])};
+function mix(){
+  const seen=seenKeys(), bases=new Set(), out=[];
+  for(const p of [...shuffle(POOL.filter(p=>!seen.has(p.key))),...shuffle(POOL.filter(p=>seen.has(p.key)))]){if(bases.has(p.base))continue;bases.add(p.base);out.push(p.key);if(out.length===6)break}
+  return out;
+}
+function pickFinal(){const seen=seenKeys(), all=GAMES.map(g=>g.name), free=all.filter(n=>!seen.has('final/'+n));return shuffle(free.length?free:all)[0]}
+function compose(done){
+  const seen=seenKeys(), grid=el('div',{className:'chips'}), say=el('p');let sel=[...mine];say.setAttribute('aria-live','polite');
+  const leave=()=>{close();document.body.classList.add('lush');mascot('monkey');done()};
+  const ok=btn('Usa queste',()=>{mine=sel;mineFinal=pickFinal();leave()},'main');
+  const upd=()=>{POOL.forEach((p,i)=>{const b=grid.children[i], on=sel.includes(p.key);b.className=on?'main':'';b.setAttribute('aria-pressed',on);b.disabled=!on&&sel.length>=MAX});
+    ok.disabled=sel.length<MIN;say.textContent=sel.length<MIN?'Scegline almeno '+MIN+'.':sel.length===MAX?MAX+' categorie: il massimo.':sel.length+' categorie, '+sel.length*5+' domande più la finale.'};
+  POOL.forEach(p=>grid.append(btn(p.cat.name+(seen.has(p.key)?' ✓':''),()=>{sel=sel.includes(p.key)?sel.filter(k=>k!==p.key):[...sel,p.key];upd()})));
+  open('leopard',el('h2',{textContent:'Componi il tabellone',style:'font-size:2rem;margin:0'}),el('p',{textContent:'Tocca le categorie che vuoi, oppure lascia fare a Mescola. Il segno ✓ indica quelle già giocate.'}),grid,say,
+    el('div',{className:'row'},btn('🎲 Mescola',()=>{sel=mix();upd()}),btn('Svuota',()=>{sel=[];upd()}),btn('Indietro',leave),ok));
+  over.nav={Escape:{click:leave}};upd();
 }
 function setup(){
   close();app.replaceChildren();document.body.classList.add('lush');mascot('monkey');$('which').textContent='';
   const names=list('jeopardy-teams'), played=list('jeopardy-played');
-  let game=ORDER.find(n=>!played.includes(GAMES[n].name))??0;
-  const pick=el('div',{className:'row'});
+  let game=mine.length?CUSTOM:ORDER.find(n=>!played.includes(GAMES[n].name))??CUSTOM;
+  const pick=el('div',{className:'row'}), chosen=el('div',{className:'mine'}), slots=[...ORDER,CUSTOM];
   ORDER.forEach(n=>{const g=GAMES[n],b=btn(g.name+(played.includes(g.name)?' ✓':''),()=>{game=n;mark()});pick.append(b)});
-  const mark=()=>[...pick.children].forEach((b,i)=>{const on=ORDER[i]===game;b.className=on?'main':'';b.setAttribute('aria-pressed',on)});mark();
+  const custom=()=>{const before=game;compose(()=>{game=mine.length?CUSTOM:before===CUSTOM?ORDER[0]:before;mark()})};
+  pick.append(btn('Su misura',()=>{if(mine.length){game=CUSTOM;mark()}else custom()}));
+  const mark=()=>{[...pick.children].forEach((b,i)=>{const on=slots[i]===game;b.className=on?'main':'';b.setAttribute('aria-pressed',on)});
+    const sheet=()=>build({cats:mine,final:mineFinal});
+    chosen.replaceChildren(...(game===CUSTOM&&mine.length?[el('div',{textContent:mine.map(k=>POOL.find(p=>p.key===k).cat.name).join(' · ')}),
+      el('div',{className:'row'},btn('Cambia',custom),btn('Risposte PDF',()=>download(slug(CUSTOM)+'.pdf','application/pdf',pdfSheet(sheet()))),btn('Risposte telefono',()=>download(slug(CUSTOM)+'.html','text/html;charset=utf-8',phonePage(sheet()))))]:[]))};mark();
   const box=el('div');
   const add=()=>{if(box.children.length<6)box.append(el('div',{className:'row'},el('input',{value:names[box.children.length]||'Squadra '+(box.children.length+1),maxLength:20,ariaLabel:'Nome squadra'})))};
   for(let i=0;i<(names.length||3);i++)add();
-  app.append(el('div',{className:'panel'},el('h2',{textContent:'Quale partita?'}),pick,el('h2',{textContent:'Chi gioca?'}),box,
+  app.append(el('div',{className:'panel'},el('h2',{textContent:'Quale partita?'}),pick,chosen,el('h2',{textContent:'Chi gioca?'}),box,
     el('div',{className:'row'},btn('+ squadra',add),btn('− squadra',()=>{if(box.children.length>2)box.lastChild.remove()})),
-    el('div',{className:'row'},btn('Prima le regole',()=>rules(0)),btn('Inizia',()=>{D=GAMES[game];S={game,teams:[...box.querySelectorAll('input')].map((i,n)=>({name:i.value.trim()||'Squadra '+(n+1),score:0})),used:[],turn:0,dd:pickDoubles()};hist=[];save();store.set('jeopardy-teams',JSON.stringify(S.teams.map(t=>t.name)));store.set('jeopardy-played',JSON.stringify([...new Set([...played,D.name])]));board()},'main')),
+    el('div',{className:'row'},btn('Prima le regole',()=>rules(0)),btn('Inizia',()=>{
+      if(game===CUSTOM&&!mine.length)return custom();
+      const own=game===CUSTOM?{cats:mine,final:mineFinal}:null;
+      S={game:own?-1:game,...(own&&{custom:own}),teams:[...box.querySelectorAll('input')].map((i,n)=>({name:i.value.trim()||'Squadra '+(n+1),score:0})),used:[],turn:0};D=gameOf(S);S.dd=pickDoubles();hist=[];save();store.set('jeopardy-teams',JSON.stringify(S.teams.map(t=>t.name)));
+      if(own)store.set('jeopardy-seen',JSON.stringify([...new Set([...list('jeopardy-seen'),...mine,'final/'+own.final])]));else store.set('jeopardy-played',JSON.stringify([...new Set([...played,D.name])]));
+      mine=[];board()},'main')),
     appRow(),
     el('p',{className:'credit',textContent:'Animali e piante: Fluent Emoji © Microsoft, licenza MIT'})));
 }
@@ -541,7 +616,7 @@ function scoreboard(){
         btn('−100',()=>{snap();t.score-=100;save();board()}),' ',btn('+100',()=>{snap();t.score+=100;save();board()}))})));
 }
 function board(){
-  close();app.replaceChildren();D=GAMES[S.game];$('which').textContent=' · '+D.name;
+  close();app.replaceChildren();D=gameOf(S);$('which').textContent=' · '+D.name;
   const g=el('div',{className:'board'});g.style.setProperty('--n',D.categories.length);
   D.categories.forEach((c,i)=>g.append(el('div',{className:'cat'},pic(guide(i)),el('span',{textContent:c.name}))));
   for(let r=0;r<rowsOf();r++)D.categories.forEach((c,i)=>{
@@ -552,14 +627,45 @@ function board(){
   app.append(g,scoreboard());
   if(S.used.length===D.categories.length*rowsOf())app.append(el('div',{className:'row'},btn('Vai alla domanda finale',final,'main')));
 }
-function beep(){try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=440;g.gain.value=.15;o.start();o.stop(a.currentTime+.6)}catch(e){}}
+/* ===== Suoni: sintetizzati con la Web Audio API, nessun file. Ogni nota: frequenza (Hz), inizio (s), durata (s), forma d'onda, volume, frequenza d'arrivo ===== */
+const note=(f,t,d,w='triangle',v=.3,to=f)=>({f,t,d,w,v,to});
+const SOUNDS={
+  tick:[note(1050,0,.05,'square',.07)],
+  time:[0,.75,1.5].flatMap(t=>[0,.1,.2,.3,.4].flatMap((d,i)=>[note(i%2?1319:1047,t+d,.1,'square',.26),note(i%2?2637:2093,t+d,.1,'sine',.22)])),
+  right:[note(523,0,.14),note(659,.1,.14),note(784,.2,.14),note(1047,.3,.5,'triangle',.34)],
+  wrong:[note(311,0,.24,'sawtooth',.13),note(294,.27,.24,'sawtooth',.13),note(277,.54,.24,'sawtooth',.13),note(262,.81,.75,'sawtooth',.15,175)],
+  daily:[note(196,0,.55,'sawtooth',.12,784),note(784,.55,.5,'triangle',.22),note(988,.55,.5,'triangle',.18),note(1175,.55,.5,'triangle',.18)],
+  win:[note(392,0,.16),note(523,.16,.16),note(659,.32,.16),note(784,.48,.3),note(659,.8,.14),...[523,659,784,1047].map(f=>note(f,.96,1.3,'triangle',.18))]
+};
+let sound=store.get('jeopardy-sound')!=='off', ac=null, live=null;
+function audio(){const A=window.AudioContext||window.webkitAudioContext;if(!ac&&A)ac=new A();if(ac?.state==='suspended')ac.resume();return ac}
+function hush(){if(!live)return;try{live.gain.setTargetAtTime(0,ac.currentTime,.015)}catch(e){}live=null}
+function play(name){
+  if(!sound)return;
+  try{
+    const a=audio();if(!a)return;hush();const t0=a.currentTime+.02, out=a.createGain();out.connect(a.destination);live=out;
+    for(const n of SOUNDS[name]){
+      const o=a.createOscillator(), g=a.createGain(), t=t0+n.t;
+      o.type=n.w;o.frequency.setValueAtTime(n.f,t);if(n.to!==n.f)o.frequency.exponentialRampToValueAtTime(n.to,t+n.d);
+      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(n.v,t+.012);g.gain.setValueAtTime(n.v,t+Math.max(.013,n.d*.5));g.gain.exponentialRampToValueAtTime(.0001,t+n.d);
+      o.connect(g);g.connect(out);o.start(t);o.stop(t+n.d+.02);
+    }
+  }catch(e){}
+}
+/* i browser permettono l'audio solo dopo un gesto: il primo tocco lo prepara, così la suoneria parte anche da sola allo scadere del tempo */
+for(const ev of ['pointerdown','keydown'])addEventListener(ev,()=>{if(sound)try{audio()}catch(e){}},{capture:true});
+const paint=b=>{b.textContent=sound?'🔊':'🔇';b.title=(sound?'Suoni accesi':'Suoni spenti')+' (M)';b.setAttribute('aria-label','Suoni');b.setAttribute('aria-pressed',sound)};
+const sndBtn=()=>{const b=btn('',()=>setSound(!sound),'snd');paint(b);return b};
+function setSound(on){sound=on;store.set('jeopardy-sound',on?'on':'off');document.querySelectorAll('.snd').forEach(paint);if(on)play('right');else hush()}
 function timerBox(){
   const i=el('i'), bar=el('div',{className:'bar'},i);
   const b=btn('⏱ '+TIME+' s',()=>{
-    clearInterval(timer);const end=Date.now()+TIME*1000;
-    timer=setInterval(()=>{const left=Math.max(0,end-Date.now());i.style.width=left/(TIME*10)+'%';b.textContent='⏱ '+Math.ceil(left/1000)+' s';if(!left){clearInterval(timer);beep()}},100);
+    clearInterval(timer);hush();bar.classList.remove('out');let last=TIME;const end=Date.now()+TIME*1000;
+    timer=setInterval(()=>{const left=Math.max(0,end-Date.now());i.style.width=left/(TIME*10)+'%';const sec=Math.ceil(left/1000);b.textContent='⏱ '+sec+' s';
+      if(sec!==last){last=sec;if(sec&&sec<=5)play('tick')}
+      if(!left){clearInterval(timer);b.textContent='⏰ Tempo scaduto';bar.classList.add('out');play('time')}},100);
   });
-  return el('div',{},el('div',{className:'row'},b),bar);
+  return el('div',{},el('div',{className:'row'},b,sndBtn()),bar);
 }
 function daily(c,r){
   const sel=el('div',{className:'row'});let team=S.turn;
@@ -571,7 +677,7 @@ function daily(c,r){
   S.teams.forEach((t,n)=>sel.append(btn(t.name,()=>{team=n;upd()})));w.oninput=upd;
   open('tiger',el('div',{className:'dd',textContent:'DAILY DOUBLE!'}),el('p',{textContent:'Categoria: '+D.categories[c].name+'. Gioca solo la squadra che ha scelto la casella:'}),sel,info,
     el('div',{className:'row'},w,btn('Mostra la domanda',()=>clue(c,r,{team,value:bet()}),'main')),res,el('div',{className:'row'},btn('Indietro',board)));
-  upd();
+  upd();play('daily');
 }
 function clue(c,r,dd){
   const [q,a]=D.categories[c].clues[r], value=dd?dd.value:(r+1)*100;
@@ -591,7 +697,7 @@ function clue(c,r,dd){
   S.teams.forEach((t,n)=>{
     if(dd&&dd.team!==n)return;
     const mark=sign=>{
-      take();t.score+=sign*value;if(sign>0){won=n;S.turn=n}else wrong.push(n);
+      take();play(sign>0?'right':'wrong');t.score+=sign*value;if(sign>0){won=n;S.turn=n}else wrong.push(n);
       save();yes.disabled=nope.disabled=true;score.textContent=t.score;
       if(sign>0||dd||wrong.length===S.teams.length){show();rows.querySelectorAll('button').forEach(x=>x.disabled=true)}else tell()};
     const yes=btn('✓',()=>mark(1),'ok'), nope=btn('✗',()=>mark(-1),'no'), score=el('b',{textContent:t.score});
@@ -626,6 +732,7 @@ function podium(){
   const rank=[...S.teams].sort((a,b)=>b.score-a.score), medals=['🥇','🥈','🥉'];
   open('peacock',el('div',{className:'dd',textContent:'Classifica'}),...rank.map(t=>el('div',{className:'q',textContent:(medals[rank.findIndex(x=>x.score===t.score)]||'🎄')+' '+t.name+' · '+t.score})),
     el('div',{className:'row'},btn('Torna al tabellone',board,'main'),btn('Nuova partita',()=>$('new').click())));
+  play('win');
 }
 /* ===== Come si gioca: da proiettare e leggere ad alta voce, una pagina a testa ===== */
 const P=t=>el('p',{textContent:t}), chip=(t,c='')=>el('span',{className:'chip '+c,textContent:t});
@@ -658,6 +765,7 @@ function rules(n){
     el('div',{className:'dots',textContent:STEPS.map((_,i)=>i===n?'●':'○').join('')}),el('div',{className:'row'},btn('Chiudi le regole',leave))));
   over.nav={ArrowRight:next,ArrowLeft:prev,Escape:{click:leave}};
 }
+$('snd').replaceWith(sndBtn());
 $('undo').onclick=()=>{if(hist.length){S=JSON.parse(hist.pop());save();board()}};
 $('final').onclick=final;
 /* ===== Regole a scomparsa: si aprono anche durante una domanda, senza fermare il timer ===== */
@@ -674,6 +782,7 @@ $('final').onclick=final;
   addEventListener('keydown',e=>{
     if(e.target.tagName==='INPUT'||e.ctrlKey||e.metaKey)return;
     if(e.key==='r')$('tab').click();
+    else if(e.key==='m')setSound(!sound);
     else if(e.key==='Escape'&&$('panel').classList.contains('on')){panel(false);e.stopImmediatePropagation()}
   },true);
 }
@@ -684,14 +793,14 @@ function download(name,type,data){
 }
 function phonePage(g){
   const e=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';');
-  const cats=[...g.categories.map(c=>[c.name,c.clues.map(([q,a],i)=>[(i+1)*100,q,a])]),['Domanda finale: '+g.final.category,[['',g.final.q,g.final.a]]]];
+  const cats=[...g.categories.map(c=>[c.name,c.clues.map(([q,a],i)=>[(i+1)*100,q,a])]),...(g.finals||[g.final]).map(f=>['Domanda finale: '+f.category,[['',f.q,f.a]]])];
   return `<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jeopardy · ${e(g.name)} · risposte</title><style>
 :root{color-scheme:light dark}body{margin:0 auto;max-width:34rem;padding:0 16px 40px;font:18px/1.4 -apple-system,Roboto,system-ui,sans-serif;background:#F2F9F4;color:#111}
 h1{font-size:24px;margin:18px 0 4px;color:#1F6F5C}h2{position:sticky;top:0;margin:22px 0 0;padding:10px 0;font-size:20px;background:#F2F9F4;color:#1F6F5C;border-bottom:2px solid #1F6F5C}
 .n{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.n a{padding:9px 13px;border:1.5px solid #1F6F5C;border-radius:12px 3px;color:#1F6F5C;text-decoration:none;font-size:16px}
 .c{padding:12px 0;border-bottom:1px solid #b9d8c8}.c i{font-style:normal;color:#1F6F5C;font-weight:700}.c b{display:block;font-size:21px;margin-top:2px}
 @media(prefers-color-scheme:dark){body,h2{background:#00262E}body{color:#F3EEE0}h1,h2,.c i,.n a{color:#EBC04A;border-color:#EBC04A}.c{border-color:#285E69}}
-</style><h1>${e(g.name)}</h1><div>Risposte per chi conduce: non mostrarle.</div><div class="n">${cats.map((c,i)=>`<a href="#c${i}">${e(c[0].split(':')[0])}</a>`).join('')}</div>${
+</style><h1>${e(g.name)}</h1><div>Risposte per chi conduce: non mostrarle.</div><div class="n">${cats.map((c,i)=>`<a href="#c${i}">${e(g.finals?c[0].replace('Domanda finale','Finale'):c[0].split(':')[0])}</a>`).join('')}</div>${
   cats.map((c,i)=>`<h2 id="c${i}">${e(c[0])}</h2>`+c[1].map(([v,q,a])=>`<div class="c">${v?`<i>${v}</i> `:''}${e(q)}<b>${e(a)}</b></div>`).join('')).join('')}</html>`;
 }
 function pdfSheet(g){
@@ -713,8 +822,8 @@ function pdfSheet(g){
     if(v)put('B',M,y-L+1.6,Z,v,G);ql.forEach((t,i)=>put('R',QX,y-L*(i+1)+1.6,Z,t));al.forEach((t,i)=>put('B',AX,y-L*(i+1)+1.6,Z,t));y-=h};
   const draw=()=>{pages.length=0;
   page();put('B',M,y,18,'Jeopardy · '+g.name,G);put('R',W-M-width('R','Risposte per chi conduce',Z),y,Z,'Risposte per chi conduce');y-=2;
-  g.categories.forEach(c=>{head(c.name,30);c.clues.forEach(([q,a],i)=>row((i+1)*100,q,a))});
-  head('Domanda finale: '+g.final.category,30);row('',g.final.q,g.final.a);
+  g.categories.forEach(c=>{head(c.name,c.clues.length*14.2);c.clues.forEach(([q,a],i)=>row((i+1)*100,q,a))});
+  (g.finals||[g.final]).forEach(f=>{head('Domanda finale: '+f.category,30);row('',f.q,f.a)});
   };
   draw();if(pages.length>1){Z=10;L=11.6;draw()}   /* se serve, un carattere appena più piccolo per restare su un foglio */
   /* scrittura del file: un oggetto per voce, poi la tabella degli indirizzi */
@@ -740,15 +849,18 @@ function pdfSheet(g){
 }
 $('answers').onclick=()=>{
   const leave=()=>S?board():(close(),document.body.classList.add('lush'),mascot('monkey'));
-  const rows=ORDER.map(n=>[GAMES[n],n]).flatMap(([g,n])=>[el('strong',{textContent:g.name+(S&&S.game===n?' (in gioco)':'')}),
+  const every={name:'Tutte le categorie',categories:POOL.map(p=>p.cat),finals:GAMES.map(g=>g.final)};
+  const rows=[...(S?.custom?[[gameOf(S),-1]]:[]),...ORDER.map(n=>[GAMES[n],n]),[every,-2]].flatMap(([g,n])=>[el('strong',{textContent:g.name+(S&&S.game===n?' (in gioco)':'')}),
     Object.assign(btn('PDF',()=>download(slug(g.name)+'.pdf','application/pdf',pdfSheet(g))),{ariaLabel:'PDF, '+g.name}),
     Object.assign(btn('Telefono',()=>download(slug(g.name)+'.html','text/html;charset=utf-8',phonePage(g))),{ariaLabel:'Telefono, '+g.name})]);
-  open('sloth',el('h2',{textContent:'Scarica le risposte',style:'font-size:2rem;margin:0'}),el('p',{style:'max-width:34em;margin:.5rem auto',textContent:'Solo per chi conduce. PDF: un foglio A4 da stampare. Telefono: testo grande, da scorrere con il pollice.'}),
-    el('div',{className:'dl'},...rows),el('p',{style:'max-width:34em;margin:.5rem auto',textContent:'Non aprire il file sullo schermo proiettato: apri questa pagina dal telefono e scaricalo da lì.'}),
+  open('sloth',el('h2',{textContent:'Scarica le risposte',style:'font-size:2rem;margin:0'}),el('p',{style:'max-width:30em;margin:.5rem auto',textContent:'Solo per chi conduce. PDF: in formato A4, da stampare. Telefono: testo grande, da scorrere con il pollice.'}),
+    el('div',{className:'dl'},...rows),el('p',{style:'max-width:30em;margin:.5rem auto',textContent:'Non aprire il file sullo schermo proiettato: apri questa pagina dal telefono e scaricalo da lì. Dal telefono, per un tabellone «Su misura», prendi «Tutte le categorie».'}),
     el('div',{className:'row'},btn('Chiudi',leave,'main')));
   over.nav={Escape:{click:leave}};
 };
 $('new').onclick=()=>{if(!S||confirm('Azzerare punteggi e tabellone?')){S=null;hist=[];store.del(KEY);setup()}};
+$('reset').onclick=()=>{if(confirm('Reset: si riparte da zero?\n\nCancello punteggi, nomi delle squadre e segni ✓ delle partite già giocate. Le domande restano.')){
+  S=null;hist=[];mine=[];for(const k of [KEY,'jeopardy-teams','jeopardy-played','jeopardy-seen'])store.del(k);setup()}};
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
 function setMode(m){document.documentElement.dataset.mode=m;document.querySelector('meta[name=theme-color]').content=m==='dark'?'#003945':'#DDF3E3';$('mode').textContent=m==='dark'?'☀':'☾'}
 setMode(store.get('toolbox-mode-v2')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
