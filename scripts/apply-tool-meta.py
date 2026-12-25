@@ -69,6 +69,9 @@ TOOLS = {
     "wordle": ("wordle", "Physics Wordle · Toolbox",
                "Guess the physics word of the day in six tries: particles, units, scientists, optics.",
                "Tessere verdi, gialle e grigie del Wordle", False),
+    "jeopardy": ("jeopardy", "Jeopardy · Toolbox",
+                 "A team quiz board for one screen and a host: six categories, Daily Doubles, a final wager, rules on screen and answer sheets to download.",
+                 "Tabellone con un punto interrogativo", False),
 }
 
 # Tag che lo script sostituisce (una riga ciascuno, come sono scritti nei file).

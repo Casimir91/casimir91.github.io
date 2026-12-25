@@ -6,7 +6,7 @@ Uso (dalla radice del sito; richiede rsvg-convert: brew install librsvg):
     python3 scripts/gen-tool-icons.py --palette scelte.json  # colori scelti nella pagina "Icone dei tool"
     python3 scripts/gen-tool-icons.py --out /tmp/prova       # altra cartella
 
-Per ogni tool (clock, calculator, weighted, classkit, stats, snake, graph, wordle, arkana, alba, ardesia):
+Per ogni tool (clock, calculator, weighted, classkit, stats, snake, graph, wordle, arkana, alba, ardesia, jeopardy):
   <id>.svg           favicon vettoriale (angoli arrotondati)
   <id>-32.png        favicon bitmap per schede e Safari
   <id>-apple-180.png apple-touch-icon (a tutto campo: iOS applica la sua maschera)
@@ -35,7 +35,7 @@ G = {"bg": "#071D19", "acc": "#C6F432", "sec": "#1A8E7B"}   # Acid notte
 AMB = "#F2B84B"
 OG_PX = 256        # anteprima social: sotto i 300 px WhatsApp mostra la scheda compatta (miniatura a sinistra)
 OWN_BG = {"alba": "#003945"}   # Alba: petrolio di Electro dreams, come la pagina (oro sul petrolio)
-IDS = ["clock", "calculator", "weighted", "classkit", "stats", "graph", "wordle", "arkana", "alba", "colors", "thumb", "groovebox", "mosaicus", "report", "ardesia"]
+IDS = ["clock", "calculator", "weighted", "classkit", "stats", "graph", "wordle", "arkana", "alba", "colors", "thumb", "groovebox", "mosaicus", "report", "ardesia", "jeopardy"]
 PWA = ("colors", "thumb", "groovebox", "ardesia")   # icone con set PWA: 192, 512, maskable, apple, og
 FAVICON_TOO = ("ardesia",)   # di questi PWA si scrivono anche <id>.svg e <id>-32.png (le pagine non hanno icone proprie)
 
@@ -141,6 +141,11 @@ def glyph(i, c):
         return (f'<polygon points="64,392 64,176 240,392" fill="{acc}" stroke="{acc}" stroke-width="16" stroke-linejoin="round"/>'
                 f'<g fill="none" stroke="{sec}" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">'
                 f'<path d="M276 196 H436"/><path d="M311.2 196 L305.2 384"/><path d="M394.4 196 V332 Q394.4 388 428.4 378"/></g>')
+    if i == "jeopardy":   # tabellone: tre caselle in alto e una casella girata con il punto interrogativo
+        q = f'fill="none" stroke="{acc}" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"'
+        return (f'{R(92,84,98,58,mid,14)}{R(207,84,98,58,mid,14)}{R(322,84,98,58,mid,14)}{R(92,160,328,272,dim,26)}'
+                f'<path d="M204 246 C204 208 230 192 256 192 C286 192 310 212 310 242 C310 282 256 280 256 326" {q}/>'
+                f'<circle cx="256" cy="386" r="24" fill="{acc}"/>')
     raise KeyError(i)
 
 

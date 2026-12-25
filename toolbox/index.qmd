@@ -189,6 +189,16 @@ fetch('../mosaicus/app/version.json', { cache: 'no-cache' }).then((r) => r.json(
     </div>
   </a>
 
+  <a class="tb-card" href="jeopardy.html" target="_blank" rel="noopener">
+    <div class="tb-preview"><div aria-hidden="true" style="display:grid;grid-template-columns:repeat(4,3rem);gap:5px"><span style="background:#3D6670;color:#fff;border-radius:4px 1px;padding:6px 0;font:600 13px/1 system-ui;text-align:center">100</span><span style="background:#3D6670;color:#fff;border-radius:4px 1px;padding:6px 0;font:600 13px/1 system-ui;text-align:center">100</span><span style="background:#3D6670;color:#fff;border-radius:4px 1px;padding:6px 0;font:600 13px/1 system-ui;text-align:center">100</span><span style="background:#3D6670;color:#fff;border-radius:4px 1px;padding:6px 0;font:600 13px/1 system-ui;text-align:center">100</span><span style="background:#3D6670;color:#fff;border-radius:4px 1px;padding:6px 0;font:600 13px/1 system-ui;text-align:center">200</span><span style="background:#3D6670;color:#fff;border-radius:4px 1px;padding:6px 0;font:600 13px/1 system-ui;text-align:center">200</span><span style="background:#3D6670;color:#fff;border-radius:4px 1px;padding:6px 0;font:600 13px/1 system-ui;text-align:center">200</span><span style="background:#3D6670;color:#fff;border-radius:4px 1px;padding:6px 0;font:600 13px/1 system-ui;text-align:center">200</span><span style="background:#3D6670;color:#fff;border-radius:4px 1px;padding:6px 0;font:600 13px/1 system-ui;text-align:center">300</span><span style="background:#3D6670;color:#fff;border-radius:4px 1px;padding:6px 0;font:600 13px/1 system-ui;text-align:center">300</span><span style="background:#3D6670;color:#fff;border-radius:4px 1px;padding:6px 0;font:600 13px/1 system-ui;text-align:center">300</span><span style="background:#3D6670;color:#fff;border-radius:4px 1px;padding:6px 0;font:600 13px/1 system-ui;text-align:center">300</span></div></div>
+    <div class="tb-body">
+      <div class="tb-title">Jeopardy <span class="tb-sub">· team quiz</span></div>
+      <p>A quiz board for one screen and a host: six categories, two Daily Doubles and a final wager. Rules on screen, answer sheets to download. Questions are in Italian.</p>
+      <div class="tb-meta">2–6 teams · 137 questions · timer · scores saved on your device</div>
+      <div class="tb-open">Play Jeopardy →</div>
+    </div>
+  </a>
+
 </div>
 ```
 
