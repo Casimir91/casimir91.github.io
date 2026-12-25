@@ -12,6 +12,7 @@ import { Screen } from '../mosaicus/app/js/screen.js';
 import { SCALES, noteFreq, TIMBRES } from '../mosaicus/app/js/dsp.js';
 import { prepareRecorder, Tap, encodeWav, encodeMp3, zip } from './gb-export.js';
 import { initSong } from './gb-song.js';
+import { DR, loadDepth, sends, early, tailFreq, chokeTail, kickTrim, kickInside, skin, roomIR, buildGlue, buildRumble, stripTail, applyPan, duckBass, wireSet, initDepth } from './gb-drums.js';
 import { buildShaper, buildInsert, dropInsert, setShaper, setShaperQuality, initFx } from './gb-fx.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -44,7 +45,7 @@ const TRACKS = [
     hint: 'A sine wave whose frequency falls exponentially: it starts high (the click of the beater) and settles low (the boom). Drive (soft clipping) flattens the peaks: the average power rises while the peak stays the same, and it adds harmonics that a phone speaker CAN reproduce. Sub is a steady sine at the end pitch; Click is a 10 ms burst of noise.',
     params: [
       { k: 'f0', label: 'Start pitch', min: 60, max: 400, def: 160, unit: 'Hz', desc: 'Pitch at the very first instant: the click.' },
-      { k: 'f1', label: 'End pitch', min: 30, max: 120, def: 48, unit: 'Hz', desc: 'Pitch it falls to: the low boom.' },
+      { k: 'f1', label: 'End pitch', min: 30, max: 120, def: 48, unit: 'Hz', desc: 'Pitch it falls to: the low boom. While the kick has its bass inside (Mix FX → Kick), it lands on that note instead.' },
       { k: 'sweep', label: 'Pitch drop time', min: 10, max: 200, def: 45, unit: 'ms', desc: 'How fast it falls from start to end pitch.' },
       { k: 'decay', label: 'Decay', min: 80, max: 800, def: 320, unit: 'ms', desc: 'How long it rings: time for the amplitude to drop to 1/1000 (−60 dB).' },
       { k: 'drive', label: 'Drive', min: 0, max: 100, def: 35, unit: '%', desc: 'Soft clipping: more power and more harmonics (it sounds louder and punchier).' },
@@ -253,9 +254,10 @@ const ARP_OK = ['up', 'down', 'updown', 'random', 'chord', 'root', 'fifths', 'oc
 for (const k in S.arps) if (!ARP_OK.includes(S.arps[k].mode)) S.arps[k].mode = k === 'kchord' ? 'chord' : k === 'klow' ? 'root' : 'up';
 const SEND_DEF = { snare: 15, clap: 25, chord: 20, pluck: 15, ohat: 10, arp: 20, kchord: 15, keys: 15 };
 for (const s of SOUNDS) S.mix[s.id] = { vol: 80, send: SEND_DEF[s.id] || 0, ...(S.mix[s.id] || {}) };
-S.fx = { hp: 0, lp: 100, res: 10, rev: 70, rtime: 1.6 }; // the filter and reverb are now played on the XY pad: always start open
+S.fx = { hp: 0, lp: 100, res: 10, rev: 430 }; // the filter is played on the XY pad: always starts open; rev = return level of the shared reverb (its sends are in DR.rev)
+loadDepth(store.get('dr1', null)); const SENDS = sends();
 S.grp = { drums: 80, bass: 80, guitar: 80, keys: 80, karp: 80, live: 80, pads: 80, ...(S.grp || {}) }; S.gmute = S.gmute || {};
-for (const s of SOUNDS) { S.mix[s.id].send = 0; S.mix[s.id].vol = 80; } // reverb is now an effect of the XY pad, not a send per sound
+for (const s of SOUNDS) { S.mix[s.id].send = SENDS[s.id] || 0; S.mix[s.id].vol = 80; } // send = how much of this sound goes to the shared reverb (Mix FX → Reverb per instrument)
 if (!WINS.includes(S.win)) S.win = 100;
 if (![1, 2, 3, 4].includes(S.brush)) S.brush = 1;
 if (!NOTE_LENS.some(([n]) => n === S.nlen)) S.nlen = 2;
@@ -264,7 +266,7 @@ if (!SCALES[S.scale]) S.scale = 'pentatonicaMin';
 for (const s of SOUNDS) S.params[s.id] = { ...Object.fromEntries(s.params.map((p) => [p.k, p.def])), ...(S.params[s.id] || {}) };
 const saveAll = () => {
   for (const k of ['bpm', 'swing', 'vol', 'win', 'view', 'labView', 'key', 'scale', 'brush', 'nlen', 'prog', 'mix', 'fx', 'kloop', 'grp', 'gmute', 'ploop', 'rep', 'vnote', 'bank', 'arps', 'ext', 'lock', 'drop', 'harm']) store.set(k, S[k]);
-  store.set('prog3', S.prog);
+  store.set('prog3', S.prog); store.set('dr1', DR);
   store.set('slots', Object.fromEntries(SLOTS.map(([k]) => [k, SL[k].cur])));
   store.set('pat3', S.pat); store.set('bass3', S.bass); store.set('bl3', S.bl); store.set('mute3', S.mute); store.set('params3', S.params);
 };
@@ -352,20 +354,29 @@ function impulse(ctx, sec) {
   return b;
 }
 const WS_CHIP = { drums: 'drums', bass: 'bass', guitar: 'guitar', keys: 'keys', karp: 'keys', live: 'keys' }; // sound group → target of the Waveshaper (the pads and the voice have none)
-function makeStrips(dryOut, wetIn) {
-  const o = {}, ins = (o.$ins = {}); // $ins: the Waveshaper inserts of this set of strips (one per instrument group, made when first needed)
+function makeStrips(dryOut, wetIn, loop = false) { // loop = the strips of the loops: they also have the glue of the drums, the panners and the ducking of the bass
+  const o = {}, glue = (o.$glue = loop ? buildGlue(A.ctx, dryOut) : null), ins = (o.$ins = {}); // $ins: the Waveshaper inserts of this set of strips (one per instrument group, made when first needed)
   for (const s of SOUNDS) {
     const vol = A.ctx.createGain(), send = A.ctx.createGain(), chip = WS_CHIP[GROUP[s.id]];
     vol.gain.value = volGain(s.id); send.gain.value = S.mix[s.id].send / 100;
-    vol.connect(chip ? (ins[chip] ||= buildInsert(A.ctx, dryOut, chip, A.fx.ws)).input : dryOut); if (S.mix[s.id].send > 0) vol.connect(send); send.connect(wetIn); /* sends are at 0: unconnected, the main reverb costs nothing */ if (s.id !== 'vox') vol.connect(A.gan[GROUP[s.id]]); o[s.id] = { vol, send }; // the voice reaches the Pads meter through the pad's own tap
+    const strip = (o[s.id] = { vol, send, out: vol }); if (loop) strip.out = stripTail(A.ctx, s.id, vol, strip);
+    strip.out.connect(chip ? (ins[chip] ||= buildInsert(A.ctx, glue && chip === 'drums' ? glue.input : dryOut, chip, A.fx.ws)).input : dryOut); send.connect(wetIn); // vol → send is connected only while the send is in use (wireSet): an unused reverb costs nothing
+    if (s.id !== 'vox') vol.connect(A.gan[GROUP[s.id]]); // the voice reaches the Pads meter through the pad's own tap
   }
-  return o;
+  if (loop) applyPan(A.ctx, o, true);
+  wireSet(o, S.mix, A.rum); return o;
 }
 function applyMix() {
   if (!A) return;
   const t = A.ctx.currentTime;
   for (const set of [A.aud, A.strips]) if (set) for (const s of SOUNDS) { set[s.id].vol.gain.setTargetAtTime(volGain(s.id), t, 0.015); set[s.id].send.gain.setTargetAtTime(S.mix[s.id].send / 100, t, 0.015); }
 }
+/** The controls of gb-drums.js act here. */
+const allGlues = () => (A ? [A.strips?.$glue, ...(xrec ? xrec.stems.map((x) => x.glue) : [])].filter(Boolean) : []);
+const applyGlue = () => { for (const g of allGlues()) g.apply(); };
+const applySends = () => { const o = sends(); for (const s of SOUNDS) S.mix[s.id].send = o[s.id] || 0; if (!A) return; applyMix(); for (const set of [A.aud, A.strips]) if (set) wireSet(set, S.mix, A.rum); };
+function rumble() { return (A.rum ||= buildRumble(A.ctx, A.bus, impulse)); } // built the first time it is needed
+const applyRumble = () => { if (!A || (!DR.rum.on && !A.rum)) return; rumble().apply(); for (const set of [A.aud, A.strips]) if (set) wireSet(set, S.mix, A.rum); };
 function applyFx() {
   if (!A) return;
   const t = A.ctx.currentTime;
@@ -375,7 +386,7 @@ function applyFx() {
   if (xrec) for (const st of xrec.stems) st.sync();
 }
 let irTimer = 0;
-function applyReverbTime() { clearTimeout(irTimer); irTimer = setTimeout(() => { if (A) { A.conv.buffer = impulse(A.ctx, S.fx.rtime); if (xrec) for (const st of xrec.stems) st.conv.buffer = A.conv.buffer; } }, 150); }
+function applyReverbTime() { clearTimeout(irTimer); irTimer = setTimeout(() => { if (A) { A.conv.buffer = roomIR(A.ctx); if (xrec) for (const st of xrec.stems) st.conv.buffer = A.conv.buffer; } }, 150); }
 /** Effects of the XY pad: three parallel sends taken after the filters (reverb, echo, flanger). The filter is an insert (hp + lp). */
 function buildFx(ctx, lp, comp, main = false, group = null) {
   const G = (v = 0) => { const g = ctx.createGain(); g.gain.value = v; return g; };
@@ -423,10 +434,11 @@ function engine() {
     comp.threshold.value = -10; comp.knee.value = 8; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.12;
     const an = ctx.createAnalyser(); an.fftSize = 32768; an.smoothingTimeConstant = 0;
     bus.connect(hp); hp.connect(lp); comp.connect(master); comp.connect(an);
-    const conv = ctx.createConvolver(); conv.buffer = impulse(ctx, S.fx.rtime);
+    const conv = ctx.createConvolver(); conv.buffer = roomIR(ctx);
     const revOut = ctx.createGain(); revOut.gain.value = S.fx.rev / 100; conv.connect(revOut); revOut.connect(bus);
     A = { ctx, master, bus, hp, lp, an, buf: new Float32Array(an.fftSize), conv, revOut, aud: null, strips: null, sess: null, fx: buildFx(ctx, lp, comp, true), gan: {}, gbuf: new Float32Array(1024) };
     for (const g of [...GROUPS.map(([k]) => k), 'live', 'pads']) { const a = ctx.createAnalyser(); a.fftSize = 1024; a.smoothingTimeConstant = 0; A.gan[g] = a; } // one level meter per group (after its fader)
+    if (DR.rum.on) rumble().apply();
     A.aud = makeStrips(bus, conv);
     // iPhone: a silent one-sample buffer played inside the first tap "unlocks" the output
     const s = ctx.createBufferSource(); s.buffer = ctx.createBuffer(1, 1, 22050); s.connect(ctx.destination); s.start(0);
@@ -587,13 +599,15 @@ function voxNote(ctx, out, t0, d, f, vs, o, p, amp) {
 
 const VOX_GAIN = 1.8; // output level of the voices (the band-pass filters remove most of the sawtooth energy: this brings them next to the other pads)
 const VOICES = {
-  kick(ctx, out, t, p) {
-    const d = p.decay / 1000, o = ctx.createOscillator();
-    o.frequency.setValueAtTime(p.f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, p.f1), t + p.sweep / 1000);
+  kick(ctx, out, t, p, row, dur, sh = 0) {
+    const d = p.decay / 1000, o = ctx.createOscillator(), f1 = DR.kick.on ? tailFreq((S.key + rootSemi(sh) + 120) % 12) : Math.max(20, p.f1);
+    chokeTail(ctx, t); const trim = kickTrim(); if (trim !== 1) { const g = ctx.createGain(); g.gain.value = trim; g.connect(out); out = g; }
+    if (DR.kick.on) kickInside(ctx, out, t, p, f1, noiseSrc, env, LITE);
+    o.frequency.setValueAtTime(p.f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + p.sweep / 1000);
     let node = o.connect(env(ctx, t, 0.8, d));
     if (p.drive > 0) { const sh = ctx.createWaveShaper(); sh.curve = driveCurve(p.drive); sh.oversample = ctx.real && LITE ? 'none' : '2x'; node.connect(sh); node = sh; }
     node.connect(out); o.start(t); o.stop(t + d + 0.06);
-    if (p.sub > 0) { const so = ctx.createOscillator(); so.frequency.value = Math.max(20, p.f1); so.connect(env(ctx, t, 0.4 * p.sub / 100, d * 1.2)).connect(out); so.start(t); so.stop(t + d * 1.2 + 0.06); }
+    if (p.sub > 0) { const so = ctx.createOscillator(); so.frequency.value = f1; so.connect(env(ctx, t, 0.4 * p.sub / 100, d * 1.2)).connect(out); so.start(t); so.stop(t + d * 1.2 + 0.06); }
     if (p.click > 0) { const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2200; noiseSrc(ctx, t, 0.012).connect(hp).connect(env(ctx, t, 0.6 * p.click / 100, 0.01)).connect(out); }
   },
   snare(ctx, out, t, p) {
@@ -603,6 +617,7 @@ const VOICES = {
     o.connect(env(ctx, t, 0.15 + 0.65 * (1 - k), Math.min(d, 0.15))).connect(out); o.start(t); o.stop(t + d + 0.06);
     const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1200;
     noiseSrc(ctx, t, d).connect(hp).connect(env(ctx, t, 0.05 + 0.8 * k, d)).connect(out);
+    skin(ctx, out, t, p.tone, 0.32, 0.7, noiseSrc, env, LITE);
   },
   hat(ctx, out, t, p) {
     const d = p.decay / 1000, hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = p.hp; hp.Q.value = 0.7;
@@ -614,6 +629,7 @@ const VOICES = {
     for (const b of [0, 0.011, 0.022]) { g.gain.setValueAtTime(0.9, t + b); g.gain.exponentialRampToValueAtTime(0.12, t + b + 0.009); }
     g.gain.setValueAtTime(0.7, t + 0.033); g.gain.exponentialRampToValueAtTime(0.0005, t + 0.033 + d);
     noiseSrc(ctx, t, d + 0.04).connect(bp).connect(g).connect(out);
+    skin(ctx, out, t + 0.022, 230, 0.16, 0.5, noiseSrc, env, LITE);
   },
   cow(ctx, out, t, p) {
     const d = p.decay / 1000, bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = p.pitch * 4.9; bp.Q.value = 0.9;
@@ -707,7 +723,7 @@ function playSound(ctx, out, id, t, row = 0, dur = 0.4, vel = 1, sh = 0, over = 
 /** How long (s) a sound lasts, for the Sound lab time axis. */
 function soundLength(id, p) {
   const ms = id === 'bass' ? 450 + REL * 1000 : id === 'keys' ? 450 + p.release : id === 'clap' ? p.decay + 33 : id === 'cow' ? p.decay + 30 : id === 'chank' ? Math.max(p.decay, 90) + 40
-    : id === 'chord' ? p.decay + 3 * p.strum : id === 'vox' ? voxLen(p) * 1000 : p.decay;
+    : id === 'chord' ? p.decay + 3 * p.strum : id === 'vox' ? voxLen(p) * 1000 : id === 'kick' && DR.kick.on && DR.kick.tail > 0 ? Math.max(p.decay, DR.kick.len * 1.1) : p.decay;
   return Math.min(1.8, Math.max(0.1, ms / 1000 + 0.06));
 }
 
@@ -956,6 +972,7 @@ let cur = -1;
 
 function hit(id, t, set, row, vel = 1, dur = 0.4, sh = 0) { // set = the channel strips to play through (the loop's, or the audition ones)
   playSound(A.ctx, (set || A.aud)[id].vol, id, t, row, dur, vel, sh);
+  if (id === 'kick') { if (DR.rum.on) A.rum?.hit(t); if (set && set === A.strips) duckBass(set.bass, t + early(A.ctx)); }
   hits.push({ t, id, seg: {} }); if (hits.length > 40) hits.shift();
 }
 const audible = (id) => !S.mute[id] && (S.solo == null || S.solo === id);
@@ -1007,7 +1024,7 @@ function tick() {
       const v = patAt(ti, step, bar);
       if (!late && v && audible(tr.id)) for (const [k, vel] of ROLLS[v]) {
         if (S.arps[tr.id] && S.arps[tr.id].mode === 'chord') { const ch = arpPool(rowAtP(step), tr.id === 'kchord' ? { ...S.arps[tr.id], n: 3 + S.ext } : S.arps[tr.id]); for (const r of ch) hit(tr.id, tt + k * sd, A.strips, r, (vel * 1.15) / Math.sqrt(ch.length), 0.4, sh); } // all the notes at once
-        else hit(tr.id, tt + k * sd, A.strips, S.arps[tr.id] ? arpNote(step, tr.id) : rowAtP(step), vel, 0.4, sh);
+        else hit(tr.id, tt + k * sd - (tr.group === 'drums' ? early(A.ctx) : 0), A.strips, S.arps[tr.id] ? arpNote(step, tr.id) : rowAtP(step), vel, 0.4, sh);
       }
     });
     if (!late && curBass.b[step] >= 0 && audible('bass')) hit('bass', tt, A.strips, curBass.b[step], 1, noteLenOf(curBass.b, curBass.l, step) * sd, sh);
@@ -1018,7 +1035,7 @@ function tick() {
 function play() {
   engine();
   const dry = A.ctx.createGain(), wet = A.ctx.createGain(); dry.gain.value = LOOP_TRIM; dry.connect(A.bus); wet.connect(A.conv);
-  A.sess = { dry, wet }; A.strips = makeStrips(dry, wet);
+  A.sess = { dry, wet }; A.strips = makeStrips(dry, wet, true);
   playing = true; step = 0; bar = 0; resetArp(); cycleT0 = A.ctx.currentTime + 0.06; nextT = A.ctx.currentTime + 0.06; queue.length = 0;
   tick(); timer = setInterval(tick, TICK_MS);
   paintTransport();
@@ -1028,7 +1045,8 @@ function releaseAll() { for (const who of [...repeats.keys()]) padUp(who); for (
 document.addEventListener('visibilitychange', () => { if (document.hidden) releaseAll(); });
 /** Disconnects the channel strips of a finished loop session, Waveshaper inserts included: left connected they pile up at every Play. */
 function freeStrips(set, mon) {
-  const nodes = SOUNDS.flatMap((s) => [set[s.id].vol, set[s.id].send]);
+  set.$glue?.free();
+  const nodes = SOUNDS.flatMap((s) => { const x = set[s.id]; clearTimeout(x.fSend?.off); clearTimeout(x.fRum?.off); return [x.vol, x.send, x.pan, x.fix, x.duck].filter(Boolean); });
   for (const h of Object.values(set.$ins || {})) { dropInsert(h, mon); nodes.push(h.input, h.dry, h.drive, h.sh, h.dc, h.wet); }
   for (const n of nodes) { try { n.disconnect(); } catch { /* already free */ } }
 }
@@ -1324,10 +1342,11 @@ function drawLab() {
   }
   const full = view === 'full';
   const tmax = full ? niceMs((Math.max(now.length, gh?.length || 0) / sr) * 1000) : 40;
+  const top = [now, gh].some((d) => d && d.some((v) => Math.abs(v) > 1.02)) ? 2 : 1; // a kick with its bass inside can go beyond 1
   const traces = [];
   if (gh) { const t = waveTrace(gh, sr, tmax); traces.push({ x: t.x, y: t.y, color: GHOST, width: 1.4 }); }
   const t = waveTrace(now, sr, tmax); traces.push({ x: t.x, y: t.y, color: LIME, width: 1.8, glow: true });
-  labScr.draw({ x0: 0, x1: tmax, y0: -1, y1: 1, xLabel: `${tmax / 10} ms/div`, yLabel: '0.25/div', traces, note: gh ? 'white = before' : (full ? 'whole sound' : 'first 40 ms') });
+  labScr.draw({ x0: 0, x1: tmax, y0: -top, y1: top, xLabel: `${tmax / 10} ms/div`, yLabel: `${top / 4}/div`, traces, note: gh ? 'white = before' : (full ? 'whole sound' : 'first 40 ms') });
 }
 
 // ---------------------------------------------------------------- Mix oscilloscope (triggered on the last hit)
@@ -1424,7 +1443,7 @@ $('#scale').addEventListener('change', (e) => { S.scale = e.target.value; paintP
 
 function syncAll() {
   $('#key').value = S.key; $('#scale').value = S.scale;
-  paintGrid(); paintBass(); paintReadout(); paintProg(); paintArp(); saveAll(); renderLabPanel(); lab.ghost = null; renderLab(); loopsDirty = true;
+  depth?.refresh(); paintGrid(); paintBass(); paintReadout(); paintProg(); paintArp(); saveAll(); renderLabPanel(); lab.ghost = null; renderLab(); loopsDirty = true;
 }
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 function buildLoad() {
@@ -1454,6 +1473,7 @@ function showView(id) {
   if (id === 'lab') labDirty = true;
   if (id === 'song') song.show();
   if (id === 'fx') fx.redraw();
+  if (id === 'fx') depth.refresh();
   if (id === 'fx') { UI.seenFx = true; store.set('seenFx', true); paintMixer(); }
   paintGuide(); window.scrollTo({ top: 0 });
 }
@@ -1520,17 +1540,18 @@ function buildStem(group, tapIn) {
   hp.type = 'highpass'; lp.type = 'lowpass';
   const conv = c.createConvolver(); conv.buffer = A.conv.buffer; const rev = G(S.fx.rev / 100); conv.connect(rev); rev.connect(sum);
   const dry = G(LOOP_TRIM); dry.connect(sum);
-  const dl = c.createDelay(0.05); dl.delayTime.value = 0.006; // the master compressor looks 6 ms ahead: the stems get the same delay, so all tracks line up in a DAW
+  const dl = c.createDelay(0.05); dl.delayTime.value = Math.floor(0.006 * c.sampleRate) / c.sampleRate; // the master compressor looks 6 ms ahead: the stems get the same delay, so all tracks line up in a DAW
   sum.connect(hp); hp.connect(lp); dl.connect(out); out.connect(tapIn);
   const fx = buildFx(c, lp, dl, false, group);
   const link = (a, b) => { a.connect(b); links.push([a, b]); };
+  const glue = group === 'drums' ? buildGlue(c, dry) : null; if (glue) link(rumble().out, sum); // the drums stem has the same glue and the rumble
   for (const sd of SOUNDS) if (GROUP[sd.id] === group) {
-    const l = A.strips?.[sd.id]; if (l) { link(l.vol, dry); link(l.send, conv); }
+    const l = A.strips?.[sd.id]; if (l) { link(l.out, glue ? glue.input : dry); link(l.send, conv); }
     const a = A.aud[sd.id]; if (a) { link(a.vol, sum); link(a.send, conv); }
   }
   const st = {
-    fx, conv, sync() { const t = c.currentTime; sum.gain.setTargetAtTime(S.vol, t, 0.02); rev.gain.setTargetAtTime(S.fx.rev / 100, t, 0.02); hp.frequency.setTargetAtTime(hpFreq(), t, 0.02); lp.frequency.setTargetAtTime(lpFreq(), t, 0.02); hp.Q.setTargetAtTime(qOf(), t, 0.02); lp.Q.setTargetAtTime(qOf(), t, 0.02); },
-    close() { for (const [a, b] of links) { try { a.disconnect(b); } catch (e) {} } for (const n of [sum, hp, lp, dl, out, conv, rev, dry, fx.lfo]) { try { n.disconnect(); } catch (e) {} } try { fx.lfo.stop(); } catch (e) {} },
+    fx, conv, glue, sync() { const t = c.currentTime; sum.gain.setTargetAtTime(S.vol, t, 0.02); rev.gain.setTargetAtTime(S.fx.rev / 100, t, 0.02); hp.frequency.setTargetAtTime(hpFreq(), t, 0.02); lp.frequency.setTargetAtTime(lpFreq(), t, 0.02); hp.Q.setTargetAtTime(qOf(), t, 0.02); lp.Q.setTargetAtTime(qOf(), t, 0.02); },
+    close() { glue?.free(); for (const [a, b] of links) { try { a.disconnect(b); } catch (e) {} } for (const n of [sum, hp, lp, dl, out, conv, rev, dry, fx.lfo]) { try { n.disconnect(); } catch (e) {} } try { fx.lfo.stop(); } catch (e) {} },
   };
   st.sync(); return st;
 }
@@ -2203,6 +2224,12 @@ const fx = initFx({
   $, $$, store, S, engine: () => engine(), A: () => A, status: (t) => { $('#status').textContent = t; },
   fxList: () => (A ? [A.fx, ...(xrec ? xrec.fxs : [])] : []), insList: () => (A ? [A.aud, A.strips].flatMap((set) => (set ? Object.values(set.$ins || {}) : [])) : []), bpm: () => S.bpm, isPlaying: () => playing, tabIsFx: () => UI.tab === 'fx',
 });
+var depth = initDepth({
+  $, NOTES: NOTE_EN, save: saveAll, root: () => (S.key + 120) % 12,
+  sends: applySends, glue: applyGlue, rumble: () => { if (DR.rum.on) engine(); applyRumble(); }, reverb: applyReverbTime, pan: () => { if (A?.strips) applyPan(A.ctx, A.strips); },
+  kick: (play) => { if (S.sel === 'kick') renderLab(); if (play) preview('kick'); }, hear: () => audition('kick'),
+  isSolo: () => S.solo === 'kick', solo: () => { S.solo = S.solo === 'kick' ? null : 'kick'; paintFlags(); if (S.sel) $('#soloBtn').setAttribute('aria-pressed', String(S.solo === S.sel)); },
+});
 // ---------------------------------------------------------------- descriptions fold away behind an ⓘ (the ⓘ in the top bar opens or closes all of them)
 {
   const LIVE = new Set(['xyNote', 'labHint', 'phys']); // descriptions that update themselves: they fold too; status lines (pInfo, kInfo, songInfo…) stay visible
@@ -2228,7 +2255,7 @@ function resetInstrument(slot) {
     if (ARP_FRESH[id]) S.arps[id] = { ...ARP_FRESH[id] };
   }
   if (slot === 'bass') { const b = bassFrom(STYLES.House.bass); S.bass = b.b; S.bl = b.l; }
-  S.gmute[GMK[slot] || slot] = false; S.lock[slot] = false;
+  S.gmute[GMK[slot] || slot] = false; S.lock[slot] = false; depth.reset(slot, SLOT_SOUNDS[slot]);
   SL[slot].cur = null; SL[slot].next = undefined; delete lastClip[slot]; loopsDirty = true;
   syncAll(); applyMix(); paintMixer(); paintLoops();
   $('#status').textContent = `${SLOTS.find(([k]) => k === slot)[1]}: back to the factory settings`;
