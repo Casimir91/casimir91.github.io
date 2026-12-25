@@ -128,16 +128,16 @@ const AV = (() => {
   const PRICE = { tex: { liscio: 0, pixel: 3, mimetica: 3, rosa: 3, tuta: 40, neon: 10, diamante: 10, oro: 12, olografico: 15 }, stk: { '67': 10, '⚡': 10, '💎': 10 }, stkD: 2, flag: { it: 3, br: 3, ar: 3, gr: 2, fr: 2, es: 2, jp: 2, kr: 2, de: 2, us: 1, ua: 4, ro: 4, cl: 10, be: 10, ma: 10, ly: 10, eg: 10 }, acc: { collana: 50, corona: 70, diamanti: 100 }, txt: 5, skin: 1 };
   const priceOf = (cat, k) => (k === '' || (cat === 'skin' && k === 'smeraldo')) ? 0 : cat === 'tex' ? PRICE.tex[k] : cat === 'stk' ? (PRICE.stk[k] || PRICE.stkD) : cat === 'flag' ? PRICE.flag[k] : cat === 'acc' ? PRICE.acc[k] : PRICE[cat];
   const texN = {
-    it: { liscio: 'Liscio', pixel: 'Blocchi pixel', mimetica: 'Leopardo', rosa: 'Rosa', tuta: 'Tuta tamarra nera e oro', neon: 'Neon', diamante: 'Diamante', oro: 'Oro · LEGGENDARIO', olografico: 'Olografico · MITICO' },
-    en: { liscio: 'Plain', pixel: 'Pixel blocks', mimetica: 'Leopard', rosa: 'Pink', tuta: 'Black & gold tracksuit', neon: 'Neon', diamante: 'Diamond', oro: 'Gold · LEGENDARY', olografico: 'Holographic · MYTHIC' }
+    it: { liscio: 'Liscio', pixel: 'Pixel', mimetica: 'Ghepard', rosa: 'Pink', tuta: 'Tuta', neon: 'Neon', diamante: 'Diamante', oro: 'Gold', olografico: 'Olografico' },
+    en: { liscio: 'Plain', pixel: 'Pixel', mimetica: 'Cheetah', rosa: 'Pink', tuta: 'Tracksuit', neon: 'Neon', diamante: 'Diamond', oro: 'Gold', olografico: 'Holographic' }
   };
   const flagN = {
     it: { it: 'Italia', us: 'Stati Uniti', fr: 'Francia', de: 'Germania', es: 'Spagna', jp: 'Giappone', kr: 'Corea del Sud', br: 'Brasile', ar: 'Argentina', ua: 'Ucraina', ro: 'Romania', gr: 'Grecia', cl: 'Cile', be: 'Belgio', ma: 'Marocco', ly: 'Libia', eg: 'Egitto' },
     en: { it: 'Italy', us: 'United States', fr: 'France', de: 'Germany', es: 'Spain', jp: 'Japan', kr: 'South Korea', br: 'Brazil', ar: 'Argentina', ua: 'Ukraine', ro: 'Romania', gr: 'Greece', cl: 'Chile', be: 'Belgium', ma: 'Morocco', ly: 'Libya', eg: 'Egypt' }
   };
   const accN = {
-    it: { corona: '👑 Corona da re', collana: '🔗 Collana da rapper', diamanti: '💎 Diamanti' },
-    en: { corona: '👑 King\'s crown', collana: '🔗 Rapper chain', diamanti: '💎 Diamonds' }
+    it: { corona: 'Corona', collana: 'Collana', diamanti: 'Gioiello' },
+    en: { corona: 'Crown', collana: 'Chain', diamanti: 'Jewel' }
   };
   /* il 67 è un adesivo d'oro: cifre dorate (stile definito qui, vale in palestra, in negozio e nell'intestazione) */
   if (typeof document !== 'undefined') { const st = document.createElement('style'); st.textContent = '.g67{background:linear-gradient(135deg,#6b4500,#d9a21b 35%,#f2c94c 50%,#b07a0a 70%,#6b4500);-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;font-weight:900;filter:drop-shadow(0 1px 0 rgba(60,40,0,.55))}'; document.head.appendChild(st); }
@@ -274,22 +274,23 @@ const AV = (() => {
   const obj = e => objects[e && e.obj] || objects.vex;
   /* AV.svg(eq, {id, g, p}) → interno dell'svg; AV.vb(eq) → viewBox. g e p sono i due colori della skin (esadecimali). */
   /* accessori: si disegnano sopra la mascotte, si possono mettere insieme (eq.acc = { corona: 1, … }).
-     Per ogni mascotte: corona [x, y della base, larghezza, inclinazione]; collana [tracciato, x e y del ciondolo, raggio]; diamanti [x, y, grandezza]. */
+     Per ogni mascotte: corona [x, y della base, larghezza, inclinazione]; collana [tracciato, x e y del ciondolo, raggio]; diamanti = il gioiello, uno solo [x, y, grandezza]. */
   const POSTI = {
-    ned: { corona: [0, -36, 50, 0], collana: ['M-39,14 C-34,72 34,72 39,14', 0, 63, 14], diamanti: [[-128, -3, 7], [-104, -24, 6], [-104, 24, 6], [-44, -40, 8], [-44, 40, 8], [44, -40, 8], [44, 40, 8], [104, -24, 6], [104, 24, 6], [136, -2, 7], [-78, -34, 5], [78, 34, 5]] },
-    vex: { corona: [0, -223, 44, 0], collana: ['M-27,-121 C-37,-52 37,-52 27,-121', 0, -62, 12], diamanti: [[-55, -78, 7], [55, -78, 7], [-15, -34, 6], [15, -34, 6], [-29, -110, 6], [29, -110, 6], [-29, -72, 6], [29, -72, 6], [-46, -206, 7], [46, -206, 7], [-52, -166, 6], [52, -166, 6]] },
-    blitz: { corona: [104, -247, 46, -6], collana: ['M50,-166 C62,-104 112,-100 116,-164', 88, -114, 14], diamanti: [[-78, -88, 9], [-20, -84, 8], [47, -104, 9], [30, -88, 8], [-14, -146, 7], [-84, -152, 7], [140, -238, 7], [-78, -44, 7], [78, -44, 7], [146, -204, 7], [54, -138, 7]] },
-    gua: { corona: [0, -107, 48, 0], collana: ['M-61,-58 C-52,6 52,6 61,-58', 0, -9, 12], diamanti: [[-66, -20, 8], [66, -20, 8], [-54, -70, 7], [54, -70, 7], [-34, -118, 6], [34, -118, 6], [-50, -40, 6], [50, -40, 6], [-20, -88, 6], [22, -86, 6]] }
+    ned: { corona: [0, -36, 50, 0], collana: ['M-39,14 C-34,72 34,72 39,14', 0, 63, 14], diamanti: [60, -37, 16] },
+    vex: { corona: [0, -223, 44, 0], collana: ['M-27,-121 C-37,-52 37,-52 27,-121', 0, -62, 12], diamanti: [60, -62, 16] },
+    blitz: { corona: [104, -247, 46, -6], collana: ['M50,-166 C62,-104 112,-100 116,-164', 88, -114, 14], diamanti: [56, -96, 17] },
+    gua: { corona: [0, -107, 48, 0], collana: ['M-61,-58 C-52,6 52,6 61,-58', 0, -9, 12], diamanti: [0, -90, 16] }
   };
   const ORO = id => `<linearGradient id="oro-${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9a6b06"/><stop offset=".3" stop-color="#ffe28a"/><stop offset=".55" stop-color="#d9a21b"/><stop offset=".75" stop-color="#fff2c2"/><stop offset="1" stop-color="#a87408"/></linearGradient>`;
   const gemma = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s / 10})"><path d="M-10,-3 L-5,-9 H5 L10,-3 L0,10 Z" fill="#c9f3ff" stroke="#0d4a66" stroke-width="2" stroke-linejoin="round"/><path d="M-5,-9 L-3.5,-3 L0,10 L3.5,-3 L5,-9 Z" fill="#fff"/><path d="M-10,-3 H10 M-5,-9 L-3.5,-3 L0,10 M5,-9 L3.5,-3 L0,10" stroke="#5cc3ea" stroke-width="1.2" fill="none"/></g>`;
   const luce = (x, y, s) => `<path d="M${x},${y - s} Q${x},${y} ${x + s},${y} Q${x},${y} ${x},${y + s} Q${x},${y} ${x - s},${y} Q${x},${y} ${x},${y - s} Z" fill="#fff" stroke="#8fdcff" stroke-width=".8"/>`;
+  const gioiello = ([x, y, s], id) => `<defs><radialGradient id="gio-${id}"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#8fe9ff" stop-opacity=".75"/><stop offset="1" stop-color="#8fe9ff" stop-opacity="0"/></radialGradient></defs><circle cx="${x}" cy="${y}" r="${s * 1.75}" fill="url(#gio-${id})"><animate attributeName="opacity" values="1;.55;1" dur="2s" repeatCount="indefinite"/></circle>` + gemma(x, y, s) + luce(x + s * .72, y - s * .78, s * .8) + luce(x - s * .8, y + s * .42, s * .42);
   function accessori(eq, id) {
     const a = eq.acc || {}, nome = objects[eq.obj] ? eq.obj : Object.keys(objects)[0], q = obj(eq).acc || POSTI[nome]; if (!q || !ACC.some(k => a[k])) return '';
     let h = `<defs>${ORO(id)}</defs>`;
-    if (a.diamanti) h += q.diamanti.map(([x, y, s], i) => gemma(x, y, s) + (i % 3 === 0 ? luce(x + s * .9, y - s * 1.1, s * .75) : '')).join('');
     if (a.collana) { const [d, x, y, r] = q.collana; h += `<path d="${d}" fill="none" stroke="#3a2600" stroke-width="${r * .72}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#e0ab22" stroke-width="${r * .48}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff2c2" stroke-width="${r * .26}" stroke-dasharray="${r * .3} ${r * .3}"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#oro-${id})" stroke="#3a2600" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="${r * .76}" fill="none" stroke="#7a5203" stroke-width="1.2"/><text x="${x}" y="${y + r * .42}" text-anchor="middle" font-size="${r * 1.35}" font-weight="900" font-family="Georgia,'Times New Roman',serif" fill="#3a2600">π</text>`; }
     if (a.corona) { const [x, y, w, rot] = q.corona, u = w / 50; h += `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${u})"><path d="M-25,0 L-29,-27 L-14,-14 L0,-34 L14,-14 L29,-27 L25,0 Q0,7 -25,0 Z" fill="url(#oro-${id})" stroke="#3a2600" stroke-width="3" stroke-linejoin="round"/><path d="M-25,-3 Q0,4 25,-3" fill="none" stroke="#7a5203" stroke-width="2"/><circle cx="-29" cy="-28" r="4" fill="#d62839" stroke="#3a2600" stroke-width="2"/><circle cx="0" cy="-35" r="4.5" fill="#d62839" stroke="#3a2600" stroke-width="2"/><circle cx="29" cy="-28" r="4" fill="#d62839" stroke="#3a2600" stroke-width="2"/><ellipse cx="0" cy="-9" rx="4.5" ry="5.5" fill="#1b6fd1" stroke="#3a2600" stroke-width="1.6"/><circle cx="-14" cy="-7.5" r="3" fill="#17a673" stroke="#3a2600" stroke-width="1.4"/><circle cx="14" cy="-7.5" r="3" fill="#17a673" stroke="#3a2600" stroke-width="1.4"/></g>`; }
+    if (a.diamanti) h += gioiello(q.diamanti, id);
     return h;
   }
   const svg = (eq, o) => obj(eq).draw({ ...eq, ...o }) + accessori(eq, o.id);

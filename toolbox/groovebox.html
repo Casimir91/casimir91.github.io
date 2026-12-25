@@ -33,6 +33,16 @@
 <style>
   .chips[hidden], #pwaInstall[hidden] { display: none; }
   #pwaInstall { padding: .3rem .8rem; min-height: 2.25rem; }
+  /* kick, reverb per instrument, glue */
+  .dp { display: flex; flex-direction: column; gap: .35rem; }
+  .dp-row { display: grid; grid-template-columns: 11rem 1fr 4.2rem; gap: .1rem .8rem; align-items: center; }
+  .dp-row button { min-height: 2.5rem; padding: .3rem .6rem; text-align: left; font-size: .92rem; }
+  .dp-row > span { font-size: .95rem; } .dp-row output { text-align: right; font-variant-numeric: tabular-nums; font-size: .9rem; }
+  .dp-row small { grid-column: 1 / -1; color: var(--muted); font-size: .82rem; padding-bottom: .35rem; }
+  .dp-row.off input, .dp-row.off output { opacity: .5; }
+  .dp-tools { display: flex; flex-wrap: wrap; gap: .4rem; } .dp-tools button { padding: .35rem .9rem; min-height: 2.4rem; }
+  .chips button[data-kn] { min-width: 2.5rem; }
+  @media (max-width: 640px) { .dp-row { grid-template-columns: 8.4rem 1fr 3.6rem; gap: .1rem .6rem; } }
   /* waveshaper / granular */
   .ws-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
   canvas.ws-curve { height: 13rem; touch-action: none; cursor: crosshair; background: color-mix(in srgb, var(--surface) 70%, transparent); }
@@ -501,6 +511,33 @@
       <p class="note" id="xyNote"></p>
       <div class="vh"><h2>Mixer</h2><button id="mixReset">↺ Reset</button></div>
       <div class="mixer" id="mixer"></div>
+      <details class="sec" id="sec-dkick">
+        <summary>Kick · bass inside <span class="chip" id="dpKickChip"></span></summary>
+        <div class="sec-body">
+          <p class="note">A modern kick is made of layers: a <b>click</b> (attack), a <b>punch</b> (the pitch that falls) and a <b>tuned tail</b>, a low note that keeps ringing: the bass inside the kick. <b>Dry</b> is the kick without the tail. <b>Follow the key</b> puts the tail on the root of the chord of each bar, so it agrees with the bass.</p>
+          <div class="chips" id="dpPre"></div>
+          <div class="chips" id="dpNote"></div>
+          <div class="dp-tools"><button id="dpHear">▶ Hear the kick</button><button id="dpSolo" class="toggle" aria-pressed="false">Solo kick</button></div>
+          <div class="dp" id="dpKick"></div>
+          <div class="dp" id="dpRum"></div>
+        </div>
+      </details>
+      <details class="sec" id="sec-drev">
+        <summary>Reverb per instrument <span class="chip" id="dpRevChip">off</span></summary>
+        <div class="sec-body">
+          <p class="note">Tap an instrument to send it to the reverb, and choose how much. All the instruments share <b>one room</b> (same decay, same pre-delay), as if they played in the same place. The Reverb of the XY pad is separate: it acts on the whole mix.</p>
+          <div class="dp" id="dpRev"></div>
+          <div class="dp-tools"><button id="dpRevOff">All off</button></div>
+          <div class="dp" id="dpRoom"></div>
+        </div>
+      </details>
+      <details class="sec" id="sec-dglue">
+        <summary>Glue <span class="chip" id="dpGlueChip">off</span></summary>
+        <div class="sec-body">
+          <p class="note"><b>Glue</b> is studio slang for the treatments that make separate sounds seem played together, by the same band in the same room. Each one is optional: tap its name to switch it on.</p>
+          <div class="dp" id="dpGlue"></div>
+        </div>
+      </details>
       <details class="sec" id="sec-ws">
         <summary>Waveshaper <span class="chip" id="wsChip">off</span></summary>
         <div class="sec-body">
