@@ -245,7 +245,7 @@ if (!Array.isArray(S.pat) || S.pat.length !== TRACKS.length || S.pat.some((r) =>
   S.pat = rowsFrom(STYLES.House.rows); const b = bassFrom(STYLES.House.bass); S.bass = b.b; S.bl = b.l;
 }
 if (!Array.isArray(S.bass) || S.bass.length !== STEPS || !Array.isArray(S.bl) || S.bl.length !== STEPS) { const b = bassFrom(STYLES.House.bass); S.bass = b.b; S.bl = b.l; }
-if (!Array.isArray(S.prog) || S.prog.length !== 4 || S.prog.some((v) => !(v >= 0 && v <= 6))) S.prog = [0, 0, 0, 0]; // default: Stay (one chord)
+if (!Array.isArray(S.prog) || S.prog.length !== 4 || S.prog.some((v) => !(v >= 0 && v <= 7))) S.prog = [0, 0, 0, 0]; // default: Stay (one chord)
 if (!S.ploop || !Array.isArray(S.ploop.ev)) S.ploop = { ev: [], ses: 0 }; // recorded pad hits: { p, m: pad number, v: velocity, s }
 if (!S.kloop || !Array.isArray(S.kloop.ev)) S.kloop = { ev: [], ses: 0 }; // recorded keyboard loop: ev = { p: start in steps 0–64, d: length in steps, m: MIDI note, s: recording pass }
 { const SA = S.arps || {}; S.arps = { arp: { mode: 'up', n: 3, oct: 2, ...(S.arp || {}), ...(SA.arp || {}) }, kchord: { mode: 'chord', n: 3, oct: 1, ...(SA.kchord || {}) }, klow: { mode: 'root', n: 3, oct: 1, ...(SA.klow || {}) } }; }
@@ -275,7 +275,10 @@ const saveAll = () => {
 /** Semitones above the tonic for grid row r (row 0 = tonic, going up through the scale). */
 function semis(r) { const d = SCALES[S.scale]; return d[r % d.length] + 12 * Math.floor(r / d.length); }
 /** The chord of the bar is a DEGREE of the scale (0 = I … 6 = VII), not a fixed number of semitones: every note moves along the scale, so the chord qualities come out of the scale itself. */
-const dstep = (d) => { const n = SCALES[S.scale].length; return n === 7 ? d : Math.round((d * n) / 7); }; // scales with 5, 6, 8 notes: nearest step
+const dstep = (d) => { const n = SCALES[S.scale].length; if (d === 7) return n === 8 ? 4 : dstep(4); return n === 7 ? d : Math.round((d * n) / 7); }; // scales with 5, 6, 8 notes: nearest step
+// 7 is an extra value: the one note of an 8-note scale that the seven degrees never reach (in the other scales it falls back on V)
+/** The degrees the menu offers: one for every note of the scale, none missing and none twice. */
+const degreesOf = () => SCALES[S.scale].map((_, st) => [0, 1, 2, 3, 4, 5, 6, 7].find((d) => dstep(d) === st));
 const foldOf = (d) => (semis(dstep(d)) >= 8 ? 12 : 0); // VI and VII sit an octave lower, so the bass does not jump up
 const rootSemi = (d) => semis(dstep(d)) - foldOf(d);
 const shiftSemi = (r, d) => semis(r + dstep(d)) - foldOf(d);
@@ -743,8 +746,9 @@ function padClipBars(id, name, list, extra = {}) {
   const bar = (r) => TRACKS.map((tr) => (r[tr.id] ? R16(r[tr.id]) : null));
   return { id, name, slot: 'drums', bars: list.map(bar), ...extra };
 }
-function bassClipN(id, name, lists, sound) { // a bass loop that changes every bar (a walking line)
-  return { id, name, slot: 'bass', sound, bars: Array.from({ length: 4 }, (_, i) => bassFrom(lists[i % lists.length])) }; // fewer than 4 variations: they repeat
+function bassClipN(id, name, lists, sound, prog) { // a bass loop that changes every bar (a walking line); `prog` = the line to play when the chord changes from bar to bar
+  const four = (l) => Array.from({ length: 4 }, (_, i) => bassFrom(l[i % l.length])); // fewer than 4 variations: they repeat
+  return { id, name, slot: 'bass', sound, bars: four(lists), ...(prog && { progBars: four(prog) }) };
 }
 function bassClip(id, name, list, sound) {
   const o = bassFrom(list); return { id, name, slot: 'bass', sound, bars: [o, o, o, o] };
@@ -805,7 +809,8 @@ const CLIPS = {
     })(),
   ],
   bass: [
-    bassClipN('b-jazzwalk', 'Jazz walking', [[[0, 0, 4], [4, 2, 4], [8, 4, 4], [12, 3, 4]], [[0, 4, 4], [4, 3, 4], [8, 2, 4], [12, 1, 4]], [[0, 0, 4], [4, 1, 4], [8, 2, 4], [12, 4, 4]], [[0, 3, 4], [4, 2, 4], [8, 1, 4], [12, 4, 4]]], 'Soft'),
+    bassClipN('b-jazzwalk', 'Jazz walking', [[[0, 0, 4], [4, 2, 4], [8, 4, 4], [12, 3, 4]], [[0, 4, 4], [4, 3, 4], [8, 2, 4], [12, 1, 4]], [[0, 0, 4], [4, 1, 4], [8, 2, 4], [12, 4, 4]], [[0, 3, 4], [4, 2, 4], [8, 1, 4], [12, 4, 4]]], 'Soft',
+      [[[0, 0, 4], [4, 2, 4], [8, 4, 4], [12, 3, 4]], [[0, 0, 4], [4, 4, 4], [8, 3, 4], [12, 1, 4]], [[0, 0, 4], [4, 1, 4], [8, 2, 4], [12, 4, 4]], [[0, 0, 4], [4, 2, 4], [8, 1, 4], [12, 4, 4]]]), // in a progression every bar starts on its own root
     bassClip('b-dnb', 'DnB two-step sub', [[0, 0, 9], [10, 0, 2], [12, 3, 2], [14, 2, 2]], '808 sub'),
     bassClip('b-walk', 'Walking', [[0, 0, 2], [2, 2, 2], [4, 3, 2], [6, 4, 2], [8, 3, 2], [10, 2, 2], [12, 0, 2], [14, 2, 2]], 'Soft'),
     bassClip('b-demb', 'Reggaeton', [[0, 0, 3], [6, 0, 2], [8, 0, 3], [14, 0, 2]], '808 sub'),
@@ -958,7 +963,7 @@ function patAt(ti, st, b) {
   if (sl.cur === 'mine') return S.pat[ti][st];
   const c = CLIP_BY_ID[sl.cur], row = c.bars[b % c.bars.length][ti]; return row ? row[st] : 0;
 }
-function bassOf(b) { const sl = SL.bass; if (!sl.cur) return NOBASS; return sl.cur === 'mine' ? { b: S.bass, l: S.bl } : CLIP_BY_ID[sl.cur].bars[b % 4]; }
+function bassOf(b) { const sl = SL.bass; if (!sl.cur) return NOBASS; return sl.cur === 'mine' ? { b: S.bass, l: S.bl } : ((c) => (moving() && c.progBars) || c.bars)(CLIP_BY_ID[sl.cur])[b % 4]; }
 
 // ---------------------------------------------------------------- scheduler (look-ahead)
 const LOOKAHEAD = 0.12, TICK_MS = 25, LATE = 0.05;
@@ -998,9 +1003,13 @@ function arpPool(r, a) {
   return pool;
 }
 let curBass = NOBASS, curCov = Array(STEPS).fill(-1);
+const moving = () => S.prog.some((v) => v !== S.prog[0]); // the four bars do not all have the same chord
 const rowAtP = (i) => (curCov[i] >= 0 ? curCov[i] : 0);
+/** Row the chords, low line, arpeggio and strummed guitar are built on. In a progression it is always the root, so the chord heard is the one written on the bar;
+ *  on Stay they still follow the bass line, which gives a single chord some movement. The plucked riff is a melody: it always follows the bass. */
+const chordRow = (i) => (moving() ? 0 : rowAtP(i));
 function arpNote(st, id) {
-  const cfg = S.arps[id], pool = arpPool(rowAtP(st), cfg);
+  const cfg = S.arps[id], pool = arpPool(chordRow(st), cfg);
   return cfg.mode === 'random' ? pool[Math.floor(Math.random() * pool.length)] : pool[arpIdx[id]++ % pool.length];
 }
 function tick() {
@@ -1023,8 +1032,8 @@ function tick() {
     TRACKS.forEach((tr, ti) => {
       const v = patAt(ti, step, bar);
       if (!late && v && audible(tr.id)) for (const [k, vel] of ROLLS[v]) {
-        if (S.arps[tr.id] && S.arps[tr.id].mode === 'chord') { const ch = arpPool(rowAtP(step), tr.id === 'kchord' ? { ...S.arps[tr.id], n: 3 + S.ext } : S.arps[tr.id]); for (const r of ch) hit(tr.id, tt + k * sd, A.strips, r, (vel * 1.15) / Math.sqrt(ch.length), 0.4, sh); } // all the notes at once
-        else hit(tr.id, tt + k * sd - (tr.group === 'drums' ? early(A.ctx) : 0), A.strips, S.arps[tr.id] ? arpNote(step, tr.id) : rowAtP(step), vel, 0.4, sh);
+        if (S.arps[tr.id] && S.arps[tr.id].mode === 'chord') { const ch = arpPool(chordRow(step), tr.id === 'kchord' ? { ...S.arps[tr.id], n: 3 + S.ext } : S.arps[tr.id]); for (const r of ch) hit(tr.id, tt + k * sd, A.strips, r, (vel * 1.15) / Math.sqrt(ch.length), 0.4, sh); } // all the notes at once
+        else hit(tr.id, tt + k * sd - (tr.group === 'drums' ? early(A.ctx) : 0), A.strips, S.arps[tr.id] ? arpNote(step, tr.id) : tr.id === 'pluck' ? rowAtP(step) : chordRow(step), vel, 0.4, sh);
       }
     });
     if (!late && curBass.b[step] >= 0 && audible('bass')) hit('bass', tt, A.strips, curBass.b[step], 1, noteLenOf(curBass.b, curBass.l, step) * sd, sh);
@@ -1725,7 +1734,7 @@ async function renderLab() {
 
 // ---------------------------------------------------------------- chord progression (transposition per bar)
 const PROGS = { 'Stay': [0, 0, 0, 0], 'I–IV–V–IV': [0, 3, 4, 3], 'i–VI–III–VII': [0, 5, 2, 6], 'i–iv–i–v': [0, 3, 0, 4], 'ii–V–I (jazz)': [1, 4, 0, 0], 'I–vi–IV–V (soul)': [0, 5, 3, 4] }; // degrees: the chord qualities follow the scale
-const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
 const rootOf = (d) => NOTE_EN[(S.key + rootSemi(d) + 120) % 12];
 /** Triad built by stacking two thirds on the degree, inside the chosen scale (only for 7-note scales: the others have no clean triads). */
 function triadOf(d) {
@@ -1734,17 +1743,17 @@ function triadOf(d) {
   return t === 4 && f === 7 ? '' : t === 3 && f === 7 ? 'm' : t === 3 && f === 6 ? 'dim' : t === 4 && f === 8 ? 'aug' : null;
 }
 const chordName = (d) => rootOf(d) + (triadOf(d) || '');
-const romanOf = (d) => { const q = triadOf(d), r = ROMAN[d]; return q === 'm' || q === 'dim' ? r.toLowerCase() + (q === 'dim' ? '°' : '') : q === 'aug' ? r + '+' : r; };
+const romanOf = (d) => { const q = triadOf(d), r = ROMAN[dstep(d)]; return q === 'm' || q === 'dim' ? r.toLowerCase() + (q === 'dim' ? '°' : '') : q === 'aug' ? r + '+' : r; };
 function buildProg() {
   $('#progPresets').innerHTML = '<span>Progression</span>' + Object.keys(PROGS).map((n) => `<button data-pp="${n}" aria-pressed="false">${n}</button>`).join('');
   $('#perfChords').innerHTML = '<span>Chords</span>' + Object.keys(PROGS).map((n) => `<button data-pp="${n}" aria-pressed="false">${n}</button>`).join('') + '<span class="cg"></span><span>Colour</span>' + ['Triad', '7th', '9th'].map((n, i) => `<button data-ext="${i}" aria-pressed="false">${n}</button>`).join('') + '<output id="chordNow"></output>';
-  const opts = ROMAN.map((_, d) => `<option value="${d}"></option>`).join('');
   $('#prog').innerHTML = [0, 1, 2, 3].map((b) => `<div class="pbar" data-bar="${b}"><span class="pn">Bar ${b + 1}</span>` +
-    `<select data-bar="${b}" aria-label="Bar ${b + 1}: chord (degree of the scale)">${opts}</select><span class="proot"></span></div>`).join('');
+    `<select data-bar="${b}" aria-label="Bar ${b + 1}: chord (degree of the scale)"></select><span class="proot"></span></div>`).join('');
   paintProg();
 }
 function paintProg() {
-  $$('#prog select').forEach((sel) => { [...sel.options].forEach((o, d) => { o.textContent = `${romanOf(d)} · ${chordName(d)}`; }); sel.value = S.prog[+sel.dataset.bar]; });
+  const degs = degreesOf(), opts = degs.map((d) => `<option value="${d}">${romanOf(d)} · ${chordName(d)}</option>`).join('');
+  $$('#prog select').forEach((sel) => { if (sel.dataset.opts !== opts) { sel.innerHTML = opts; sel.dataset.opts = opts; } sel.value = degs[dstep(S.prog[+sel.dataset.bar])]; });
   $$('#prog .pbar').forEach((e) => { e.querySelector('.proot').textContent = chordName(S.prog[+e.dataset.bar]); });
   $('#chordNow').textContent = S.prog.map((v) => chordName(v)).join(' · ');
   $$('[data-pp]').forEach((b) => b.setAttribute('aria-pressed', String(PROGS[b.dataset.pp].every((v, i) => v === S.prog[i]))));
